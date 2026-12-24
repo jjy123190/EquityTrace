@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   EquityTrace · 股权证据核验
+  </title>
+  <link href="data:," rel="icon"/>
+  <link href="style.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <header>
+   <div class="brand">
+    <i>
+    </i>
+    EquityTrace
+   </div>
+   <nav>
+    <button class="active" data-view="work">
+     股权核验
+    </button>
+    <button data-view="compare">
+     策略对比
+    </button>
+    <button data-view="research">
+     实验结果
+    </button>
+    <button data-view="audit">多路径复核</button>
+    </nav>
+   <button id="export">
+    导出核验记录 ↓
+   </button>
+  </header>
+  <main>
+   <div class="row title">
+    <h1 id="headline">
+     股权穿透核验
+    </h1>
+    <span id="tag">
+     教学图谱 · 模拟证据
+    </span>
+   </div>
+   <form id="settings">
+    <label>
+     查询案例
+     <select id="case">
+      <option value="demo">
+       王建国 → 恒通科技
+      </option>
+      <option value="joint">
+       陈岚 → 澄海科技
+      </option>
+      <option value="near">
+       周宁 → 启明物流
+      </option>
+     </select>
+    </label>
+    <label>
+     核验策略
+     <select id="method">
+      <option value="gain">
+       自适应校准
+      </option>
+     </select>
+    </label>
+    <label>
+     阈值 (%)
+     <input id="threshold" max="100" min="1" required="" type="number" value="25"/>
+    </label>
+    <label>
+     成本预算
+     <input id="budget" max="4" min="0" required="" type="number" value="4"/>
+    </label>
+    <label>
+     证据情景
+     <select id="invalid">
+      <option value="0">
+       原始记录
+      </option>
+      <option value="1">
+       关键边失效
+      </option>
+     </select>
+    </label>
+    <button class="main" id="run" type="submit">
+     开始核验
+    </button>
+   </form>
+   <p hidden="" id="issue" role="alert">
+   </p>
+   <section id="work">
+    <div class="workspace">
+     <article>
+      <div class="row">
+       <h2>
+        持股关系图
+       </h2>
+       <div class="legend">
+        <span>
+         待核验
+        </span>
+        <span>
+         有效
+        </span>
+        <span>
+         失效
+        </span>
+       </div>
+      </div>
+      <div id="diagram">
+      </div>
+      <div id="transport">
+       <button id="reset">
+        ↺ 重置
+       </button>
+       <input aria-label="核验进度" id="step" max="4" min="0" type="range" value="0"/>
+       <span id="count">
+       </span>
+       <button id="next">
+        下一步 →
+       </button>
+      </div>
+     </article>
+     <aside>
+      <div class="row">
+       <h2>
+        持股比例区间
+       </h2>
+       <span aria-live="polite" id="status">
+       </span>
+      </div>
+      <div id="bounds">
+      </div>
+      <div id="scale">
+       <div id="possible">
+       </div>
+       <div id="certain">
+       </div>
+       <b id="marker">
+       </b>
+      </div>
+      <div class="row ruler">
+       <span>
+        0%
+       </span>
+       <span id="thresholdInfo">
+       </span>
+       <span id="maxLabel">
+       </span>
+      </div>
+      <p id="reason">
+      </p>
+      <div class="numbers">
+       <div>
+        已用成本
+        <strong id="cost">
+        </strong>
+       </div>
+       <div>
+        已核验证据
+        <strong id="checked">
+        </strong>
+       </div>
+      </div>
+      <div id="action">
+      </div>
+     </aside>
+    </div>
+    <div class="row subhead">
+     <h2>
+      证据明细
+     </h2>
+     <span id="edgeNote">
+     </span>
+    </div>
+    <div class="scroll">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         编号
+        </th>
+        <th>
+         持股关系
+        </th>
+        <th>
+         直接比例
+        </th>
+        <th>
+         来源类型
+        </th>
+        <th>
+         核验成本
+        </th>
+        <th>
+         核验状态
+        </th>
+       </tr>
+      </thead>
+      <tbody id="edges">
+      </tbody>
+     </table>
+    </div>
+    <h2 class="subhead">
+     路径贡献
+    </h2>
+    <div id="routes">
+    </div>
+   </section>
+   <section hidden="" id="compare">
+    <div class="row subhead">
+     <h2>
+      同一预算下的即时结果
+     </h2>
+     <span>
+      点选策略回看核验步骤
+     </span>
+    </div>
+    <div class="scroll">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         策略
+        </th>
+        <th>
+         持股区间
+        </th>
+        <th>
+         核验顺序
+        </th>
+        <th>
+         已用成本
+        </th>
+        <th>
+         最终判断
+        </th>
+       </tr>
+      </thead>
+      <tbody id="compRows">
+      </tbody>
+     </table>
+    </div>
+   </section>
+   <section hidden="" id="research">
+    <div class="row filters">
+     <label>
+      图谱分布
+      <select id="split">
+       <option value="test">
+        常规测试 · 125 张图
+       </option>
+       <option value="shift">
+        分布偏移 · 75 张图
+       </option>
+      </select>
+     </label>
+     <label>
+      预算占比
+      <select id="ratio">
+       <option>
+        10
+       </option>
+       <option selected="">
+        25
+       </option>
+       <option>
+        50
+       </option>
+       <option>
+        75
+       </option>
+       <option>
+        100
+       </option>
+      </select>
+     </label>
+     <a download="" href="/trials.csv">
+      下载逐题结果 ↓
+     </a>
+    </div>
+    <p id="scope">
+    </p>
+    <div class="scroll">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         算法
+        </th>
+        <th>
+         正确判定率
+        </th>
+        <th>
+         正确数 / 总数
+        </th>
+        <th>
+         平均成本占比
+        </th>
+        <th>
+         平均核验边数
+        </th>
+        <th>
+         误判数
+        </th>
+       </tr>
+      </thead>
+      <tbody id="researchRows">
+      </tbody>
+     </table>
+    </div>
+    <p id="interval">
+    </p>
+   </section>
+   <section id="audit" hidden>
+     <div class="row subhead"><h2>只核对最大一条路径，会遗漏多少达标快照？</h2><a download href="/witnesses.csv">下载同题记录 ↓</a></div>
+     <p>按完整核验结果比较。最大单路径与全部路径使用同一组有效边，筛查阈值为 25%。</p>
+     <div class="scroll"><table><thead><tr><th>分布</th><th>快照数</th><th>合计达标</th><th>单路径达标</th><th>单路径漏判</th><th>达标样本漏判率</th></tr></thead><tbody id="matchedRows"></tbody></table></div>
+     <h2 class="subhead">恒通科技 · 单条证据失效</h2>
+     <p>每次只改变一条边的有效状态。成本上限为 4，系统在结论确定时提前结束。</p>
+     <div class="scroll"><table><thead><tr><th>失效记录</th><th>完整真值</th><th>自适应核验顺序</th><th>最终区间</th><th>核验成本</th></tr></thead><tbody id="counterRows"></tbody></table></div>
+     <p class="subhead">E1 同时影响两条路径。一次核验即可排除所有依赖这条边的贡献。</p>
+    </section>
+  </main>
+  <script src="app.js">
+  </script>
+ </body>
+</html>
+

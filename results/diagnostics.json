@@ -1,0 +1,301 @@
+{
+  "timing": [
+    {
+      "split": "test",
+      "method": "mass",
+      "median": 0.0935,
+      "p95": 0.6106
+    },
+    {
+      "split": "test",
+      "method": "astar",
+      "median": 0.0961,
+      "p95": 0.3119
+    },
+    {
+      "split": "test",
+      "method": "ga",
+      "median": 0.1065,
+      "p95": 0.6238
+    },
+    {
+      "split": "test",
+      "method": "gain",
+      "median": 0.1077,
+      "p95": 0.6208
+    },
+    {
+      "split": "shift",
+      "method": "mass",
+      "median": 1.6086,
+      "p95": 7.0246
+    },
+    {
+      "split": "shift",
+      "method": "astar",
+      "median": 1.5543,
+      "p95": 4.8762
+    },
+    {
+      "split": "shift",
+      "method": "ga",
+      "median": 2.822,
+      "p95": 12.0843
+    },
+    {
+      "split": "shift",
+      "method": "gain",
+      "median": 2.5157,
+      "p95": 16.5791
+    }
+  ],
+  "fault": [
+    {
+      "failure": 0,
+      "method": "mass",
+      "positive": 99,
+      "decided": 48,
+      "n": 100
+    },
+    {
+      "failure": 0,
+      "method": "ga",
+      "positive": 99,
+      "decided": 48,
+      "n": 100
+    },
+    {
+      "failure": 0,
+      "method": "gain",
+      "positive": 99,
+      "decided": 45,
+      "n": 100
+    },
+    {
+      "failure": 10,
+      "method": "mass",
+      "positive": 73,
+      "decided": 56,
+      "n": 100
+    },
+    {
+      "failure": 10,
+      "method": "ga",
+      "positive": 73,
+      "decided": 57,
+      "n": 100
+    },
+    {
+      "failure": 10,
+      "method": "gain",
+      "positive": 73,
+      "decided": 54,
+      "n": 100
+    },
+    {
+      "failure": 20,
+      "method": "mass",
+      "positive": 54,
+      "decided": 66,
+      "n": 100
+    },
+    {
+      "failure": 20,
+      "method": "ga",
+      "positive": 54,
+      "decided": 66,
+      "n": 100
+    },
+    {
+      "failure": 20,
+      "method": "gain",
+      "positive": 54,
+      "decided": 64,
+      "n": 100
+    },
+    {
+      "failure": 30,
+      "method": "mass",
+      "positive": 40,
+      "decided": 75,
+      "n": 100
+    },
+    {
+      "failure": 30,
+      "method": "ga",
+      "positive": 40,
+      "decided": 75,
+      "n": 100
+    },
+    {
+      "failure": 30,
+      "method": "gain",
+      "positive": 40,
+      "decided": 73,
+      "n": 100
+    },
+    {
+      "failure": 40,
+      "method": "mass",
+      "positive": 27,
+      "decided": 78,
+      "n": 100
+    },
+    {
+      "failure": 40,
+      "method": "ga",
+      "positive": 27,
+      "decided": 81,
+      "n": 100
+    },
+    {
+      "failure": 40,
+      "method": "gain",
+      "positive": 27,
+      "decided": 78,
+      "n": 100
+    }
+  ],
+  "scale": [
+    {
+      "n": 50,
+      "hops": 2,
+      "paths": 48,
+      "checks": 24,
+      "share": 90.0
+    },
+    {
+      "n": 50,
+      "hops": 3,
+      "paths": 24,
+      "checks": 21,
+      "share": 81.0
+    },
+    {
+      "n": 50,
+      "hops": 4,
+      "paths": 16,
+      "checks": 34,
+      "share": 72.9
+    },
+    {
+      "n": 50,
+      "hops": 5,
+      "paths": 12,
+      "checks": 39,
+      "share": 65.61
+    },
+    {
+      "n": 50,
+      "hops": 6,
+      "paths": 9,
+      "checks": 34,
+      "share": 59.049
+    },
+    {
+      "n": 100,
+      "hops": 2,
+      "paths": 98,
+      "checks": 52,
+      "share": 90.0
+    },
+    {
+      "n": 100,
+      "hops": 3,
+      "paths": 49,
+      "checks": 45,
+      "share": 81.0
+    },
+    {
+      "n": 100,
+      "hops": 4,
+      "paths": 32,
+      "checks": 65,
+      "share": 72.9
+    },
+    {
+      "n": 100,
+      "hops": 5,
+      "paths": 24,
+      "checks": 75,
+      "share": 65.61
+    },
+    {
+      "n": 100,
+      "hops": 6,
+      "paths": 19,
+      "checks": 70,
+      "share": 59.049
+    },
+    {
+      "n": 200,
+      "hops": 2,
+      "paths": 100,
+      "checks": 56,
+      "share": 90.0
+    },
+    {
+      "n": 200,
+      "hops": 3,
+      "paths": 99,
+      "checks": 90,
+      "share": 81.0
+    },
+    {
+      "n": 200,
+      "hops": 4,
+      "paths": 66,
+      "checks": 88,
+      "share": 72.9
+    },
+    {
+      "n": 200,
+      "hops": 5,
+      "paths": 49,
+      "checks": 155,
+      "share": 65.61
+    },
+    {
+      "n": 200,
+      "hops": 6,
+      "paths": 39,
+      "checks": 121,
+      "share": 59.049
+    },
+    {
+      "n": 500,
+      "hops": 2,
+      "paths": 100,
+      "checks": 56,
+      "share": 90.0
+    },
+    {
+      "n": 500,
+      "hops": 3,
+      "paths": 100,
+      "checks": 93,
+      "share": 81.0
+    },
+    {
+      "n": 500,
+      "hops": 4,
+      "paths": 100,
+      "checks": 205,
+      "share": 72.9
+    },
+    {
+      "n": 500,
+      "hops": 5,
+      "paths": 100,
+      "checks": 317,
+      "share": 65.61
+    },
+    {
+      "n": 500,
+      "hops": 6,
+      "paths": 99,
+      "checks": 366,
+      "share": 59.049
+    }
+  ]
+}

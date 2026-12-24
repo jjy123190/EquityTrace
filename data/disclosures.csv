@@ -1,0 +1,8 @@
+﻿id,as_of,holding,first,second,derived_percent,pdf_pages,url,notes
+C22,2022-12-31,Berkshire–BHE–Cove Point,92,25,23,24/99,https://www.berkshirehathaway.com/2022ar/2022ar.pdf,按披露精度折算经济权益
+C23,2023-12-31,Berkshire–BHE–Cove Point,92,75,69,31/108,https://www.berkshirehathaway.com/2023ar/2023ar.pdf,按披露精度折算经济权益
+P22,2022-12-31,Berkshire group–Pilot,38.6,100,38.6,41/74,https://www.berkshirehathaway.com/2024ar/2024ar.pdf,集团口径汇总记录 100 为恒等乘数
+P23,2023-01-31,Berkshire group–Pilot,80,100,80,74,https://www.berkshirehathaway.com/2024ar/2024ar.pdf,38.6 加上新增 41.4 后取得 80
+P24,2024-01-16,Berkshire group–Pilot,100,100,100,41/74,https://www.berkshirehathaway.com/2024ar/2024ar.pdf,剩余 20 被收购后间接全资
+K24,2024-12-31,Berkshire group–Kraft Heinz,27,100,27,45,https://www.berkshirehathaway.com/2024ar/2024ar.pdf,年报披露的近似集团持股 100 为恒等乘数
+O24,2024-12-31,Berkshire group–Occidental,28,100,28,45,https://www.berkshirehathaway.com/2024ar/2024ar.pdf,年报披露的近似集团普通股比例 100 为恒等乘数

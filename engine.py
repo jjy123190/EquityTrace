@@ -1,0 +1,296 @@
+"""Finite DAGs, integer share percentages and exact ownership certificates."""
+
+from dataclasses import dataclass, asdict
+from collections import defaultdict, deque
+from math import prod
+import heapq
+import random
+
+DEPTH = 6
+UNIT = 100**DEPTH
+METHODS = {
+    "random": "随机核验",
+    "bfs": "广度优先",
+    "astar": "A* 路径优先",
+    "single": "最大单路径",
+    "mass": "累计贡献",
+    "static": "静态评分",
+    "raw": "未校准",
+    "uniform": "等成本评分",
+    "local": "单路径评分",
+    "ga": "遗传排序",
+    "gain": "自适应校准",
+}
+SOURCES = ["公告摘录", "年报摘录", "历史档案", "第三方记录"]
+
+
+@dataclass(frozen=True)
+class Edge:
+    a: str
+    b: str
+    pct: int
+    cost: int
+    src: int
+
+
+@dataclass
+class Case:
+    key: str
+    edges: list
+    outcome: list
+    counts: list
+    threshold: int = 25
+    start: str = "P"
+    target: str = "T"
+
+    def serialize(self):
+        return asdict(self)
+
+    @classmethod
+    def load(cls, d):
+        return cls(**{**d, "edges": [Edge(**e) for e in d["edges"]]})
+
+
+def paths(case):
+    """Enumerate the whole declared candidate set. Reject cycles and truncation."""
+    out = defaultdict(list)
+    totals = defaultdict(int)
+    pairs = set()
+    for i, e in enumerate(case.edges):
+        if not (1 <= e.pct <= 100 and e.cost > 0) or (e.a, e.b) in pairs:
+            raise ValueError("比例、成本或重复边异常")
+        pairs.add((e.a, e.b))
+        totals[e.b] += e.pct
+        if totals[e.b] > 100:
+            raise ValueError("同一企业的股东比例合计超过100%")
+        out[e.a].append(i)
+    indegree = defaultdict(int)
+    for e in case.edges:
+        indegree[e.b] += 1
+        indegree[e.a] += 0
+    free = deque(a for a in indegree if not indegree[a])
+    remaining = len(indegree)
+    while free:
+        a = free.popleft()
+        remaining -= 1
+        for i in out[a]:
+            b = case.edges[i].b
+            indegree[b] -= 1
+            if not indegree[b]:
+                free.append(b)
+    if remaining:
+        raise ValueError("本实验只接受无环持股图")
+    found = []
+
+    def visit(node, prefix, weight):
+        if node == case.target:
+            found.append((prefix, weight))
+            return
+        if len(prefix) >= DEPTH and out[node]:
+            raise ValueError("路径超出六跳，拒绝截断")
+        for i in out[node]:
+            edge = case.edges[i]
+            visit(edge.b, prefix + (i,), weight * edge.pct // 100)
+
+    visit(case.start, (), UNIT)
+    return found
+
+
+def reference(case):
+    """Independent backward DP over verified true edges, using rational arithmetic."""
+    from fractions import Fraction
+
+    incoming = defaultdict(list)
+    for e, ok in zip(case.edges, case.outcome, strict=True):
+        if ok:
+            incoming[e.b].append(e)
+    memo = {case.start: Fraction(1)}
+
+    def ownership(node):
+        if node not in memo:
+            memo[node] = sum((ownership(e.a) * e.pct / 100 for e in incoming[node]), Fraction())
+        return memo[node]
+
+    value = ownership(case.target) * UNIT
+    assert value.denominator == 1
+    return int(value)
+
+
+def sample(seed, split, index, q, n=5):
+    # One graph family shares source quality, topology and calibration history across queries.
+    key = f"{split}-{seed}-{index}"
+    rng = random.Random(key)
+    shifted = split == "shift"
+    centers = (0.94, 0.86, 0.71, 0.56) if not shifted else (0.83, 0.75, 0.60, 0.44)
+    actual = [min(0.99, max(0.2, p + rng.uniform(-0.1, 0.1))) for p in centers]
+    hist = random.Random(key + "-hist")
+    trials = [[int(hist.random() < p) for _ in range(50)] for p in actual]
+    counts = [(sum(h[:n]), n) for h in trials]
+    depth = rng.choice([3, 4, 5, 6] if not shifted else [5, 6])
+    k = rng.randint(2, 4) if not shifted else rng.randint(4, 6)
+    layers = [["P"]] + [[f"N{d}{i}" for i in range(k)] for d in range(1, depth)] + [["T"]]
+    edges = []
+    for d in range(1, len(layers)):
+        for b in layers[d]:
+            prev = layers[d - 1]
+            size = min(len(prev), rng.randint(1, 3) if not shifted else rng.randint(2, 4))
+            parents = rng.sample(prev, size)
+            if d > 1 and rng.random() < 0.47:
+                parents.append("P")
+            total = rng.randint(72, 100) if d > 1 else rng.randint(50, 100)
+            cuts = [0] + sorted(rng.sample(range(1, total), len(parents) - 1)) + [total]
+            for a, x, y in zip(parents, cuts, cuts[1:]):
+                edges.append(Edge(a, b, y - x, rng.choice([1, 1, 2, 3, 5, 8]), rng.randrange(4)))
+    rng.shuffle(edges)
+    # Each q is a distinct evidence snapshot of the same ownership graph.
+    obs = random.Random(key + f"-obs-{q}")
+    truth = [int(obs.random() < actual[e.src]) for e in edges]
+    return Case(key + f"-{q}", edges, truth, counts)
+
+
+def demo(invalid=False):
+    """Construct the P1 to C3 subgraph directly from the classroom holdings table."""
+    import csv
+    from pathlib import Path
+    from decimal import Decimal
+
+    ids = {"P1": "P", "C1": "A", "C2": "B", "C3": "T"}
+    records = {}
+    with (Path(__file__).parent / "data" / "holdings.csv").open(encoding="utf-8-sig") as f:
+        reader = csv.reader(f)
+        next(reader)
+        for a, b, fraction in reader:
+            if a in ids and b in ids:
+                pct = Decimal(fraction) * 100
+                if pct != int(pct) or (ids[a], ids[b]) in records:
+                    raise ValueError("案例存在小数百分比或重复记录")
+                records[ids[a], ids[b]] = int(pct)
+    pairs = [("P", "A"), ("A", "B"), ("B", "T"), ("A", "T")]
+    if set(records) != set(pairs):
+        raise ValueError("恒通案例拓扑已变化，请重新指定证据来源")
+    edges = [Edge(a, b, records[a, b], 1, i) for i, (a, b) in enumerate(pairs)]
+    return Case("heng-tong", edges, [1, 1, 1, int(not invalid)], [(5, 5), (5, 5), (4, 5), (3, 5)])
+
+
+def estimates(case, prior, strength):
+    values = [
+        (x + strength * p) / (n + strength) if n + strength else p
+        for (x, n), p in zip(case.counts, prior)
+    ]
+    return [values[e.src] for e in case.edges]
+
+
+def priority_order(case, routes, method):
+    """Baseline traversal order over relevant edges. A* uses -log share via products."""
+    relevant = sorted({i for r, _ in routes for i in r})
+    if not relevant:
+        return []
+    if method == "random":
+        random.Random(case.key + "-order").shuffle(relevant)
+        return relevant
+    if method == "bfs":
+        order = {}
+        for route, _ in routes:
+            for depth, i in enumerate(route):
+                order[i] = min(depth, order.get(i, DEPTH))
+        return sorted(relevant, key=order.get)
+    if method == "astar":
+        # Exact best suffix on the DAG gives the admissible heuristic for max product.
+        out = defaultdict(list)
+        for i in relevant:
+            out[case.edges[i].a].append(i)
+        best = {case.target: 1.0}
+
+        def suffix(a):
+            if a not in best:
+                best[a] = max(case.edges[i].pct / 100 * suffix(case.edges[i].b) for i in out[a])
+            return best[a]
+
+        queue = [(-suffix(case.start), (), case.start, 1.0)]
+        seen = {}
+        while queue:
+            _, r, a, w = heapq.heappop(queue)
+            if a == case.target:
+                for i in r:
+                    seen[i] = None
+            for i in out[a]:
+                e = case.edges[i]
+                nw = w * e.pct / 100
+                heapq.heappush(queue, (-nw * suffix(e.b), r + (i,), e.b, nw))
+        return list(seen)
+    return []
+
+
+def rank(open_paths, edges, probs, method, weights=None):
+    values = {}
+    for pending, w in open_paths:
+        joint = prod(probs[i] for i in pending)
+        for i in pending:
+            if method == "ga":
+                a, b, c, d = weights
+                score = w * (a + b * (1 - probs[i]) + c / len(pending)) / (edges[i].cost ** d)
+            elif method in ("single", "mass"):
+                score = w
+            else:
+                # All still-possible paths shrink on failure. A success settles only the last edge.
+                score = w * (
+                    (1 - probs[i]) + (probs[i] if len(pending) == 1 else joint / len(pending))
+                )
+                if method != "uniform":
+                    score /= edges[i].cost
+            if method in ("single", "local"):
+                values[i] = max(values.get(i, 0), score)
+            else:
+                values[i] = values.get(i, 0) + score
+    return values
+
+
+def solve(
+    case, routes, method, budget, prior, strength, explain=False, rng_order=None, weights=None
+):
+    if method == "ga" and weights is None:
+        raise ValueError("遗传排序需要验证集选定的权重")
+    if method not in METHODS:
+        raise ValueError("未知算法")
+    probs = estimates(case, prior, 0 if method == "raw" else strength)
+    order = priority_order(case, routes, method) if rng_order is None else rng_order
+    threshold = case.threshold * (UNIT // 100)
+    static = rank(routes, case.edges, probs, "gain") if method == "static" else None
+    cost = checks = low = 0
+    left = list(routes)
+    history = []
+    seen = {}
+    while True:
+        high = low + sum(w for _, w in left)
+        verdict = "yes" if low >= threshold else "no" if high < threshold else "wait"
+        feasible = {i for r, _ in left for i in r if case.edges[i].cost + cost <= budget}
+        choice = None
+        if verdict == "wait" and feasible:
+            if order:
+                choice = next(i for i in order if i in feasible)
+            else:
+                scores = static or rank(left, case.edges, probs, method, weights)
+                choice = max(feasible, key=lambda i: (scores[i], -i))
+        if explain:
+            history.append(
+                dict(
+                    low=low, high=high, cost=cost, seen=dict(seen), verdict=verdict, choice=choice
+                )
+            )
+        if choice is None:
+            return dict(
+                cost=cost, checks=checks, low=low, high=high, verdict=verdict, history=history
+            )
+        ok = case.outcome[choice]
+        seen[choice] = ok
+        cost += case.edges[choice].cost
+        checks += 1
+        remaining = []
+        for route, w in left:
+            if choice not in route:
+                remaining.append((route, w))
+            elif ok and len(route) == 1:
+                low += w
+            elif ok:
+                remaining.append((tuple(i for i in route if i != choice), w))
+        left = remaining
