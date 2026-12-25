@@ -841,7 +841,7 @@ td.bad,
   flex: 1 1 150px
 }
 
-#casePicker label:nth-child(3) {
+#casePicker .snapshot {
   flex-grow: 1.4
 }
 
@@ -871,7 +871,6 @@ td.bad,
   .plot-key { font-size: 12px; flex-wrap: wrap; gap: 4px }
   .adjustment { gap: 6px }
   #casePicker label { flex-basis: 40% }
-  #casePicker label:nth-child(3) { flex-basis: 100% }
   .paging { width: 100% }
   .paging button { flex: 1 }
   .route { flex-wrap: wrap; gap: 4px }
@@ -890,4 +889,57 @@ td.bad,
   .legend { gap: 4px }
   .brand { gap: 6px; font-size: 17px }
   header > button { padding-inline: 8px }
+}
+
+.inline-select, #branches {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.inline-select select { width: auto; max-width: 100% }
+#branching { margin-bottom: 16px; grid-template-columns: 1.45fr 1fr }
+#branching aside p, #studyScope, #branches span {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+#branching aside p, #branches { margin-top: 12px }
+#branches div { flex: 1 }
+#branches strong {
+  display: block;
+  font-size: clamp(18px, 1.65vw, 24px);
+  font-weight: 650;
+  color: var(--good);
+}
+#branches div + div { border-left: 1px solid var(--line); padding-left: 18px }
+#branches div + div strong { color: var(--primary) }
+#replication .filters { margin-bottom: 12px; align-items: center }
+#replication .filters label { min-width: 148px }
+#replication tbody td { padding-block: 10px }
+@media(max-width:1150px) {
+  header { gap: 2.5vw }
+  nav { gap: 14px }
+  nav button { padding-inline: 1px; font-size: 14px }
+}
+@media(max-width:900px) {
+  header { height: auto; flex-wrap: wrap; padding: 12px 5% 0; gap: 8px }
+  nav { order: 3; height: 44px; width: 100%; justify-content: space-between; gap: 6px }
+  #branching { grid-template-columns: 1fr 1fr }
+  #replication .filters { flex-wrap: wrap }
+  #replication .filters label { min-width: 0; flex: 1 }
+  #studyScope { flex-basis: 100% }
+}
+@media(max-width:580px) {
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; gap: 0 }
+  nav button { height: 38px; font-size: 13px }
+  .title span { max-width: 48%; text-align: right }
+  #branches { flex-wrap: wrap; gap: 10px }
+  #branches div { min-width: 130px }
+  #branches div + div { padding-left: 0; border: 0 }
+  #branches strong { font-size: 16px }
+  .inline-select { flex-direction: column; align-items: start; gap: 6px }
+  #replication .filters { padding: 12px }
+  #replication .filters label:first-child { flex: 1.5 }
 }

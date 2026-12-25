@@ -15,11 +15,18 @@ METHODS = {
     "single": "最大单路径",
     "mass": "累计贡献",
     "static": "静态评分",
-    "raw": "未校准",
+    "raw": "原始频率",
     "uniform": "等成本评分",
     "local": "单路径评分",
     "ga": "遗传排序",
     "gain": "自适应校准",
+}
+# Keep the eleven-method experiment and its original denominators fixed.
+EXTRA_METHODS = {
+    "mass_per_cost": "单位成本贡献",
+    "immediate": "即时收益",
+    "decision_first": "判定优先",
+    "decisive": "双向必判优先",
 }
 SOURCES = ["公告摘录", "年报摘录", "历史档案", "第三方记录"]
 
@@ -245,12 +252,46 @@ def rank(open_paths, edges, probs, method, weights=None):
     return values
 
 
+def bound_changes(pending):
+    """Return the lower-bound rise on success and upper-bound drop on failure."""
+    rise, drop = defaultdict(int), defaultdict(int)
+    for route, weight in pending:
+        if len(route) == 1:
+            rise[route[0]] += weight
+        for edge in route:
+            drop[edge] += weight
+    return {edge: (rise[edge], weight) for edge, weight in drop.items()}
+
+
+def extra_scores(pending, edges, probs, method, low, high, threshold, changes):
+    """The two threshold policies use the original adaptive score as tie-breaker."""
+    if method in ("decision_first", "decisive"):
+        fallback = rank(pending, edges, probs, "gain")
+    scores = {}
+    for edge, (rise, drop) in changes.items():
+        cost, prob = edges[edge].cost, probs[edge]
+        if method == "mass_per_cost":
+            scores[edge] = drop / cost
+        elif method == "immediate":
+            scores[edge] = (rise + (1 - prob) * (drop - rise)) / cost
+        else:
+            on_pass = low + rise >= threshold
+            on_fail = high - drop < threshold
+            if method == "decisive":
+                # With either outcome decisive, every sound continuation needs this edge.
+                priority = on_pass and on_fail
+            else:
+                priority = (prob * on_pass + (1 - prob) * on_fail) / cost
+            scores[edge] = (priority, fallback[edge])
+    return scores
+
+
 def solve(
     case, routes, method, budget, prior, strength, explain=False, rng_order=None, weights=None
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
-    if method not in METHODS:
+    if method not in METHODS and method not in EXTRA_METHODS:
         raise ValueError("未知算法")
     probs = estimates(case, prior, 0 if method == "raw" else strength)
     order = priority_order(case, routes, method) if rng_order is None else rng_order
@@ -266,7 +307,11 @@ def solve(
         feasible = {i for r, _ in left for i in r if case.edges[i].cost + cost <= budget}
         choice = None
         if verdict == "wait" and feasible:
-            if order:
+            if method in EXTRA_METHODS:
+                changes = bound_changes(left)
+                scores = extra_scores(left, case.edges, probs, method, low, high, threshold, changes)
+                choice = max(feasible, key=lambda i: (scores[i], -i))
+            elif order:
                 choice = next(i for i in order if i in feasible)
             else:
                 scores = static or rank(left, case.edges, probs, method, weights)
@@ -277,6 +322,9 @@ def solve(
                     low=low, high=high, cost=cost, seen=dict(seen), verdict=verdict, choice=choice
                 )
             )
+            if choice is not None and method in EXTRA_METHODS:
+                rise, drop = changes[choice]
+                history[-1].update(pass_low=low + rise, fail_high=high - drop)
         if choice is None:
             return dict(
                 cost=cost, checks=checks, low=low, high=high, verdict=verdict, history=history

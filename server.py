@@ -2,17 +2,18 @@
 
 import csv
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 import argparse
 import webbrowser
 from threading import Timer
-from engine import Case, Edge, demo, paths, solve, METHODS, SOURCES, UNIT
+from engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
 
 ROOT = Path(__file__).resolve().parent
 PROTOCOL = json.loads((ROOT / "results/protocol.json").read_text(encoding="utf8"))
+INTERACTIVE = METHODS | EXTRA_METHODS
 EXAMPLES = {
     "demo": (
         "恒通科技 · 双路径",
@@ -70,7 +71,7 @@ def inference(args):
         raise ValueError("请检查阈值或核验预算")
     routes = paths(c)
     methods = {}
-    for name in METHODS:
+    for name in INTERACTIVE:
         methods[name] = solve(
             c,
             routes,
@@ -91,7 +92,7 @@ def inference(args):
         edges=[vars(e) for e in c.edges],
         routes=routes,
         methods=methods,
-        labels=METHODS,
+        labels=INTERACTIVE,
     )
 
 
@@ -158,8 +159,23 @@ def replay_changes(curve):
 
 def budget_report():
     """Read the offline analysis separately from interactive inference."""
+    # The audit lists deferrals only. Use every original snapshot for Table 2 totals.
+    categories = {}
+    totals = Counter()
+    for witness in read_results('witnesses.csv'):
+        key = witness['id']
+        if float(witness['sum_pct']) < int(witness['threshold_pct']):
+            category = 'negative'
+        else:
+            category = 'multi' if int(witness['missed']) else 'single'
+        categories[key] = category
+        split = key.split('-', 1)[0]
+        totals[f'{split}_{category}'] += 1
     rows = read_results("budget_audit.csv")
     for row in rows:
+        if row['id'] not in categories:
+            raise ValueError('最低成本记录与持股路径数据不匹配，请重新运行 evidence.py 和 budget_audit.py。')
+        row['category'] = categories[row['id']]
         for name in ("positive", "budget", "feasible", "min_cost", "gap",
                      "truth", "gain_low", "gain_high", "low", "high"):
             row[name] = int(row[name])
@@ -171,7 +187,38 @@ def budget_report():
         point = {key: int(v) for key, v in record.items()}
         point.update(lists)
         curve.append(point)
-    return {"rows": rows, "curve": curve, "unit": UNIT, "replays": replay_changes(curve)}
+    return {"rows": rows, "totals": totals, "curve": curve, "unit": UNIT, "replays": replay_changes(curve)}
+
+
+def replication_report():
+    """Recompute both E11 examples from the original snapshots at their 25% budgets."""
+    report = json.loads((ROOT / 'results/supplement.json').read_text(encoding='utf8'))
+    examples = {'test-227-17-1', 'test-227-17-3'}
+    expected = {r['id']: r for r in report['trials'] if r['id'] in examples}
+    cases = {}
+    with (ROOT / 'results/queries.jsonl').open(encoding='utf8') as stream:
+        for line in stream:
+            raw = json.loads(line)
+            if raw['key'] not in examples:
+                continue
+            case = Case.load(raw)
+            routes = paths(case)
+            relevant = {i for route, _ in routes for i in route}
+            budget = sum(case.edges[i].cost for i in relevant) // 4
+            example = {'budget': budget, 'threshold': case.threshold}
+            for method in ('gain', 'decisive'):
+                run = solve(case, routes, method, budget, PROTOCOL['prior'], PROTOCOL['strength'], True)
+                saved = expected.get(case.key, {}).get(method, {})
+                if any(run[k] != saved.get(k) for k in ('low', 'high', 'cost')):
+                    raise ValueError('复测与保存的轨迹不一致，请运行 supplement.py。')
+                example[method] = run['history']
+            cases[case.key] = example
+            if cases.keys() == examples:
+                break
+    if cases.keys() != examples:
+        raise ValueError('原始快照缺失，请重新解压完整项目。')
+    return dict(unit=UNIT, labels=INTERACTIVE, examples=cases,
+                original=report['table3'], holdout=report['table4'])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -185,6 +232,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes((ROOT / "results/evidence.json").read_bytes(), "application/json")
             elif url.path == "/api/budget":
                 self.send_json(budget_report())
+            elif url.path == "/api/replication":
+                self.send_json(replication_report())
+            elif url.path == "/supplement.json":
+                self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
+                                'application/json', 'supplement.json')
             elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv"):
                 name = url.path[1:]
                 self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)

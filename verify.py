@@ -7,7 +7,8 @@ from pathlib import Path
 from dataclasses import replace
 from collections import defaultdict
 from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
-from server import PROTOCOL as cfg, budget_report, load_example
+from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, replication_report
+from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 
 ROOT = Path(__file__).resolve().parent
 
@@ -16,6 +17,15 @@ def check_budget(deferred, baseline):
     report = budget_report()
     rows = {r['id']: r for r in report['rows']}
     assert len(rows) == len(report['rows']) and rows.keys() == deferred.keys()
+    supplement = json.loads((ROOT / 'results/supplement.json').read_text(encoding='utf8'))
+    assert report['totals'].keys() == supplement['table2'].keys()
+    for key, group in supplement['table2'].items():
+        split, category = key.split('_')
+        waiting = [r for r in rows.values() if r['split'] == split and r['category'] == category]
+        assert report['totals'][key] == group['n'] == group['decided'] + len(waiting)
+        assert sum(r['feasible'] for r in waiting) == group['feasible_wait']
+        assert sum(not r['feasible'] for r in waiting) == group['over_budget']
+        assert sum(bool(r['other_deciding_methods']) for r in waiting) == group['other_decided']
     regular = {key: trial for key, trial in deferred.items() if trial['split'] == 'test'}
     regular.update(baseline)
     with (ROOT / 'results/queries.jsonl').open(encoding='utf8') as stream:
@@ -86,6 +96,39 @@ def check_budget(deferred, baseline):
           f"{changes} baseline reversals and {adjacent} adjacent changes.")
 
 
+def check_replication():
+    report = json.loads((ROOT / 'results/supplement.json').read_text(encoding='utf8'))
+    rows = report['trials']
+    assert report['seeds'] == REPLICATION_SEEDS and report['holdout_seeds'] == HOLDOUT_SEEDS
+    assert len({r['id'] for r in rows}) == len(rows) == 4800
+    assert report['table2'] == decompose([r for r in rows if int(r['seed']) in cfg['seeds']])
+    for split in ('test', 'shift'):
+        for seeds, table, key in ((cfg['seeds'], 'table3', split),
+                                  (REPLICATION_SEEDS, 'table3', split + '_new'),
+                                  (HOLDOUT_SEEDS, 'table4', split)):
+            group = [r for r in rows if r['split'] == split and int(r['seed']) in seeds]
+            expected_ids = {f'{split}-{seed}-{graph}-{query}' for seed in seeds
+                            for graph in range(cfg[split]) for query in range(cfg['snapshots'])}
+            assert {r['id'] for r in group} == expected_ids
+            summary = aggregate(group)
+            assert summary == report[table][key]
+            assert summary['decisive']['losses_vs_gain'] == summary['common_cost']['increased'] == 0
+            for row in group:
+                for method in summary['total_cost']:
+                    run = row[method]
+                    assert run['low'] <= row['truth'] <= run['high'] and run['cost'] <= row['budget']
+                    assert run['correct'] == (run['low'] >= UNIT // 4 or run['high'] < UNIT // 4)
+    examples = replication_report()['examples']
+    for key, sample in examples.items():
+        gain, decisive = sample['gain'], sample['decisive']
+        assert [step['choice'] for step in gain[:4]] == [3, 5, 8, 4]
+        assert [step['choice'] for step in decisive[:4]] == [3, 5, 8, 10]
+        assert decisive[3]['fail_high'] < UNIT // 4 <= decisive[3]['pass_low']
+        assert gain[-1]['verdict'] == 'wait'
+        assert decisive[-1]['verdict'] == ('yes' if key.endswith('-3') else 'no')
+    print(f'Checked {len(rows)} paired snapshots, six groups and both E11 outcomes.')
+
+
 def check():
     total = 0
     for key in ["demo", "joint", "near"]:
@@ -95,18 +138,24 @@ def check():
         for flags in itertools.product([0, 1], repeat=len(case.edges)):
             c = replace(case, outcome=list(flags))
             truth = reference(c)
-            for m in METHODS:
-                for b in range(full + 1):
+            for b in range(full + 1):
+                for m in INTERACTIVE:
                     a = solve(
                         c, routes, m, b, cfg["prior"], cfg["strength"], True, weights=cfg["ga"]
                     )
                     assert a["cost"] <= b and a["low"] <= truth <= a["high"]
                     assert a["verdict"] in ("wait", "yes" if truth >= UNIT // 4 else "no")
                     assert a["verdict"] != "wait" or b < full
+                    if m == 'gain':
+                        adaptive = a
+                    if m == 'decisive':
+                        guarded = a
                     for prev, now in zip(a["history"], a["history"][1:]):
                         assert prev["low"] <= now["low"] <= truth <= now["high"] <= prev["high"]
                         assert now["cost"] - prev["cost"] == c.edges[prev["choice"]].cost
                     total += 1
+                if adaptive['verdict'] != 'wait':
+                    assert guarded['verdict'] == adaptive['verdict'] and guarded['cost'] <= adaptive['cost']
     for bad in [Edge("T", "P", 10, 1, 0), Edge("C", "T", 60, 1, 0), Edge("A", "T", 1, 1, 0)]:
         c = demo()
         c.edges.append(bad)
@@ -145,10 +194,11 @@ def check():
     for (sp, m, b), (x, n) in counts.items():
         row = results[sp]["metrics"][m][b]
         assert row["count"] == x and row["N"] == n
-    assert len(counts) == 110
+    assert len(counts) == len(METHODS) * 2 * 5
     print(f"Passed {total} teaching-case decisions and {len(counts)} main summary cells.")
     assert len(baseline) == counts['test', 'gain', '25'][0]
     check_budget(deferred, baseline)
+    check_replication()
 
 
 if __name__ == "__main__":

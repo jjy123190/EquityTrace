@@ -4,7 +4,7 @@ const labels = {
   no: '低于阈值',
   wait: '待确认'
 };
-const percent = x => `${+(100*x/data.unit).toFixed(5)}%`;
+const percent = (x, unit = data.unit) => `${+(100*x/unit).toFixed(10)}%`;
 const range = s => s.low === s.high ? percent(s.low) : `${percent(s.low)} – ${percent(s.high)}`;
 const edgeText = e => `${data.names[e.a]} → ${data.names[e.b]}`;
 const edgeId = i => `E${Number(i)+1}`;
@@ -124,6 +124,9 @@ function draw() {
   } [s.verdict];
   $('action').textContent = e ? `下一条  ${edgeId(s.choice)}　${edgeText(e)}　·　成本 ${e.cost}` : s.verdict ===
     'wait' ? '增加预算后可重新核验。' : `判断已确定 · 节省 ${data.edges.reduce((a,b)=>a+b.cost,0)-s.cost} 单位成本`;
+  if (s.pass_low !== undefined && ['decisive', 'decision_first'].includes($('method').value)) {
+    $('reason').textContent = `核验 ${edgeId(s.choice)}：若有效，下界为 ${percent(s.pass_low)}；若失效，上界为 ${percent(s.fail_high)}。`;
+  }
   $('edgeNote').textContent = e ? '高亮行是当前策略选出的下一条证据' : '本轮核验结束';
   $('edges').innerHTML = data.edges.map((e, i) =>
     `<tr class="${s.choice===i?'highlight':''}"><td>${edgeId(i)}</td><td>${edgeText(e)}</td><td>${e.pct}%</td><td>${data.sources[e.src]}</td><td>${e.cost}</td><td class="${s.seen[i]===1?'ok':s.seen[i]===0?'bad':''}">${['失效','有效'][s.seen[i]]||'待核验'}</td></tr>`
@@ -185,12 +188,13 @@ function selectPage(name) {
   $('headline').textContent = {
     work: '股权穿透核验',
     compare: '核验策略对比',
-    audit: '多路径复核', research: '实验结果', budgetReview: '预算分析'
+    audit: '多路径复核', research: '实验结果', budgetReview: '预算分析', replication: '选边复测'
   } [name];
   $('tag').textContent = {
     audit: '同题对照 · 逐边失效',
     research: '合成图谱 · 5 个随机种子',
-    budgetReview: '论文表 2 · 图 4'
+    budgetReview: '论文表 2 · 图 4',
+    replication: '论文表 3、表 4 · 阈值与预算均为 25%'
   }[name] || '教学图谱 · 模拟证据';
   if (data && interactive) {
     if (name === 'work') draw();
@@ -198,6 +202,7 @@ function selectPage(name) {
   }
   if (name === 'research') research();
   if (name === 'budgetReview' && budgetData) drawBudget();
+  if (name === 'replication') loadReplication();
 }
 async function getJson(url) {
   const res = await fetch(url);
@@ -472,18 +477,19 @@ function drawCurve() {
 function showSample() {
   const i = $('sampleId').selectedIndex;
   const row = samples[i];
+  $('sampleId').disabled = !row;
   $('prevSample').disabled = i <= 0;
   $('nextSample').disabled = i + 1 >= samples.length;
-  $('sampleCount').textContent = `第 ${i + 1} / ${samples.length} 题`;
+  $('sampleCount').textContent = row ? `第 ${i + 1} / ${samples.length} 题` : '0 题';
   if (!row) {
-    $('sampleInfo').textContent = '所选条件下没有暂缓记录。';
+    $('sampleInfo').textContent = '所选条件下没有暂缓记录。可切换路径类型或暂缓原因查看其他快照。';
     return;
   }
-  const outcome = row.positive ? '达标' : '未达标';
+  const outcome = categoryLabels[row.category];
   const evidence = row.edge_ids_1based.split(' ').join('、');
   const methods = row.other_deciding_methods.join('、');
   const reason = row.gap ? `预算至少还差 ${row.gap} 个单位` : '原预算内可判定';
-  const other = methods ? `原预算下已判定的策略有${methods}。` : '原预算下，全部 11 种策略均暂缓。';
+  const other = methods ? `主实验中已判定的策略有${methods}。` : '原预算下，主实验的 11 种策略均暂缓。';
   const bound = row.positive ? `下界达到 ${auditPercent(row.low)} ≥ 25%` : `上界降至 ${auditPercent(row.high)} < 25%`;
   const lines = [
     `原预算 ${row.budget}，自适应校准最终区间为 [${auditPercent(row.gain_low)}, ${auditPercent(row.gain_high)}]。全量核验得到 ${auditPercent(row.truth)}，${outcome}。`,
@@ -499,14 +505,20 @@ function showSample() {
 
 function filterSamples() {
   const cause = $('cause').value;
+  const category = $('category').value;
   samples = budgetData.rows.filter(row => row.split === $('sampleSplit').value &&
+    (category === 'all' || row.category === category) &&
     (cause === 'all' || row.feasible === Number(cause)));
   const selected = $('sampleId').value || 'test-227-17-1';
   $('sampleId').replaceChildren(...samples.map(row => new Option(row.id, row.id, false, row.id === selected)));
   showSample();
 }
 
-$('sampleSplit').onchange = $('cause').onchange = filterSamples;
+const categoryLabels = {single: '单径达标', multi: '多径达标', negative: '未达标'};
+for (const [key, label] of Object.entries(categoryLabels)) {
+  $('category').add(new Option(label, key));
+}
+$('sampleSplit').onchange = $('category').onchange = $('cause').onchange = filterSamples;
 $('replayId').onchange = showReplay;
 $('sampleId').onchange = showSample;
 $('prevSample').onclick = () => { $('sampleId').selectedIndex--; showSample(); };
@@ -522,12 +534,13 @@ getJson('/api/budget').then(report => {
   $('extra').max = report.curve.length - 1;
   $('budgetBase').hidden = !('prev_gained' in report.curve[0]);
   for (const [split, label] of [['test', '常规测试'], ['shift', '分布偏移']]) {
-    for (const positive of [1, 0]) {
-      const rows = report.rows.filter(r => r.split === split && r.positive === positive);
+    for (const [category, title] of Object.entries(categoryLabels)) {
+      const total = report.totals[`${split}_${category}`] ?? 0;
+      const rows = report.rows.filter(r => r.split === split && r.category === category);
       const possible = rows.filter(r => r.feasible).length;
       const resolved = rows.filter(r => r.other_deciding_methods.length).length;
       const tr = $('budgetRows').insertRow();
-      for (const value of [label, positive ? '达标' : '未达标', rows.length, rows.length - possible, possible, resolved]) {
+      for (const value of [label, title, total, total - rows.length, rows.length - possible, possible, resolved]) {
         tr.insertCell().textContent = value;
       }
     }
@@ -539,3 +552,82 @@ getJson('/api/budget').then(report => {
   $('budgetError').hidden = false;
   $('budgetError').textContent = error.message;
 });
+
+let replication, fetchingReplication = false;
+
+function showExample() {
+  const sample = replication.examples[$('exampleKey').value];
+  const {gain, decisive, budget, threshold} = sample;
+  const pct = value => percent(value, replication.unit);
+  const first = decisive.findIndex((s, i) => s.choice !== gain[i].choice);
+  const branch = decisive[first];
+  const checked = gain.slice(0, first).map(s => edgeId(s.choice)).join('、');
+  const next = edgeId(branch.choice);
+  const left = budget - branch.cost;
+  $('commonSteps').textContent = `两种策略先后查验 ${checked}，用去 ${branch.cost} / ${budget} 个成本单位。当前权益为 ${pct(branch.low)} 至 ${pct(branch.high)}，筛查阈值为 ${threshold}%。`;
+  $('branchTitle').textContent = `第 ${first + 1} 步 · 核验 ${next} 的两种可能`;
+  $('ifValid').textContent = `${pct(branch.pass_low)} ≥ ${threshold}%`;
+  $('ifInvalid').textContent = `${pct(branch.fail_high)} < ${threshold}%`;
+  const outcome = decisive.at(-1);
+  const state = outcome.seen[branch.choice] ? '有效' : '失效';
+  $('observed').textContent = `实际核验：${next} ${state}，${labels[outcome.verdict]}`;
+  const cost = outcome.cost - branch.cost;
+  const alternativeCost = gain[first + 1].cost - branch.cost;
+  $('explanation').textContent = `核验 ${next} 需要 ${cost} 个单位，两种结果都能确定结论。若先用 ${alternativeCost} 个单位查 ${edgeId(gain[first].choice)}，余下 ${left - alternativeCost} 个单位就无法支付 ${next}。`;
+  $('exampleRows').replaceChildren();
+  for (const [name, history] of [['自适应校准', gain], ['双向必判优先', decisive]]) {
+    const row = $('exampleRows').insertRow();
+    const end = history.at(-1);
+    const order = history.slice(first, -1).map(s => edgeId(s.choice)).join(' → ');
+    const verdict = end.verdict === 'wait' ? '暂缓判断' : labels[end.verdict];
+    row.classList.toggle('highlight', history === decisive);
+    for (const value of [name, order, `${end.cost} / ${budget}`, `[${pct(end.low)}, ${pct(end.high)}]`, verdict]) {
+      row.insertCell().textContent = value;
+    }
+  }
+}
+
+function showCohort() {
+  const split = $('distribution').value;
+  const cohort = $('cohort').value;
+  const group = cohort === 'holdout' ? replication.holdout[split]
+    : replication.original[cohort === 'new' ? split + '_new' : split];
+  $('studyScope').textContent = `${group.n / 8} 张图，共 ${group.n} 个快照。各项变化均相对自适应校准，按图配对重采样。`;
+  $('replicationRows').replaceChildren();
+  for (const method of ['gain', 'decision_first', 'decisive', 'ga', 'mass', 'mass_per_cost', 'immediate']) {
+    const row = $('replicationRows').insertRow();
+    const r = group[method];
+    const [delta, low, high] = r.delta_ci_vs_gain.map(x => x.toFixed(2));
+    const change = method === 'gain' ? ['—', '—', '基准']
+      : [r.wins_vs_gain, r.losses_vs_gain, `${delta}  [${low}, ${high}]`];
+    row.classList.toggle('highlight', method === 'decisive');
+    for (const value of [replication.labels[method], r.decided, ...change, group.total_cost[method]]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  const {reduced, saved} = group.common_cost;
+  $('costComparison').textContent = `双向必判优先保留了自适应校准已判定的 ${group.gain.decided} 个快照，其中 ${reduced} 个降低了成本，共节省 ${saved} 个单位。表中总成本还包含新增判定和暂缓的快照。`;
+}
+
+async function loadReplication() {
+  if (replication || fetchingReplication) return;
+  fetchingReplication = true;
+  $('replicationError').hidden = true;
+  $('replicationLoading').hidden = false;
+  try {
+    replication = await getJson('/api/replication');
+    showExample();
+    showCohort();
+    $('replicationContent').hidden = false;
+  } catch (error) {
+    replication = null;
+    $('replicationError').hidden = false;
+    $('replicationError').textContent = error.message;
+  } finally {
+    fetchingReplication = false;
+    $('replicationLoading').hidden = true;
+  }
+}
+
+$('exampleKey').onchange = showExample;
+$('cohort').onchange = $('distribution').onchange = showCohort;

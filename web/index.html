@@ -28,6 +28,7 @@
     </button>
     <button data-view="audit">多路径复核</button>
     <button data-view="budgetReview">预算分析</button>
+    <button data-view="replication">选边复测</button>
    </nav>
    <button id="export" disabled>
     导出核验记录 ↓
@@ -376,24 +377,73 @@
       </table>
      </details>
      <div class="row subhead">
-      <h2>原预算下的暂缓原因</h2>
+      <h2 id="pathResults">原预算下的判定与暂缓原因</h2>
       <a download href="/budget_audit.csv">下载最低成本记录 ↓</a>
      </div>
-     <p class="description">按真实权益分组。若最低证据成本在原预算内，说明存在可行的核验顺序。最后一列给出其中已有其他策略判定的数量。</p>
+     <p class="description">单径达标指一条有效路径就足以达到 25%，多径达标需要合并多条路径。有解暂缓指预算足够取得证据，但自适应校准未能判定。最后一列统计其中由其他主实验策略判定的快照。</p>
      <div class="scroll">
-      <table>
-       <thead><tr><th>测试组</th><th>真实权益</th><th>自适应暂缓</th><th>预算不足</th><th>存在可行顺序</th><th>其他策略已判定</th></tr></thead>
+      <table aria-labelledby="pathResults">
+       <thead><tr><th>测试组</th><th>路径类型</th><th>总数</th><th>自适应判定</th><th>超预算</th><th>有解暂缓</th><th>他法判定</th></tr></thead>
        <tbody id="budgetRows"></tbody>
       </table>
      </div>
      <div class="row subhead"><h2>逐题核对最低成本</h2><span id="sampleCount"></span></div>
      <div class="filters" id="casePicker">
       <label>测试组<select id="sampleSplit"><option value="test">常规测试</option><option value="shift">分布偏移</option></select></label>
-      <label>暂缓原因<select id="cause"><option value="all">全部</option><option value="0">预算不足</option><option value="1">存在可行顺序</option></select></label>
-      <label>快照编号<select id="sampleId"></select></label>
+      <label>路径类型<select id="category"><option value="all">全部</option></select></label>
+      <label>暂缓原因<select id="cause"><option value="all">全部</option><option value="0">超预算</option><option value="1">有解暂缓</option></select></label>
+      <label class="snapshot">快照编号<select id="sampleId"></select></label>
       <div class="paging"><button id="prevSample">上一题</button><button id="nextSample">下一题</button></div>
      </div>
      <div id="sampleInfo" aria-live="polite"></div>
+    </div>
+   </section>
+   <section id="replication" hidden>
+    <p id="replicationError" role="alert" hidden></p>
+    <p id="replicationLoading" class="description">正在复算同图快照…</p>
+    <div id="replicationContent" hidden>
+     <div class="row subhead">
+      <h2>剩余预算只够查一次 E11，先查哪条？</h2>
+      <label class="inline-select">同图快照
+       <select id="exampleKey">
+        <option value="test-227-17-1">test-227-17-1 · E11 失效</option>
+        <option value="test-227-17-3">test-227-17-3 · E11 有效</option>
+       </select>
+      </label>
+     </div>
+     <p class="description" id="commonSteps"></p>
+     <div id="branching" class="workspace">
+      <article>
+       <h2 id="branchTitle"></h2>
+       <div id="branches">
+        <div><span>若 E11 有效，权益下界升至</span><strong id="ifValid"></strong></div>
+        <div><span>若 E11 失效，权益上界降至</span><strong id="ifInvalid"></strong></div>
+       </div>
+      </article>
+      <aside aria-live="polite"><h2 id="observed"></h2><p id="explanation"></p></aside>
+     </div>
+     <div class="scroll">
+      <table aria-label="同图快照两种选边规则的实际结果">
+       <thead><tr><th>策略</th><th>分歧后核验顺序</th><th>已用成本</th><th>最终区间</th><th>判定</th></tr></thead>
+       <tbody id="exampleRows"></tbody>
+      </table>
+     </div>
+     <div class="row subhead">
+      <h2>相同预算下，多少次判定得以保留？</h2>
+      <a href="/supplement.json" download>下载三批逐题数据 ↓</a>
+     </div>
+     <div class="filters">
+      <label>样本批次<select id="cohort">
+       <option value="original">原测试集</option><option value="new">第二批复测</option><option value="holdout" selected>第三批独立复测</option>
+      </select></label>
+      <label>图谱分布<select id="distribution"><option value="test">常规组</option><option value="shift">偏移组</option></select></label>
+      <p id="studyScope"></p>
+     </div>
+     <div class="scroll"><table aria-label="相对自适应校准的配对复测">
+      <thead><tr><th>策略</th><th>判定数</th><th>新增判定</th><th>转为暂缓</th><th>净差及 95% 区间（百分点）</th><th>总成本</th></tr></thead>
+      <tbody id="replicationRows"></tbody>
+     </table></div>
+     <p id="costComparison" class="description" aria-live="polite"></p>
     </div>
    </section>
   </main>
