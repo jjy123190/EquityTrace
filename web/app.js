@@ -8,9 +8,10 @@ const percent = x => `${+(100*x/data.unit).toFixed(5)}%`;
 const range = s => s.low === s.high ? percent(s.low) : `${percent(s.low)} – ${percent(s.high)}`;
 const edgeText = e => `${data.names[e.a]} → ${data.names[e.b]}`;
 const edgeId = i => `E${Number(i)+1}`;
-let data, summary, index = 0,
+let data, summary, budgetData, index = 0,
   timer, version = 0,
   view = 'work';
+let methodNames, samples = [];
 const current = () => data.methods[$('method').value].history;
 const layouts = {
   demo: {
@@ -33,9 +34,16 @@ const layouts = {
     T: [683, 133]
   }
 };
+const compactLayouts = {
+  demo: {P: [64, 30], A: [64, 145], B: [276, 145], T: [170, 267]},
+  near: {P: [170, 30], A: [64, 145], B: [276, 145], T: [170, 267]},
+  joint: {P: [170, 30], A: [64, 142], B: [276, 142], C: [170, 254], T: [170, 366]}
+};
 
 function graph(s) {
-  const places = layouts[data.key];
+  const compact = $('diagram').clientWidth < 550;
+  const places = (compact ? compactLayouts : layouts)[data.key];
+  const box = compact ? `0 0 340 ${places.T[1] + 30}` : '0 0 748 268';
   const arrows = ['', 'ok', 'bad', 'focus'].map((v, i) =>
     `<marker id="a${i}" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--${['pending','good','bad','primary'][i]})"/></marker>`
     ).join('');
@@ -47,16 +55,25 @@ function graph(s) {
     let line = `M${x+dx*offset} ${y+dy*offset}L${u-dx*offset} ${v-dy*offset}`;
     let tx = (x + u) / 2,
       ty = (y + v) / 2 - 10;
-    if (data.key === 'demo' && i === 3) {
+    if (compact && dx === 0) {
+      tx += 48;
+      ty += 14;
+    }
+    if (!compact && data.key === 'demo' && i === 3) {
       line = 'M261 157 C261 258 679 258 679 157';
       ty = 221;
       tx = 470;
     }
     if (data.key === 'joint' && i >= 5) {
-      const top = i === 5;
-      line = `M285 ${y} Q630 ${top?-16:281} 670 ${top?109:157}`;
-      tx = 499;
-      ty = top ? 22 : 254;
+      if (compact) {
+        line = `M${x} 166 Q${i === 5 ? 15 : 325} 366 ${i === 5 ? 114 : 226} 366`;
+        tx = i === 5 ? 45 : 295;
+        ty = 271;
+      } else {
+        line = `M285 ${y} Q630 ${i === 5 ? -16 : 281} 670 ${i === 5 ? 109 : 157}`;
+        tx = 499;
+        ty = i === 5 ? 22 : 254;
+      }
     }
     const state = i === s.choice ? 'focus' : s.seen[i] === 1 ? 'ok' : s.seen[i] === 0 ? 'bad' : '';
     return `<path class="edge ${state}" d="${line}" marker-end="url(#a${['','ok','bad','focus'].indexOf(state)})"/><text class="annot ${state}" x="${tx}" y="${ty}">${edgeId(i)} · ${e.pct}%${state==='bad'?' ×':''}</text>`;
@@ -65,8 +82,17 @@ function graph(s) {
     `<rect x="${x-54}" y="${y-22}" width="108" height="44" rx="8" class="node ${id==='T'?'final':''}"/><text class="${id==='T'?'white':''}" x="${x}" y="${y+6}">${data.names[id]}</text>`
     ).join('');
   $('diagram').innerHTML =
-    `<svg viewBox="0 0 748 268" role="img" aria-label="当前持股路径与核验状态"><defs>${arrows}</defs>${edges}${nodes}</svg>`;
+    `<svg viewBox="${box}" role="img" aria-label="当前持股路径与核验状态"><defs>${arrows}</defs>${edges}${nodes}</svg>`;
 }
+
+let diagramWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width && width !== diagramWidth && data && view === 'work') {
+    diagramWidth = width;
+    graph(current()[index]);
+  }
+}).observe($('diagram'));
 
 function draw() {
   const list = current(),
@@ -86,6 +112,7 @@ function draw() {
   $('cost').textContent = `${s.cost} / ${data.budget}`;
   $('checked').textContent = `${index} / ${data.edges.length}`;
   $('step').max = list.length - 1;
+  $('step').disabled = list.length === 1;
   $('step').value = index;
   $('count').textContent = `${index} / ${list.length-1} 步`;
   $('next').disabled = end;
@@ -104,16 +131,22 @@ function draw() {
   $('routes').innerHTML = data.routes.map(([r, w]) =>
     `<div class="route"><span>${[data.names.P,...r.map(i=>data.names[data.edges[i].b])].join(' → ')}</span><b>${percent(w)} · ${r.some(i=>s.seen[i]===0)?'已排除':r.every(i=>s.seen[i])?'已确认':'待核验'}</b></div>`
     ).join('');
-  $('run').textContent = timer ? '暂停' : end ? '重新核验' : index ? '继续核验' : '开始核验';
+  $('run').disabled = list.length === 1;
+  if (list.length === 1) {
+    $('run').textContent = s.verdict === 'wait' ? '预算不足' : '无需核验';
+  } else {
+    $('run').textContent = timer ? '暂停' : end ? '重新核验' : index ? '继续核验' : '开始核验';
+  }
 }
 
 function compare() {
   $('compRows').innerHTML = Object.entries(data.methods).reverse().map(([key, r]) =>
-    `<tr class="${key===$('method').value?'highlight':''}"><td><button class="link" data-key="${key}">${data.labels[key]}</button></td><td>${range(r)}</td><td>${r.history.slice(0,-1).map(s=>edgeId(s.choice)).join(' → ')||'无需核验'}</td><td>${r.cost}</td><td>${r.verdict==='wait'?'暂缓判断':labels[r.verdict]}</td></tr>`
+    `<tr class="${key===$('method').value?'highlight':''}"><td><button class="link" data-key="${key}">${data.labels[key]}</button></td><td>${range(r)}</td><td>${r.history.slice(0,-1).map(s=>edgeId(s.choice)).join(' → ') || (r.verdict==='wait'?'预算不足':'无需核验')}</td><td>${r.cost}</td><td>${r.verdict==='wait'?'暂缓判断':labels[r.verdict]}</td></tr>`
     ).join('');
 }
 
 function research() {
+  if (!summary || !methodNames) return;
   const b = $('ratio').value,
     set = summary[$('split').value];
   $('scope').textContent = `每张图 8 个证据快照，共 ${set.metrics.gain[b].N} 次查询。每类来源提供 5 条历史记录，暂缓判断计入分母。`;
@@ -121,7 +154,7 @@ function research() {
     k, v
   ]) => {
     const r = v[b];
-    return `<tr class="${k==='gain'?'strong highlight':''}"><td>${data.labels[k]}</td><td>${r.acc.toFixed(2)}% <span class="bar"><i style="width:${r.acc}%"></i></span></td><td>${r.count} / ${r.N}</td><td>${r.cost.toFixed(2)}%</td><td>${r.checks.toFixed(2)}</td><td>${r.errors}</td></tr>`;
+    return `<tr class="${k==='gain'?'strong highlight':''}"><td>${methodNames[k]}</td><td>${r.acc.toFixed(2)}% <span class="bar"><i style="width:${r.acc}%"></i></span></td><td>${r.count} / ${r.N}</td><td>${r.cost.toFixed(2)}%</td><td>${r.checks.toFixed(2)}</td><td>${r.errors}</td></tr>`;
   }).join('');
   const ci = set['ci' + b]?.mass;
   $('interval').textContent = ci ?
@@ -137,24 +170,34 @@ function pause() {
 function selectPage(name) {
   pause();
   view = name;
+  const interactive = name === 'work' || name === 'compare';
   for (const el of document.querySelectorAll('nav button')) {
-    el.classList.toggle('active', el.dataset.view === name);
-    $(el.dataset.view).hidden = el.dataset.view !== name;
+    const active = el.dataset.view === name;
+    el.classList.toggle('active', active);
+    if (active) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+    $(el.dataset.view).hidden = !active || (interactive && !data);
   }
-  $('settings').hidden = ['research','audit'].includes(name);
+  $('settings').hidden = !interactive;
+  $('issue').hidden = !interactive || !$('issue').textContent.trim();
   $('run').hidden = name !== 'work';
   $('export').hidden = name !== 'work';
   $('headline').textContent = {
     work: '股权穿透核验',
     compare: '核验策略对比',
-    audit: '多路径复核', research: '实验结果'
+    audit: '多路径复核', research: '实验结果', budgetReview: '预算分析'
   } [name];
-  $('tag').textContent = name === 'audit' ? '同题对照 · 逐边失效' : name === 'research' ? '合成图谱 · 5 个随机种子' : '教学图谱 · 模拟证据';
-  if (data) {
-    draw();
-    compare();
-    if (summary) research();
+  $('tag').textContent = {
+    audit: '同题对照 · 逐边失效',
+    research: '合成图谱 · 5 个随机种子',
+    budgetReview: '论文表 2 · 图 4'
+  }[name] || '教学图谱 · 模拟证据';
+  if (data && interactive) {
+    if (name === 'work') draw();
+    else compare();
   }
+  if (name === 'research') research();
+  if (name === 'budgetReview' && budgetData) drawBudget();
 }
 async function getJson(url) {
   const res = await fetch(url);
@@ -166,32 +209,32 @@ async function load() {
   pause();
   const request = ++version;
   const ok = $('settings').checkValidity();
+  data = null;
+  $('method').disabled = true;
   $('run').disabled = true;
   $('export').disabled = true;
-  $('issue').hidden = true;
-  if (!ok) {
-    $('issue').textContent = `请输入 1–100 的整数阈值和 0–${$('budget').max} 的整数预算。`;
-    $('issue').hidden = false;
-    return;
-  }
-  const params = new URLSearchParams(['case', 'invalid', 'threshold', 'budget'].map(id => [id, $(id)
-    .value]));
+  $('issue').textContent = ok ? '' : `请输入 1–100 的整数阈值和 0–${$('budget').max} 的整数预算。`;
+  selectPage(view);
+  if (!ok) return;
+  const params = new URLSearchParams({case: $('case').value, invalid: $('invalid').value,
+    threshold: $('threshold').valueAsNumber, budget: $('budget').valueAsNumber});
   try {
     const result = await getJson('/api/run?' + params);
     if (request !== version) return;
     data = result;
+    methodNames = data.labels;
     index = 0;
     const method = $('method').value;
     $('method').replaceChildren(...Object.entries(data.labels).reverse().map(([key, text]) => new Option(
       text, key)));
     $('method').value = method;
-    $('run').disabled = false;
+    $('method').disabled = false;
     $('export').disabled = false;
     selectPage(view);
   } catch (e) {
     if (request === version) {
-      $('issue').hidden = false;
       $('issue').textContent = e.message;
+      selectPage(view);
     }
   }
 }
@@ -278,10 +321,10 @@ $('export').onclick = () => {
 load();
 getJson('/api/research').then(x => {
   summary = x;
-  if (data) research();
+  research();
 }).catch(e => {
-  $('issue').hidden = false;
-  $('issue').textContent = e.message;
+  $('researchError').hidden = false;
+  $('researchError').textContent = e.message;
 });
 
 getJson('/api/evidence').then(record => {
@@ -295,6 +338,136 @@ getJson('/api/evidence').then(record => {
     return `<tr><td>${r.failed?'E'+r.failed:'全部有效'}</td><td>${r.value}%</td><td>${order}</td><td>${r.low}% – ${r.high}%</td><td>${r.cost}</td></tr>`;
   }).join('');
 }).catch(error => {
-  $('issue').hidden = false;
-  $('issue').textContent = error.message;
+  $('auditError').hidden = false;
+  $('auditError').textContent = error.message;
+});
+
+function drawBudget() {
+  const points = budgetData.curve;
+  const point = points[Number($('extra').value)];
+  $('extraLabel').textContent = `+${point.extra} 单位`;
+  $('onlineCount').textContent = `${point.online} / 1,000`;
+  $('upperCount').textContent = `${point.ceiling} 次`;
+  $('roomCount').textContent = `${point.ceiling - point.online} 次`;
+  $('deltaText').textContent = point.extra === 0
+    ? `按原预算运行，仍有 ${1000 - point.online} 个快照暂缓判断。`
+    : `相对原预算，新判定 ${point.gained} 次，${point.lost} 次由判定转为暂缓，净增 ${point.online - points[0].online} 次。`;
+  $('curveNote').textContent = point.lost
+    ? '更高的预算让部分高成本记录提前入选，可能挤占其他关键记录的费用。'
+    : '在线核验需要逐条付费才能知道记录是否有效。两条曲线的差距反映了寻找充分证据的难度。';
+
+  const canvas = $('curve');
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const theme = getComputedStyle(canvas);
+  const color = name => theme.getPropertyValue('--' + name).trim();
+  const x = k => 43 + (width - 57) * k / (points.length - 1);
+  const y = n => 14 + (height - 44) * (1000 - n) / 300;
+  ctx.font = '12px system-ui';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = color('muted');
+  ctx.strokeStyle = color('line');
+  for (const n of [700, 800, 900, 1000]) {
+    ctx.fillText(n, 35, y(n) + 4);
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(n));
+    ctx.lineTo(x(points.length - 1), y(n));
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  for (const k of [0, 10, 20, 30, 40, points.length - 1]) {
+    ctx.fillText(k, x(k), height - 8);
+  }
+  ctx.strokeStyle = color('pending');
+  ctx.beginPath();
+  ctx.moveTo(x(point.extra), y(700));
+  ctx.lineTo(x(point.extra), y(1000));
+  ctx.stroke();
+  for (const key of ['ceiling', 'online']) {
+    ctx.strokeStyle = color(key === 'online' ? 'primary' : 'good');
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.setLineDash(key === 'online' ? [] : [6, 4]);
+    ctx.beginPath();
+    for (const p of points) ctx.lineTo(x(p.extra), y(p[key]));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x(point.extra), y(point[key]), 4.5, 0, 2 * Math.PI);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+  }
+}
+
+function showSample() {
+  const i = $('sampleId').selectedIndex;
+  const row = samples[i];
+  $('prevSample').disabled = i <= 0;
+  $('nextSample').disabled = i + 1 >= samples.length;
+  $('sampleCount').textContent = `第 ${i + 1} / ${samples.length} 题`;
+  if (!row) {
+    $('sampleInfo').textContent = '所选条件下没有暂缓记录。';
+    return;
+  }
+  const pct = value => `${Number((100 * value / budgetData.unit).toFixed(10))}%`;
+  const outcome = row.positive ? '达标' : '未达标';
+  const evidence = row.edge_ids_1based.split(' ').join('、');
+  const methods = row.other_deciding_methods.join('、');
+  const reason = row.gap ? `预算至少还差 ${row.gap} 个单位` : '原预算内可判定';
+  const other = methods ? `原预算下已判定的策略有${methods}。` : '原预算下，全部 11 种策略均暂缓。';
+  const bound = row.positive ? `下界达到 ${pct(row.low)} ≥ 25%` : `上界降至 ${pct(row.high)} < 25%`;
+  const lines = [
+    `原预算 ${row.budget}，自适应校准最终区间为 [${pct(row.gain_low)}, ${pct(row.gain_high)}]。全量核验得到 ${pct(row.truth)}，${outcome}。`,
+    `核验 ${evidence} 后，${bound}。最低证据成本为 ${row.min_cost}，${reason}。`,
+    other
+  ];
+  $('sampleInfo').replaceChildren(...lines.map(text => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    return p;
+  }));
+}
+
+function filterSamples() {
+  const cause = $('cause').value;
+  samples = budgetData.rows.filter(row => row.split === $('sampleSplit').value &&
+    (cause === 'all' || row.feasible === Number(cause)));
+  const selected = $('sampleId').value || 'test-227-17-1';
+  $('sampleId').replaceChildren(...samples.map(row => new Option(row.id, row.id, false, row.id === selected)));
+  showSample();
+}
+
+$('sampleSplit').onchange = $('cause').onchange = filterSamples;
+$('sampleId').onchange = showSample;
+$('prevSample').onclick = () => { $('sampleId').selectedIndex--; showSample(); };
+$('nextSample').onclick = () => { $('sampleId').selectedIndex++; showSample(); };
+$('extra').oninput = drawBudget;
+new ResizeObserver(() => {
+  if (view === 'budgetReview' && budgetData) drawBudget();
+}).observe($('curve'));
+
+getJson('/api/budget').then(report => {
+  budgetData = report;
+  $('extra').max = report.curve.length - 1;
+  for (const [split, label] of [['test', '常规测试'], ['shift', '分布偏移']]) {
+    for (const positive of [1, 0]) {
+      const rows = report.rows.filter(r => r.split === split && r.positive === positive);
+      const possible = rows.filter(r => r.feasible).length;
+      const resolved = rows.filter(r => r.other_deciding_methods.length).length;
+      const tr = $('budgetRows').insertRow();
+      for (const value of [label, positive ? '达标' : '未达标', rows.length, rows.length - possible, possible, resolved]) {
+        tr.insertCell().textContent = value;
+      }
+    }
+  }
+  $('budgetContent').hidden = false;
+  filterSamples();
+  if (view === 'budgetReview') drawBudget();
+}).catch(error => {
+  $('budgetError').hidden = false;
+  $('budgetError').textContent = error.message;
 });

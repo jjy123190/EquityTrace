@@ -263,10 +263,14 @@ aside {
 }
 
 .legend span:nth-child(2):before {
-  border-bottom: 3px solid var(--good)
+  border-color: var(--primary)
 }
 
 .legend span:nth-child(3):before {
+  border-bottom: 3px solid var(--good)
+}
+
+.legend span:nth-child(4):before {
   border-color: var(--bad)
 }
 
@@ -274,6 +278,8 @@ aside {
   flex: 1;
   min-height: 245px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   align-items: center
 }
 
@@ -282,6 +288,14 @@ aside {
   display: block;
   max-height: 300px;
   overflow: visible
+}
+
+@container (width < 550px) {
+  #diagram svg {
+    max-width: 390px;
+    max-height: none;
+    margin: 10px auto
+  }
 }
 
 .edge {
@@ -710,7 +724,135 @@ td.bad,
   }
 }
 
-#audit p { margin: 14px 0; color: var(--muted); }
-#audit a { color: var(--primary); white-space: nowrap; }
-@media (max-width: 840px) { nav { gap: 6px; } nav button { font-size: 14px; } }
-@media (max-width: 480px) { nav button { font-size: 13px; padding-inline: 0; } #audit .row { align-items: start; flex-direction: column; } }
+#audit p, .description {
+  margin: 12px 0 18px;
+  color: var(--muted);
+  line-height: 1.75;
+  font-size: 14px
+}
+
+.subhead a {
+  color: var(--primary);
+  white-space: nowrap;
+  text-underline-offset: 4px
+}
+
+[role=alert], #audit [role=alert] {
+  color: var(--bad);
+  margin-bottom: 18px
+}
+
+.analysis {
+  grid-template-columns: 1.7fr 1fr
+}
+
+.plot-key, .adjustment, .analysis aside p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75
+}
+
+.plot-key div, .adjustment, .paging {
+  display: flex;
+  align-items: center;
+  gap: 14px
+}
+
+.plot-key div span::before {
+  content: '';
+  display: inline-block;
+  width: 19px;
+  vertical-align: middle;
+  border-top: 3px solid var(--primary);
+  margin-right: 6px
+}
+
+.plot-key div span + span::before {
+  border-top: 3px dashed var(--good)
+}
+
+#curve {
+  display: block;
+  width: 100%;
+  height: 174px;
+  margin: 9px 0
+}
+
+#extra {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--primary);
+  height: 32px
+}
+
+#extraLabel, #onlineCount {
+  font-weight: 650;
+  color: var(--primary);
+  text-align: right;
+  min-width: 5em
+}
+
+#onlineCount {
+  font-size: 24px
+}
+
+#deltaText {
+  margin-top: 9px
+}
+
+#casePicker {
+  margin-bottom: 14px;
+  flex-wrap: wrap
+}
+
+#casePicker label {
+  flex: 1 1 150px
+}
+
+#casePicker label:nth-child(3) {
+  flex-grow: 1.4
+}
+
+#sampleInfo {
+  line-height: 1.9;
+  overflow-wrap: anywhere
+}
+
+#sampleInfo p:nth-child(2) {
+  color: var(--primary);
+  font-weight: 600
+}
+
+@media (max-width: 970px) {
+  nav { gap: 8px }
+  nav button { font-size: 14px }
+  .analysis aside { padding: 16px }
+}
+
+@media (max-width: 580px) {
+  nav { gap: 4px; justify-content: space-between }
+  nav button { font-size: 13px; padding-inline: 0 }
+  .subhead { align-items: start; flex-direction: column }
+  .plot-key { font-size: 12px; flex-wrap: wrap; gap: 4px }
+  .adjustment { gap: 6px }
+  #casePicker label { flex-basis: 40% }
+  #casePicker label:nth-child(3) { flex-basis: 100% }
+  .paging { width: 100% }
+  .paging button { flex: 1 }
+  .route { flex-wrap: wrap; gap: 4px }
+  #transport button, input[type=range], .paging button { min-height: 44px }
+  #transport { flex-wrap: wrap }
+}
+
+@media (max-width: 420px), (min-width: 801px) and (max-width: 960px) {
+  #work article > .row { flex-direction: column; align-items: start; gap: 6px }
+  .legend { justify-content: space-between; width: 100% }
+}
+
+@media (max-width: 365px) {
+  nav button { font-size: 12px }
+  #tag { max-width: 45%; text-align: right }
+  .legend { gap: 4px }
+  .brand { gap: 6px; font-size: 17px }
+  header > button { padding-inline: 8px }
+}

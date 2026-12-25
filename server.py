@@ -1,5 +1,6 @@
 """Local, read-only interactive replay and fresh budgeted inference."""
 
+import csv
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -56,9 +57,14 @@ def load_example(key, invalid):
 
 def inference(args):
     key = args.get("case", "demo")
+    if args.get("invalid", "0") not in ("0", "1"):
+        raise ValueError("请选择原始记录或关键边失效")
     c = load_example(key, args.get("invalid") == "1")
-    c.threshold = int(args.get("threshold", "25"))
-    budget = int(args.get("budget", sum(e.cost for e in c.edges)))
+    try:
+        c.threshold = int(args.get("threshold", "25"))
+        budget = int(args.get("budget", sum(e.cost for e in c.edges)))
+    except ValueError as err:
+        raise ValueError("阈值和预算必须是整数") from err
     if not (1 <= c.threshold <= 100 and 0 <= budget <= sum(e.cost for e in c.edges)):
         raise ValueError("请检查阈值或核验预算")
     routes = paths(c)
@@ -88,21 +94,37 @@ def inference(args):
     )
 
 
+def read_results(filename):
+    with (ROOT / "results" / filename).open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def budget_report():
+    """Read the offline analysis separately from interactive inference."""
+    rows = read_results("budget_audit.csv")
+    for row in rows:
+        for name in ("positive", "budget", "feasible", "min_cost", "gap",
+                     "truth", "gain_low", "gain_high", "low", "high"):
+            row[name] = int(row[name])
+        row["other_deciding_methods"] = [METHODS[m] for m in row["other_deciding_methods"].split()]
+    curve = [{key: int(v) for key, v in r.items()} for r in read_results("budget_curve.csv")]
+    return {"rows": rows, "curve": curve, "unit": UNIT}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         try:
             if url.path == "/api/run":
-                data = inference({k: v[0] for k, v in parse_qs(url.query).items()})
+                data = inference({k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()})
                 self.send_json(data)
             elif url.path == "/api/evidence":
                 self.send_bytes((ROOT / "results/evidence.json").read_bytes(), "application/json")
-            elif url.path == "/witnesses.csv":
-                self.send_response(200)
-                self.send_header("Content-Type", "text/csv")
-                self.send_header("Content-Disposition", "attachment; filename=witnesses.csv")
-                self.end_headers()
-                self.wfile.write((ROOT / "results/witnesses.csv").read_bytes())
+            elif url.path == "/api/budget":
+                self.send_json(budget_report())
+            elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv"):
+                name = url.path[1:]
+                self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)
             elif url.path == "/api/research":
                 self.send_bytes((ROOT / "results/summary.json").read_bytes(), "application/json")
             elif url.path in ("/", "/style.css", "/app.js"):
@@ -113,10 +135,10 @@ class Handler(BaseHTTPRequestHandler):
                     url.path
                 ]
                 self.send_bytes((ROOT / "web" / page).read_bytes(), mime + "; charset=utf-8")
-            elif url.path == "/trials.csv":
-                self.send_bytes((ROOT / "results/trials.csv").read_bytes(), "text/csv", True)
             else:
                 self.send_error(404)
+        except FileNotFoundError:
+            self.send_json({"error": "缺少实验记录，请重新解压完整项目或按说明复算。"}, 404)
         except ValueError as err:
             self.send_json({"error": str(err)}, 400)
 
@@ -127,13 +149,13 @@ class Handler(BaseHTTPRequestHandler):
             status=status,
         )
 
-    def send_bytes(self, data, mime, download=False, status=200):
+    def send_bytes(self, data, mime, download=None, status=200):
         self.send_response(status)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         if download:
-            self.send_header("Content-Disposition", 'attachment; filename="trials.csv"')
+            self.send_header("Content-Disposition", f'attachment; filename="{download}"')
         self.end_headers()
         self.wfile.write(data)
 

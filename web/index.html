@@ -16,8 +16,8 @@
     </i>
     EquityTrace
    </div>
-   <nav>
-    <button class="active" data-view="work">
+   <nav aria-label="核验与实验分析">
+    <button class="active" data-view="work" aria-current="page">
      股权核验
     </button>
     <button data-view="compare">
@@ -27,8 +27,9 @@
      实验结果
     </button>
     <button data-view="audit">多路径复核</button>
-    </nav>
-   <button id="export">
+    <button data-view="budgetReview">预算分析</button>
+   </nav>
+   <button id="export" disabled>
     导出核验记录 ↓
    </button>
   </header>
@@ -83,13 +84,13 @@
       </option>
      </select>
     </label>
-    <button class="main" id="run" type="submit">
+    <button class="main" id="run" type="submit" disabled>
      开始核验
     </button>
    </form>
    <p hidden="" id="issue" role="alert">
    </p>
-   <section id="work">
+   <section id="work" hidden>
     <div class="workspace">
      <article>
       <div class="row">
@@ -100,6 +101,7 @@
         <span>
          待核验
         </span>
+        <span>下一条</span>
         <span>
          有效
         </span>
@@ -244,6 +246,7 @@
     </div>
    </section>
    <section hidden="" id="research">
+    <p id="researchError" role="alert" hidden></p>
     <div class="row filters">
      <label>
       图谱分布
@@ -314,6 +317,7 @@
     </p>
    </section>
    <section id="audit" hidden>
+     <p id="auditError" role="alert" hidden></p>
      <div class="row subhead"><h2>只核对最大一条路径，会遗漏多少达标快照？</h2><a download href="/witnesses.csv">下载同题记录 ↓</a></div>
      <p>按完整核验结果比较。最大单路径与全部路径使用同一组有效边，筛查阈值为 25%。</p>
      <div class="scroll"><table><thead><tr><th>分布</th><th>快照数</th><th>合计达标</th><th>单路径达标</th><th>单路径漏判</th><th>达标样本漏判率</th></tr></thead><tbody id="matchedRows"></tbody></table></div>
@@ -322,6 +326,58 @@
      <div class="scroll"><table><thead><tr><th>失效记录</th><th>完整真值</th><th>自适应核验顺序</th><th>最终区间</th><th>核验成本</th></tr></thead><tbody id="counterRows"></tbody></table></div>
      <p class="subhead">E1 同时影响两条路径。一次核验即可排除所有依赖这条边的贡献。</p>
     </section>
+   <section id="budgetReview" hidden>
+    <p id="budgetError" role="alert" hidden></p>
+    <div id="budgetContent" hidden>
+     <div class="row subhead">
+      <h2>增加预算后，能多判定多少次？</h2>
+      <a download href="/budget_curve.csv">下载曲线数据 ↓</a>
+     </div>
+     <p class="description">常规组共 1,000 个快照。起始预算取相关记录总成本的 25% 并向下取整，每次调整都从头核验。离线上限假定已知全部记录的有效状态。</p>
+     <div class="workspace analysis">
+      <article>
+       <div class="row plot-key">
+        <span>可判定快照数</span>
+        <div><span>自适应校准</span><span>离线上限</span></div>
+       </div>
+       <canvas id="curve" role="img" aria-label="追加预算与判定数量的关系"></canvas>
+       <div class="adjustment">
+        <label for="extra">每题追加预算</label>
+        <input id="extra" type="range" min="0" max="49" value="2" step="1">
+        <output id="extraLabel" for="extra"></output>
+       </div>
+      </article>
+      <aside aria-live="polite">
+       <div class="row"><h2>实际判定</h2><span id="onlineCount"></span></div>
+       <p id="deltaText"></p>
+       <div class="numbers">
+        <div>离线上限<strong id="upperCount"></strong></div>
+        <div>与上限相差<strong id="roomCount"></strong></div>
+       </div>
+       <p id="curveNote"></p>
+      </aside>
+     </div>
+     <div class="row subhead">
+      <h2>原预算下的暂缓原因</h2>
+      <a download href="/budget_audit.csv">下载最低成本记录 ↓</a>
+     </div>
+     <p class="description">按真实权益分组。若最低证据成本在原预算内，说明存在可行的核验顺序。最后一列给出其中已有其他策略判定的数量。</p>
+     <div class="scroll">
+      <table>
+       <thead><tr><th>测试组</th><th>真实权益</th><th>自适应暂缓</th><th>预算不足</th><th>存在可行顺序</th><th>其他策略已判定</th></tr></thead>
+       <tbody id="budgetRows"></tbody>
+      </table>
+     </div>
+     <div class="row subhead"><h2>逐题核对最低成本</h2><span id="sampleCount"></span></div>
+     <div class="filters" id="casePicker">
+      <label>测试组<select id="sampleSplit"><option value="test">常规测试</option><option value="shift">分布偏移</option></select></label>
+      <label>暂缓原因<select id="cause"><option value="all">全部</option><option value="0">预算不足</option><option value="1">存在可行顺序</option></select></label>
+      <label>快照编号<select id="sampleId"></select></label>
+      <div class="paging"><button id="prevSample">上一题</button><button id="nextSample">下一题</button></div>
+     </div>
+     <div id="sampleInfo" aria-live="polite"></div>
+    </div>
+   </section>
   </main>
   <script src="app.js">
   </script>

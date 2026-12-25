@@ -6,10 +6,45 @@ import csv
 from pathlib import Path
 from dataclasses import replace
 from collections import defaultdict
-from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo, sample
-from server import PROTOCOL as cfg, load_example
+from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
+from server import PROTOCOL as cfg, budget_report, load_example
 
 ROOT = Path(__file__).resolve().parent
+
+
+def check_budget(deferred, baseline):
+    report = budget_report()
+    rows = {r['id']: r for r in report['rows']}
+    assert len(rows) == len(report['rows']) and rows.keys() == deferred.keys()
+    with (ROOT / 'results/queries.jsonl').open(encoding='utf8') as stream:
+        for line in stream:
+            case = Case.load(json.loads(line))
+            if case.key not in rows:
+                continue
+            row = rows[case.key]
+            trial = deferred.pop(case.key)
+            selected = {int(edge[1:]) - 1 for edge in row['edge_ids_1based'].split()}
+            assert selected <= set(range(len(case.edges)))
+            assert sum(case.edges[i].cost for i in selected) == row['min_cost']
+            assert row['budget'] == int(trial['full']) // 4
+            assert row['gap'] == max(0, row['min_cost'] - row['budget'])
+            assert row['feasible'] == (row['gap'] == 0)
+            assert row['truth'] == reference(case) == int(trial['truth'])
+            assert row['gain_low'] == int(trial['low']) and row['gain_high'] == int(trial['high'])
+            routes = paths(case)
+            low = sum(w for r, w in routes if all(i in selected and case.outcome[i] for i in r))
+            high = sum(w for r, w in routes if all(i not in selected or case.outcome[i] for i in r))
+            assert (low, high) == (row['low'], row['high'])
+            assert low <= row['truth'] <= high
+            assert low >= UNIT // 4 if row['positive'] else high < UNIT // 4
+    assert not deferred
+    gaps = [row['gap'] for row in rows.values() if row['split'] == 'test']
+    assert len(report['curve']) == max(gaps) + 1
+    for extra, point in enumerate(report['curve']):
+        assert point['extra'] == extra
+        assert point['online'] == baseline + point['gained'] - point['lost']
+        assert point['online'] <= point['ceiling'] == baseline + sum(g <= extra for g in gaps)
+    print(f"Verified {len(rows)} evidence sets and {len(report['curve'])} budget levels.")
 
 
 def check():
@@ -51,6 +86,7 @@ def check():
         raise AssertionError("A seven-hop path was silently truncated")
     with (ROOT / "results/trials.csv").open(encoding="utf8", newline="") as f:
         counts = defaultdict(lambda: [0, 0])
+        deferred = {}
         for r in csv.DictReader(f):
             assert int(r["low"]) <= int(r["truth"]) <= int(r["high"])
             assert int(r["cost"]) * 100 <= int(r["ratio"]) * int(r["full"])
@@ -59,12 +95,16 @@ def check():
                 k = r["split"], r["method"], r["ratio"]
                 counts[k][0] += int(r["correct"])
                 counts[k][1] += 1
+                if r['method'] == 'gain' and r['ratio'] == '25' and r['decided'] == '0':
+                    key = '-'.join(r[field] for field in ('split', 'seed', 'graph', 'query'))
+                    deferred[key] = r
     results = json.loads((ROOT / "results/summary.json").read_text(encoding="utf8"))
     for (sp, m, b), (x, n) in counts.items():
         row = results[sp]["metrics"][m][b]
         assert row["count"] == x and row["N"] == n
     assert len(counts) == 110
     print(f"Passed {total} teaching-case decisions and {len(counts)} main summary cells.")
+    check_budget(deferred, counts['test', 'gain', '25'][0])
 
 
 if __name__ == "__main__":
