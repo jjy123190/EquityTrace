@@ -607,6 +607,9 @@ function showCohort() {
   }
   const {reduced, saved} = group.common_cost;
   $('costComparison').textContent = `双向必判优先保留了自适应校准已判定的 ${group.gain.decided} 个快照，其中 ${reduced} 个降低了成本，共节省 ${saved} 个单位。表中总成本还包含新增判定和暂缓的快照。`;
+
+  const ceilings = replication.policy_ceiling.groups;
+  $('policyCeiling').textContent = `原测试集共${ceilings.test.snapshots}个常规、${ceilings.shift.snapshots}个偏移快照。常规组逐题上限${ceilings.test.per_snapshot}个，首查一致后${ceilings.test.shared_first_check}个，完整策略树${ceilings.test.shared_policy}个；偏移组三档依次为${ceilings.shift.per_snapshot}、${ceilings.shift.shared_first_check}和${ceilings.shift.shared_policy}个。策略树按本批快照的已知结果拟合，因此是样本内上限，不是未知快照的部署性能。`;
 }
 
 async function loadReplication() {

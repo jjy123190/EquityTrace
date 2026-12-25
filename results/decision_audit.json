@@ -1,0 +1,163 @@
+{
+  "policy_ceiling": {
+    "groups": {
+      "test": {
+        "snapshots": 1000,
+        "per_snapshot": 815,
+        "shared_first_check": 810,
+        "shared_policy": 799
+      },
+      "shift": {
+        "snapshots": 600,
+        "per_snapshot": 588,
+        "shared_first_check": 588,
+        "shared_policy": 588
+      }
+    },
+    "tightened_graphs": [
+      {
+        "graph": "test-227-0",
+        "budget": 10,
+        "per_snapshot": 7,
+        "shared_first_check": 7,
+        "shared_policy": 6
+      },
+      {
+        "graph": "test-227-1",
+        "budget": 9,
+        "per_snapshot": 3,
+        "shared_first_check": 3,
+        "shared_policy": 2
+      },
+      {
+        "graph": "test-349-9",
+        "budget": 4,
+        "per_snapshot": 6,
+        "shared_first_check": 6,
+        "shared_policy": 4
+      },
+      {
+        "graph": "test-349-13",
+        "budget": 10,
+        "per_snapshot": 6,
+        "shared_first_check": 6,
+        "shared_policy": 5
+      },
+      {
+        "graph": "test-349-16",
+        "budget": 9,
+        "per_snapshot": 2,
+        "shared_first_check": 2,
+        "shared_policy": 1
+      },
+      {
+        "graph": "test-349-21",
+        "budget": 2,
+        "per_snapshot": 5,
+        "shared_first_check": 3,
+        "shared_policy": 3,
+        "first_checks": {
+          "E2": 3,
+          "E1": 1,
+          "E7": 3
+        }
+      },
+      {
+        "graph": "test-349-22",
+        "budget": 2,
+        "per_snapshot": 6,
+        "shared_first_check": 5,
+        "shared_policy": 5,
+        "first_checks": {
+          "E4": 5,
+          "E7": 2
+        }
+      },
+      {
+        "graph": "test-461-3",
+        "budget": 7,
+        "per_snapshot": 5,
+        "shared_first_check": 5,
+        "shared_policy": 4
+      },
+      {
+        "graph": "test-461-8",
+        "budget": 4,
+        "per_snapshot": 7,
+        "shared_first_check": 7,
+        "shared_policy": 6
+      },
+      {
+        "graph": "test-587-6",
+        "budget": 5,
+        "per_snapshot": 6,
+        "shared_first_check": 5,
+        "shared_policy": 5,
+        "first_checks": {
+          "E4": 5,
+          "E5": 5,
+          "E8": 5,
+          "E3": 5,
+          "E7": 4
+        }
+      },
+      {
+        "graph": "test-587-8",
+        "budget": 7,
+        "per_snapshot": 4,
+        "shared_first_check": 4,
+        "shared_policy": 3
+      },
+      {
+        "graph": "test-587-13",
+        "budget": 17,
+        "per_snapshot": 8,
+        "shared_first_check": 8,
+        "shared_policy": 7
+      },
+      {
+        "graph": "test-587-14",
+        "budget": 5,
+        "per_snapshot": 6,
+        "shared_first_check": 5,
+        "shared_policy": 5,
+        "first_checks": {
+          "E2": 5,
+          "E3": 5,
+          "E4": 5,
+          "E5": 5,
+          "E7": 5,
+          "E1": 5,
+          "E8": 3
+        }
+      },
+      {
+        "graph": "test-587-21",
+        "budget": 10,
+        "per_snapshot": 8,
+        "shared_first_check": 8,
+        "shared_policy": 7
+      }
+    ]
+  },
+  "all_batches": {
+    "snapshots": 4800,
+    "baseline_decisions": 3792,
+    "priority_decisions": 3803,
+    "saving_queries": 70,
+    "common_savings": 80,
+    "additional_decision_cost": 8,
+    "baseline_cost": 46538,
+    "priority_cost": 46466
+  },
+  "third_batch": {
+    "snapshots": 1600,
+    "baseline_decisions": 1273,
+    "priority_decisions": 1273,
+    "saving_queries": 29,
+    "common_savings": 34,
+    "additional_decision_cost": 0,
+    "baseline_cost": 15415,
+    "priority_cost": 15381
+  }
+}

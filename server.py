@@ -193,6 +193,7 @@ def budget_report():
 def replication_report():
     """Recompute both E11 examples from the original snapshots at their 25% budgets."""
     report = json.loads((ROOT / 'results/supplement.json').read_text(encoding='utf8'))
+    ceiling = json.loads((ROOT / 'results/decision_audit.json').read_text(encoding='utf8'))
     examples = {'test-227-17-1', 'test-227-17-3'}
     expected = {r['id']: r for r in report['trials'] if r['id'] in examples}
     cases = {}
@@ -218,7 +219,8 @@ def replication_report():
     if cases.keys() != examples:
         raise ValueError('原始快照缺失，请重新解压完整项目。')
     return dict(unit=UNIT, labels=INTERACTIVE, examples=cases,
-                original=report['table3'], holdout=report['table4'])
+                original=report['table3'], holdout=report['table4'],
+                policy_ceiling=ceiling['policy_ceiling'])
 
 
 class Handler(BaseHTTPRequestHandler):

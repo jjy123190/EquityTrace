@@ -9,6 +9,7 @@ from collections import defaultdict
 from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
 from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, replication_report
 from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
+from decision_audit import audit as audit_policy_ceiling
 
 ROOT = Path(__file__).resolve().parent
 
@@ -129,6 +130,17 @@ def check_replication():
     print(f'Checked {len(rows)} paired snapshots, six groups and both E11 outcomes.')
 
 
+def check_policy_ceiling():
+    calculated = audit_policy_ceiling()
+    frozen = json.loads((ROOT / 'results/decision_audit.json').read_text(encoding='utf8'))
+    assert calculated == frozen
+    regular = frozen['policy_ceiling']['groups']['test']
+    shifted = frozen['policy_ceiling']['groups']['shift']
+    assert (regular['per_snapshot'], regular['shared_first_check'], regular['shared_policy']) == (815, 810, 799)
+    assert (shifted['per_snapshot'], shifted['shared_first_check'], shifted['shared_policy']) == (588, 588, 588)
+    print('Checked first-check and full-policy sample ceilings on 1,600 snapshots.')
+
+
 def check():
     total = 0
     for key in ["demo", "joint", "near"]:
@@ -199,6 +211,7 @@ def check():
     assert len(baseline) == counts['test', 'gain', '25'][0]
     check_budget(deferred, baseline)
     check_replication()
+    check_policy_ceiling()
 
 
 if __name__ == "__main__":
