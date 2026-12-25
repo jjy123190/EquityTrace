@@ -162,7 +162,8 @@ def budget_curve(rows):
     """Rerun the online policy from scratch, then compare with the offline limit."""
     protocol = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
     gaps = {r['id']: r['gap'] for r in rows if r['split'] == 'test'}
-    points = [dict(extra=k, online=0, ceiling=0, gained=0, lost=0)
+    points = [dict(extra=k, online=0, ceiling=0, gained=0,
+                   lost_ids=[], prev_gained_ids=[], prev_lost_ids=[])
               for k in range(max(gaps.values(), default=0) + 1)]
     with (RESULTS / 'queries.jsonl').open(encoding='utf8') as stream:
         for line in stream:
@@ -173,6 +174,7 @@ def budget_curve(rows):
             full = sum(case.edges[i].cost for i in {i for r, _ in routes for i in r})
             expected = 'yes' if reference(case) >= UNIT // 4 else 'no'
             baseline = case.key not in gaps
+            previous = baseline
             for point in points:
                 limit = min(full, full // 4 + point['extra'])
                 result = solve(case, routes, 'gain', limit, protocol['prior'], protocol['strength'])
@@ -185,7 +187,17 @@ def budget_curve(rows):
                 point['online'] += decided
                 point['ceiling'] += feasible
                 point['gained'] += decided and not baseline
-                point['lost'] += baseline and not decided
+                if baseline and not decided:
+                    point['lost_ids'].append(case.key)
+                if previous != decided:
+                    field = 'prev_gained_ids' if decided else 'prev_lost_ids'
+                    point[field].append(case.key)
+                previous = decided
+    for point in points:
+        for field in ('lost', 'prev_gained', 'prev_lost'):
+            ids = point.pop(field + '_ids')
+            point[field] = len(ids)
+            point[field + '_ids'] = ' '.join(ids)
     return points
 
 
@@ -220,7 +232,7 @@ def main():
     print('Regular graphs, additional budget per query:')
     for point in curve:
         if point['extra'] in (0, 2, 5, 10, 20, 49):
-            print(point)
+            print({key: value for key, value in point.items() if not key.endswith('_ids')})
 
 
 if __name__ == '__main__':

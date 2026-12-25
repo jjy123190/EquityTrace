@@ -746,6 +746,15 @@ td.bad,
   grid-template-columns: 1.7fr 1fr
 }
 
+.budget-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px
+}
+
+#budgetBase { height: 36px }
+
 .plot-key, .adjustment, .analysis aside p {
   color: var(--muted);
   font-size: 14px;
@@ -800,6 +809,29 @@ td.bad,
   margin-top: 9px
 }
 
+#replay summary {
+  color: var(--primary);
+  font-weight: 600;
+  padding-block: 13px;
+  cursor: pointer
+}
+
+#replay summary:hover { text-decoration: underline; text-underline-offset: 4px }
+#replay summary:focus-visible { outline: 3px solid var(--rose) }
+
+#replay .row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 4px 0 16px
+}
+
+#replay label { min-width: 192px; max-width: 100% }
+#turningPoint { color: var(--muted); flex: 1 1 340px }
+#replay table { table-layout: fixed; white-space: normal; overflow-wrap: anywhere }
+#replay th:first-child { width: 80px }
+#replay tfoot { font-weight: 600 }
+#replay td { padding-block: 9px }
+
 #casePicker {
   margin-bottom: 14px;
   flex-wrap: wrap
@@ -830,6 +862,9 @@ td.bad,
 }
 
 @media (max-width: 580px) {
+  #replay label { width: 100% }
+  #replay th:first-child { width: 44px }
+  #replay th, #replay td { padding: 8px 5px; font-size: 13px }
   nav { gap: 4px; justify-content: space-between }
   nav button { font-size: 13px; padding-inline: 0 }
   .subhead { align-items: start; flex-direction: column }

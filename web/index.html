@@ -331,7 +331,13 @@
     <div id="budgetContent" hidden>
      <div class="row subhead">
       <h2>增加预算后，能多判定多少次？</h2>
-      <a download href="/budget_curve.csv">下载曲线数据 ↓</a>
+      <div class="budget-tools">
+       <select id="budgetBase" aria-label="判定变化的比较基准">
+        <option value="original">对比原预算</option>
+        <option value="previous">对比上一档</option>
+       </select>
+       <a download href="/budget_curve.csv">下载曲线数据 ↓</a>
+      </div>
      </div>
      <p class="description">常规组共 1,000 个快照。起始预算取相关记录总成本的 25% 并向下取整，每次调整都从头核验。离线上限假定已知全部记录的有效状态。</p>
      <div class="workspace analysis">
@@ -357,6 +363,18 @@
        <p id="curveNote"></p>
       </aside>
      </div>
+     <details id="replay" hidden>
+      <summary id="replayTitle"></summary>
+      <div class="row">
+       <label>快照编号<select id="replayId"></select></label>
+       <p id="turningPoint" aria-live="polite"></p>
+      </div>
+      <table aria-label="原预算与追加预算下的逐步核验对照">
+       <thead><tr><th scope="col">步骤</th><th scope="col" id="originalBudget"></th><th scope="col" id="raisedBudget"></th></tr></thead>
+       <tbody id="replaySteps"></tbody>
+       <tfoot><tr><th scope="row">结果</th><td id="originalResult"></td><td id="raisedResult"></td></tr></tfoot>
+      </table>
+     </details>
      <div class="row subhead">
       <h2>原预算下的暂缓原因</h2>
       <a download href="/budget_audit.csv">下载最低成本记录 ↓</a>

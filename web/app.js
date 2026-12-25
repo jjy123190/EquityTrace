@@ -342,20 +342,86 @@ getJson('/api/evidence').then(record => {
   $('auditError').textContent = error.message;
 });
 
+function auditPercent(value) {
+  return `${Number((100 * value / budgetData.unit).toFixed(10))}%`;
+}
+
+function showReplay() {
+  const pair = budgetData.replays[$('replayId').value];
+  const extra = Number($('extra').value);
+  const adjacent = $('budgetBase').value === 'previous';
+  const original = pair[adjacent ? extra - 1 : 0], raised = pair[extra];
+  const first = raised.steps.findIndex((step, i) => step.edge !== original.steps[i]?.edge);
+  $('originalBudget').textContent = `${adjacent ? '上一档' : '原预算'} ${original.budget}`;
+  $('raisedBudget').textContent = `${adjacent ? '当前档' : '追加后'} ${raised.budget}`;
+  const before = original.steps[first], after = raised.steps[first];
+  const spent = raised.steps[first - 1]?.cost || 0;
+  const change = before ? `策略从 E${before.edge} 改查 E${after.edge}` : `上一档已停止，当前档继续核验 E${after.edge}`;
+  $('turningPoint').textContent = `第 ${first + 1} 步，${change}。` +
+    `此时剩余 ${raised.budget - spent} 个单位，核验 E${after.edge} 花费 ${after.cost - spent} 个单位。`;
+  const result = run => `${run.verdict === 'wait' ? '暂缓判断' : labels[run.verdict]} · ` +
+    `[${auditPercent(run.low)}, ${auditPercent(run.high)}]`;
+  $('originalResult').textContent = result(original);
+  $('raisedResult').textContent = result(raised);
+  $('replaySteps').replaceChildren();
+  for (let i = 0; i < Math.max(original.steps.length, raised.steps.length); i++) {
+    const row = $('replaySteps').insertRow();
+    row.classList.toggle('highlight', i === first);
+    row.insertCell().textContent = i + 1;
+    for (const run of [original, raised]) {
+      const step = run.steps[i];
+      row.insertCell().textContent = step
+        ? `E${step.edge} ${step.valid ? '有效' : '失效'} · 累计 ${step.cost}` : '已停止';
+    }
+  }
+}
+
+function updateReplay(point, adjacent) {
+  const lost = adjacent ? point.prev_lost_ids : point.lost_ids;
+  const gained = adjacent ? point.prev_gained_ids : [];
+  const count = lost.length + gained.length;
+  $('replay').hidden = count === 0;
+  if (!count) return;
+  $('replayTitle').textContent = adjacent
+    ? `查看与上一档相比结论发生变化的 ${count} 个快照`
+    : `查看 ${count} 个由判定转为暂缓的快照`;
+  const selected = $('replay').open ? $('replayId').value : 'test-461-22-4';
+  const options = [...lost, ...gained].map(id => {
+    const change = lost.includes(id) ? '转为暂缓' : '新增判定';
+    return new Option(adjacent ? `${change} · ${id}` : id, id, false, id === selected);
+  });
+  $('replayId').replaceChildren(...options);
+  showReplay();
+}
+
 function drawBudget() {
   const points = budgetData.curve;
   const point = points[Number($('extra').value)];
+  $('budgetBase').disabled = point.extra === 0;
+  const adjacent = point.extra > 0 && $('budgetBase').value === 'previous';
+  const from = adjacent ? points[point.extra - 1] : points[0];
+  const gained = adjacent ? point.prev_gained : point.gained;
+  const lost = adjacent ? point.prev_lost : point.lost;
+  const net = point.online - from.online;
+  const delta = net === 0 ? '判定总数持平' : `${net > 0 ? '净增' : '净减'} ${Math.abs(net)} 次`;
+  const baseLabel = adjacent ? `上一档（+${from.extra}）` : '原预算';
   $('extraLabel').textContent = `+${point.extra} 单位`;
   $('onlineCount').textContent = `${point.online} / 1,000`;
   $('upperCount').textContent = `${point.ceiling} 次`;
   $('roomCount').textContent = `${point.ceiling - point.online} 次`;
   $('deltaText').textContent = point.extra === 0
     ? `按原预算运行，仍有 ${1000 - point.online} 个快照暂缓判断。`
-    : `相对原预算，新判定 ${point.gained} 次，${point.lost} 次由判定转为暂缓，净增 ${point.online - points[0].online} 次。`;
-  $('curveNote').textContent = point.lost
+    : `相对${baseLabel}，新增 ${gained} 次判定，${lost} 次转为暂缓，${delta}。`;
+  $('curveNote').textContent = lost
     ? '更高的预算让部分高成本记录提前入选，可能挤占其他关键记录的费用。'
     : '在线核验需要逐条付费才能知道记录是否有效。两条曲线的差距反映了寻找充分证据的难度。';
+  updateReplay(point, adjacent);
+  drawCurve();
+}
 
+function drawCurve() {
+  const points = budgetData.curve;
+  const point = points[Number($('extra').value)];
   const canvas = $('curve');
   const {width, height} = canvas.getBoundingClientRect();
   if (!width || !height) return;
@@ -413,15 +479,14 @@ function showSample() {
     $('sampleInfo').textContent = '所选条件下没有暂缓记录。';
     return;
   }
-  const pct = value => `${Number((100 * value / budgetData.unit).toFixed(10))}%`;
   const outcome = row.positive ? '达标' : '未达标';
   const evidence = row.edge_ids_1based.split(' ').join('、');
   const methods = row.other_deciding_methods.join('、');
   const reason = row.gap ? `预算至少还差 ${row.gap} 个单位` : '原预算内可判定';
   const other = methods ? `原预算下已判定的策略有${methods}。` : '原预算下，全部 11 种策略均暂缓。';
-  const bound = row.positive ? `下界达到 ${pct(row.low)} ≥ 25%` : `上界降至 ${pct(row.high)} < 25%`;
+  const bound = row.positive ? `下界达到 ${auditPercent(row.low)} ≥ 25%` : `上界降至 ${auditPercent(row.high)} < 25%`;
   const lines = [
-    `原预算 ${row.budget}，自适应校准最终区间为 [${pct(row.gain_low)}, ${pct(row.gain_high)}]。全量核验得到 ${pct(row.truth)}，${outcome}。`,
+    `原预算 ${row.budget}，自适应校准最终区间为 [${auditPercent(row.gain_low)}, ${auditPercent(row.gain_high)}]。全量核验得到 ${auditPercent(row.truth)}，${outcome}。`,
     `核验 ${evidence} 后，${bound}。最低证据成本为 ${row.min_cost}，${reason}。`,
     other
   ];
@@ -442,17 +507,20 @@ function filterSamples() {
 }
 
 $('sampleSplit').onchange = $('cause').onchange = filterSamples;
+$('replayId').onchange = showReplay;
 $('sampleId').onchange = showSample;
 $('prevSample').onclick = () => { $('sampleId').selectedIndex--; showSample(); };
 $('nextSample').onclick = () => { $('sampleId').selectedIndex++; showSample(); };
 $('extra').oninput = drawBudget;
+$('budgetBase').onchange = drawBudget;
 new ResizeObserver(() => {
-  if (view === 'budgetReview' && budgetData) drawBudget();
+  if (view === 'budgetReview' && budgetData) drawCurve();
 }).observe($('curve'));
 
 getJson('/api/budget').then(report => {
   budgetData = report;
   $('extra').max = report.curve.length - 1;
+  $('budgetBase').hidden = !('prev_gained' in report.curve[0]);
   for (const [split, label] of [['test', '常规测试'], ['shift', '分布偏移']]) {
     for (const positive of [1, 0]) {
       const rows = report.rows.filter(r => r.split === split && r.positive === positive);

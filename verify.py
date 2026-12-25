@@ -1,4 +1,4 @@
-"""Verify the operation of the evidence policies and export diagnostic examples."""
+"""Check the teaching cases, frozen trials, sufficient evidence and paired replays."""
 
 import itertools
 import json
@@ -16,6 +16,8 @@ def check_budget(deferred, baseline):
     report = budget_report()
     rows = {r['id']: r for r in report['rows']}
     assert len(rows) == len(report['rows']) and rows.keys() == deferred.keys()
+    regular = {key: trial for key, trial in deferred.items() if trial['split'] == 'test'}
+    regular.update(baseline)
     with (ROOT / 'results/queries.jsonl').open(encoding='utf8') as stream:
         for line in stream:
             case = Case.load(json.loads(line))
@@ -40,11 +42,48 @@ def check_budget(deferred, baseline):
     assert not deferred
     gaps = [row['gap'] for row in rows.values() if row['split'] == 'test']
     assert len(report['curve']) == max(gaps) + 1
+    decided = set(baseline)
+    adjacent = 0
     for extra, point in enumerate(report['curve']):
         assert point['extra'] == extra
-        assert point['online'] == baseline + point['gained'] - point['lost']
-        assert point['online'] <= point['ceiling'] == baseline + sum(g <= extra for g in gaps)
-    print(f"Verified {len(rows)} evidence sets and {len(report['curve'])} budget levels.")
+        assert point['online'] == len(baseline) + point['gained'] - point['lost']
+        assert point['online'] <= point['ceiling'] == len(baseline) + sum(g <= extra for g in gaps)
+        assert point['lost'] == len(point['lost_ids']) == len(set(point['lost_ids']))
+        gained = set(point['prev_gained_ids'])
+        lost = set(point['prev_lost_ids'])
+        assert point['prev_gained'] == len(gained) == len(point['prev_gained_ids'])
+        assert point['prev_lost'] == len(lost) == len(point['prev_lost_ids'])
+        assert gained <= regular.keys() - decided and lost <= decided
+        decided = (decided - lost) | gained
+        assert len(decided) == point['online']
+        assert baseline.keys() - decided == set(point['lost_ids'])
+        adjacent += len(lost) + len(gained)
+        for key in lost | gained:
+            trial = regular[key]
+            full = int(trial['full'])
+            truth = int(trial['truth'])
+            for level in (extra - 1, extra):
+                run = report['replays'][key][level]
+                assert run['budget'] == min(full, full // 4 + level)
+                assert run['steps'][-1]['cost'] <= run['budget']
+                assert run['low'] <= truth <= run['high']
+                waiting = run['low'] < UNIT // 4 <= run['high']
+                assert waiting == (key in (gained if level < extra else lost))
+        for key in point['lost_ids']:
+            trial = baseline[key]
+            original = report['replays'][key][0]
+            raised = report['replays'][key][extra]
+            assert original['budget'] == int(trial['full']) // 4
+            assert original['steps'][-1]['cost'] == int(trial['cost'])
+            assert original['low'] == int(trial['low']) and original['high'] == int(trial['high'])
+            assert raised['budget'] == min(int(trial['full']), original['budget'] + extra)
+            assert raised['steps'][-1]['cost'] <= raised['budget']
+            assert raised['low'] < UNIT // 4 <= raised['high']
+            assert raised['low'] <= int(trial['truth']) <= raised['high']
+            assert any(a['edge'] != b['edge'] for a, b in zip(original['steps'], raised['steps']))
+    changes = sum(p['lost'] for p in report['curve'])
+    print(f"Verified {len(rows)} evidence sets, {len(report['curve'])} budget levels, "
+          f"{changes} baseline reversals and {adjacent} adjacent changes.")
 
 
 def check():
@@ -87,6 +126,7 @@ def check():
     with (ROOT / "results/trials.csv").open(encoding="utf8", newline="") as f:
         counts = defaultdict(lambda: [0, 0])
         deferred = {}
+        baseline = {}
         for r in csv.DictReader(f):
             assert int(r["low"]) <= int(r["truth"]) <= int(r["high"])
             assert int(r["cost"]) * 100 <= int(r["ratio"]) * int(r["full"])
@@ -95,16 +135,20 @@ def check():
                 k = r["split"], r["method"], r["ratio"]
                 counts[k][0] += int(r["correct"])
                 counts[k][1] += 1
-                if r['method'] == 'gain' and r['ratio'] == '25' and r['decided'] == '0':
+                if r['method'] == 'gain' and r['ratio'] == '25':
                     key = '-'.join(r[field] for field in ('split', 'seed', 'graph', 'query'))
-                    deferred[key] = r
+                    if r['decided'] == '0':
+                        deferred[key] = r
+                    elif r['split'] == 'test':
+                        baseline[key] = r
     results = json.loads((ROOT / "results/summary.json").read_text(encoding="utf8"))
     for (sp, m, b), (x, n) in counts.items():
         row = results[sp]["metrics"][m][b]
         assert row["count"] == x and row["N"] == n
     assert len(counts) == 110
     print(f"Passed {total} teaching-case decisions and {len(counts)} main summary cells.")
-    check_budget(deferred, counts['test', 'gain', '25'][0])
+    assert len(baseline) == counts['test', 'gain', '25'][0]
+    check_budget(deferred, baseline)
 
 
 if __name__ == "__main__":

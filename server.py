@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections import defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -99,6 +100,62 @@ def read_results(filename):
         return list(csv.DictReader(stream))
 
 
+def replay_snapshot(case, extras):
+    routes = paths(case)
+    full = sum(case.edges[i].cost for i in {i for route, _ in routes for i in route})
+    runs = {}
+    for extra in sorted(extras):
+        budget = min(full, full // 4 + extra)
+        result = solve(case, routes, "gain", budget, PROTOCOL["prior"], PROTOCOL["strength"], True)
+        steps = []
+        history = result["history"]
+        for before, after in zip(history, history[1:]):
+            edge = before["choice"]
+            steps.append({"edge": edge + 1, "valid": after["seen"][edge], "cost": after["cost"]})
+        runs[extra] = {
+            "budget": budget, "steps": steps, "low": result["low"],
+            "high": result["high"], "verdict": result["verdict"],
+        }
+    return runs
+
+
+def replay_changes(curve):
+    """Recompute each requested (snapshot, budget) once across both comparisons."""
+    requested = defaultdict(set)
+    for point in curve:
+        extra = point["extra"]
+        for key in point["lost_ids"]:
+            requested[key].update((0, extra))
+        for key in point["prev_gained_ids"] + point["prev_lost_ids"]:
+            requested[key].update((extra - 1, extra))
+
+    replays = {}
+    if not requested:
+        return replays
+    with (ROOT / "results/queries.jsonl").open(encoding="utf8") as stream:
+        for line in stream:
+            raw = json.loads(line)
+            key = raw["key"]
+            if key in requested:
+                replays[key] = replay_snapshot(Case.load(raw), requested[key])
+    if replays.keys() != requested.keys():
+        raise ValueError("预算曲线与快照编号不一致，请重新生成实验结果。")
+    for point in curve:
+        extra = point["extra"]
+        for field, start, gained in (
+            ("lost_ids", 0, False),
+            ("prev_lost_ids", extra - 1, False),
+            ("prev_gained_ids", extra - 1, True),
+        ):
+            for key in point[field]:
+                runs = replays[key]
+                was_decided = runs[start]["verdict"] != "wait"
+                now_decided = runs[extra]["verdict"] != "wait"
+                if was_decided == now_decided or now_decided != gained:
+                    raise ValueError("核验轨迹与预算曲线不一致，请重新运行 budget_audit.py。")
+    return replays
+
+
 def budget_report():
     """Read the offline analysis separately from interactive inference."""
     rows = read_results("budget_audit.csv")
@@ -107,8 +164,14 @@ def budget_report():
                      "truth", "gain_low", "gain_high", "low", "high"):
             row[name] = int(row[name])
         row["other_deciding_methods"] = [METHODS[m] for m in row["other_deciding_methods"].split()]
-    curve = [{key: int(v) for key, v in r.items()} for r in read_results("budget_curve.csv")]
-    return {"rows": rows, "curve": curve, "unit": UNIT}
+    curve = []
+    for record in read_results("budget_curve.csv"):
+        lists = {field: record.pop(field, "").split()
+                 for field in ("lost_ids", "prev_gained_ids", "prev_lost_ids")}
+        point = {key: int(v) for key, v in record.items()}
+        point.update(lists)
+        curve.append(point)
+    return {"rows": rows, "curve": curve, "unit": UNIT, "replays": replay_changes(curve)}
 
 
 class Handler(BaseHTTPRequestHandler):
