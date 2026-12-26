@@ -234,5 +234,234 @@
       "false_no_rate_among_positive": 0.0,
       "interval_contains_truth": 250
     }
-  ]
+  ],
+  "source_class_omission": {
+    "scope": "remove every candidate edge assigned to one source category from each independently generated test graph",
+    "assumption": "The removed edges remain present in the hidden full graph and retain their generated states.",
+    "sources": [
+      "公告摘录",
+      "年报摘录",
+      "历史档案",
+      "第三方记录"
+    ],
+    "graphs_per_source": 250,
+    "methods": [
+      "自适应校准",
+      "双向必判优先"
+    ],
+    "completeness_modes": [
+      "assumed_complete",
+      "unverified"
+    ],
+    "results": [
+      {
+        "source": "公告摘录",
+        "method": "gain",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.252421,
+        "decided": 204,
+        "false_yes": 0,
+        "false_no": 73,
+        "false_no_rate_among_positive": 0.548872,
+        "interval_contains_truth": 100
+      },
+      {
+        "source": "公告摘录",
+        "method": "gain",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.252421,
+        "decided": 30,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "公告摘录",
+        "method": "decisive",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.252421,
+        "decided": 205,
+        "false_yes": 0,
+        "false_no": 73,
+        "false_no_rate_among_positive": 0.548872,
+        "interval_contains_truth": 100
+      },
+      {
+        "source": "公告摘录",
+        "method": "decisive",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.252421,
+        "decided": 30,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "年报摘录",
+        "method": "gain",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.254064,
+        "decided": 212,
+        "false_yes": 0,
+        "false_no": 65,
+        "false_no_rate_among_positive": 0.488722,
+        "interval_contains_truth": 111
+      },
+      {
+        "source": "年报摘录",
+        "method": "gain",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.254064,
+        "decided": 42,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "年报摘录",
+        "method": "decisive",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.254064,
+        "decided": 212,
+        "false_yes": 0,
+        "false_no": 65,
+        "false_no_rate_among_positive": 0.488722,
+        "interval_contains_truth": 111
+      },
+      {
+        "source": "年报摘录",
+        "method": "decisive",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.254064,
+        "decided": 42,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "历史档案",
+        "method": "gain",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246748,
+        "decided": 211,
+        "false_yes": 0,
+        "false_no": 56,
+        "false_no_rate_among_positive": 0.421053,
+        "interval_contains_truth": 114
+      },
+      {
+        "source": "历史档案",
+        "method": "gain",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246748,
+        "decided": 45,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "历史档案",
+        "method": "decisive",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246748,
+        "decided": 212,
+        "false_yes": 0,
+        "false_no": 56,
+        "false_no_rate_among_positive": 0.421053,
+        "interval_contains_truth": 115
+      },
+      {
+        "source": "历史档案",
+        "method": "decisive",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246748,
+        "decided": 45,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "第三方记录",
+        "method": "gain",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246768,
+        "decided": 207,
+        "false_yes": 0,
+        "false_no": 49,
+        "false_no_rate_among_positive": 0.368421,
+        "interval_contains_truth": 130
+      },
+      {
+        "source": "第三方记录",
+        "method": "gain",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246768,
+        "decided": 49,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      },
+      {
+        "source": "第三方记录",
+        "method": "decisive",
+        "completeness_mode": "assumed_complete",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246768,
+        "decided": 207,
+        "false_yes": 0,
+        "false_no": 49,
+        "false_no_rate_among_positive": 0.368421,
+        "interval_contains_truth": 130
+      },
+      {
+        "source": "第三方记录",
+        "method": "decisive",
+        "completeness_mode": "unverified",
+        "n": 250,
+        "positive_cases": 133,
+        "mean_realized_omission": 0.246768,
+        "decided": 49,
+        "false_yes": 0,
+        "false_no": 0,
+        "false_no_rate_among_positive": 0.0,
+        "interval_contains_truth": 250
+      }
+    ]
+  }
 }

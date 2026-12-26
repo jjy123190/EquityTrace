@@ -11,7 +11,7 @@ from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, re
 from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 from decision_audit import audit as audit_policy_ceiling
 from external_audit import audit_disclosures
-from robustness import omission_audit
+from robustness import omission_audit, source_class_omission_audit
 
 ROOT = Path(__file__).resolve().parent
 
@@ -150,9 +150,17 @@ def check_scope_audits():
     assert [item["engine_percent"] for item in public["model_checks"]] == ["23", "69"]
 
     calculated = omission_audit()
+    calculated["source_class_omission"] = source_class_omission_audit()
     frozen = json.loads((ROOT / "results/robustness.json").read_text(encoding="utf8"))
     assert calculated == frozen
     for row in calculated["results"]:
+        if row["completeness_mode"] == "unverified":
+            assert row["false_yes"] == row["false_no"] == 0
+            assert row["interval_contains_truth"] == row["n"]
+    source_audit = calculated["source_class_omission"]
+    assert source_audit["graphs_per_source"] == 250
+    assert len(source_audit["results"]) == 16
+    for row in source_audit["results"]:
         if row["completeness_mode"] == "unverified":
             assert row["false_yes"] == row["false_no"] == 0
             assert row["interval_contains_truth"] == row["n"]
