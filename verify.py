@@ -10,6 +10,8 @@ from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
 from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, replication_report
 from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 from decision_audit import audit as audit_policy_ceiling
+from external_audit import audit_disclosures
+from robustness import omission_audit
 
 ROOT = Path(__file__).resolve().parent
 
@@ -141,6 +143,22 @@ def check_policy_ceiling():
     print('Checked first-check and full-policy sample ceilings on 1,600 snapshots.')
 
 
+def check_scope_audits():
+    public = audit_disclosures()
+    assert public["rows"] == public["matched_rows"] == 7
+    assert public["model_cases"] == public["matched_model_cases"] == 2
+    assert [item["engine_percent"] for item in public["model_checks"]] == ["23", "69"]
+
+    calculated = omission_audit()
+    frozen = json.loads((ROOT / "results/robustness.json").read_text(encoding="utf8"))
+    assert calculated == frozen
+    for row in calculated["results"]:
+        if row["completeness_mode"] == "unverified":
+            assert row["false_yes"] == row["false_no"] == 0
+            assert row["interval_contains_truth"] == row["n"]
+    print('Checked two official ownership chains and incomplete-candidate safeguards.')
+
+
 def check():
     total = 0
     for key in ["demo", "joint", "near"]:
@@ -212,6 +230,7 @@ def check():
     check_budget(deferred, baseline)
     check_replication()
     check_policy_ceiling()
+    check_scope_audits()
 
 
 if __name__ == "__main__":

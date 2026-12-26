@@ -2,16 +2,60 @@
   "scope": "arithmetic and provenance fields in data/disclosures.csv",
   "rows": 7,
   "matched_rows": 7,
+  "model_cases": 2,
+  "matched_model_cases": 2,
+  "model_checks": [
+    {
+      "id": "C22",
+      "path": "Berkshire → BHE → Cove Point",
+      "engine_percent": "23",
+      "recorded_percent": "23",
+      "threshold_percent": 25,
+      "verdict": "no",
+      "expected_verdict": "no",
+      "matched": true
+    },
+    {
+      "id": "C23",
+      "path": "Berkshire → BHE → Cove Point",
+      "engine_percent": "69",
+      "recorded_percent": "69",
+      "threshold_percent": 25,
+      "verdict": "yes",
+      "expected_verdict": "yes",
+      "matched": true
+    }
+  ],
   "max_absolute_error": "0",
   "invalid_rows": [],
   "records": [
     {
       "id": "C22",
-      "arithmetic_error": "0"
+      "arithmetic_error": "0",
+      "engine_case": {
+        "id": "C22",
+        "path": "Berkshire → BHE → Cove Point",
+        "engine_percent": "23",
+        "recorded_percent": "23",
+        "threshold_percent": 25,
+        "verdict": "no",
+        "expected_verdict": "no",
+        "matched": true
+      }
     },
     {
       "id": "C23",
-      "arithmetic_error": "0"
+      "arithmetic_error": "0",
+      "engine_case": {
+        "id": "C23",
+        "path": "Berkshire → BHE → Cove Point",
+        "engine_percent": "69",
+        "recorded_percent": "69",
+        "threshold_percent": 25,
+        "verdict": "yes",
+        "expected_verdict": "yes",
+        "matched": true
+      }
     },
     {
       "id": "P22",

@@ -263,7 +263,17 @@ def bound_changes(pending):
     return {edge: (rise[edge], weight) for edge, weight in drop.items()}
 
 
-def extra_scores(pending, edges, probs, method, low, high, threshold, changes):
+def extra_scores(
+    pending,
+    edges,
+    probs,
+    method,
+    low,
+    candidate_high,
+    unmodeled_upper,
+    threshold,
+    changes,
+):
     """The two threshold policies use the original adaptive score as tie-breaker."""
     if method in ("decision_first", "decisive"):
         fallback = rank(pending, edges, probs, "gain")
@@ -276,7 +286,8 @@ def extra_scores(pending, edges, probs, method, low, high, threshold, changes):
             scores[edge] = (rise + (1 - prob) * (drop - rise)) / cost
         else:
             on_pass = low + rise >= threshold
-            on_fail = high - drop < threshold
+            fail_high = min(UNIT, candidate_high - drop + unmodeled_upper)
+            on_fail = fail_high < threshold
             if method == "decisive":
                 # With either outcome decisive, every sound continuation needs this edge.
                 priority = on_pass and on_fail
@@ -287,12 +298,23 @@ def extra_scores(pending, edges, probs, method, low, high, threshold, changes):
 
 
 def solve(
-    case, routes, method, budget, prior, strength, explain=False, rng_order=None, weights=None
+    case,
+    routes,
+    method,
+    budget,
+    prior,
+    strength,
+    explain=False,
+    rng_order=None,
+    weights=None,
+    unmodeled_upper=0,
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
     if method not in METHODS and method not in EXTRA_METHODS:
         raise ValueError("未知算法")
+    if not isinstance(unmodeled_upper, int) or not 0 <= unmodeled_upper <= UNIT:
+        raise ValueError("候选图外权益上限必须在0%至100%之间")
     probs = estimates(case, prior, 0 if method == "raw" else strength)
     order = priority_order(case, routes, method) if rng_order is None else rng_order
     threshold = case.threshold * (UNIT // 100)
@@ -302,14 +324,25 @@ def solve(
     history = []
     seen = {}
     while True:
-        high = low + sum(w for _, w in left)
+        candidate_high = low + sum(w for _, w in left)
+        high = min(UNIT, candidate_high + unmodeled_upper)
         verdict = "yes" if low >= threshold else "no" if high < threshold else "wait"
         feasible = {i for r, _ in left for i in r if case.edges[i].cost + cost <= budget}
         choice = None
         if verdict == "wait" and feasible:
             if method in EXTRA_METHODS:
                 changes = bound_changes(left)
-                scores = extra_scores(left, case.edges, probs, method, low, high, threshold, changes)
+                scores = extra_scores(
+                    left,
+                    case.edges,
+                    probs,
+                    method,
+                    low,
+                    candidate_high,
+                    unmodeled_upper,
+                    threshold,
+                    changes,
+                )
                 choice = max(feasible, key=lambda i: (scores[i], -i))
             elif order:
                 choice = next(i for i in order if i in feasible)
@@ -324,7 +357,10 @@ def solve(
             )
             if choice is not None and method in EXTRA_METHODS:
                 rise, drop = changes[choice]
-                history[-1].update(pass_low=low + rise, fail_high=high - drop)
+                history[-1].update(
+                    pass_low=low + rise,
+                    fail_high=min(UNIT, candidate_high - drop + unmodeled_upper),
+                )
         if choice is None:
             return dict(
                 cost=cost, checks=checks, low=low, high=high, verdict=verdict, history=history

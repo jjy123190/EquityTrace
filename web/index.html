@@ -85,10 +85,15 @@
       </option>
      </select>
     </label>
+    <label>
+     候选图外上限 (%)
+     <input id="unmodeled" max="100" min="0" required="" step="1" type="number" value="0"/>
+    </label>
     <button class="main" id="run" type="submit" disabled>
      开始核验
     </button>
    </form>
+   <p class="description" id="scopeHelp">0% 表示已核实候选关系完整。没有可靠上限时填100%。上限按整数百分比填写，有小数时向上取整。</p>
    <p hidden="" id="issue" role="alert">
    </p>
    <section id="work" hidden>

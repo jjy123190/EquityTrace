@@ -199,7 +199,7 @@ form,
 
 form {
   display: grid;
-  grid-template-columns: 1.7fr 1.25fr .72fr .72fr 1.18fr auto
+  grid-template-columns: 1.55fr 1.15fr .68fr .68fr 1fr .86fr auto
 }
 
 label {
@@ -926,6 +926,8 @@ td.bad,
 @media(max-width:900px) {
   header { height: auto; flex-wrap: wrap; padding: 12px 5% 0; gap: 8px }
   nav { order: 3; height: 44px; width: 100%; justify-content: space-between; gap: 6px }
+  #settings { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #settings .main { grid-column: 1 / -1 }
   #branching { grid-template-columns: 1fr 1fr }
   #replication .filters { flex-wrap: wrap }
   #replication .filters label { min-width: 0; flex: 1 }
@@ -934,6 +936,8 @@ td.bad,
 @media(max-width:580px) {
   nav { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; gap: 0 }
   nav button { height: 38px; font-size: 13px }
+  #settings { grid-template-columns: 1fr }
+  #settings .main { grid-column: auto }
   .title span { max-width: 48%; text-align: right }
   #branches { flex-wrap: wrap; gap: 10px }
   #branches div { min-width: 130px }

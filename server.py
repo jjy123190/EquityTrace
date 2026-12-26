@@ -65,11 +65,17 @@ def inference(args):
     try:
         c.threshold = int(args.get("threshold", "25"))
         budget = int(args.get("budget", sum(e.cost for e in c.edges)))
+        unmodeled_percent = int(args.get("unmodeled", "0"))
     except ValueError as err:
-        raise ValueError("阈值和预算必须是整数") from err
-    if not (1 <= c.threshold <= 100 and 0 <= budget <= sum(e.cost for e in c.edges)):
-        raise ValueError("请检查阈值或核验预算")
+        raise ValueError("阈值、预算和候选图外上限必须是整数") from err
+    if not (
+        1 <= c.threshold <= 100
+        and 0 <= budget <= sum(e.cost for e in c.edges)
+        and 0 <= unmodeled_percent <= 100
+    ):
+        raise ValueError("请检查阈值、核验预算或候选图外权益上限")
     routes = paths(c)
+    unmodeled_upper = unmodeled_percent * (UNIT // 100)
     methods = {}
     for name in INTERACTIVE:
         methods[name] = solve(
@@ -81,6 +87,7 @@ def inference(args):
             PROTOCOL["strength"],
             True,
             weights=PROTOCOL["ga"],
+            unmodeled_upper=unmodeled_upper,
         )
     return dict(
         key=key,
@@ -89,6 +96,7 @@ def inference(args):
         unit=UNIT,
         threshold=c.threshold,
         budget=budget,
+        unmodeled_percent=unmodeled_percent,
         edges=[vars(e) for e in c.edges],
         routes=routes,
         methods=methods,

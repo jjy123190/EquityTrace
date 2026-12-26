@@ -119,8 +119,8 @@ function draw() {
   $('reset').disabled = index === 0 && !timer;
   $('reason').textContent = {
     yes: `已确认的持股贡献为 ${percent(s.low)}，达到 ${data.threshold}% 的筛查标准。`,
-    no: `剩余路径全部有效时，持股比例也仅为 ${percent(s.high)}，低于 ${data.threshold}%。`,
-    wait: `当前下界低于 ${data.threshold}%，上界仍可能达标。${end?'剩余预算不足以继续核验。':'核验结果将决定路径是否计入下界。'}`
+    no: `已列路径和候选图外预留全部取上限后，持股比例仍仅为 ${percent(s.high)}，低于 ${data.threshold}%。`,
+    wait: `当前下界为 ${percent(s.low)}，上界为 ${percent(s.high)}。${data.unmodeled_percent ? `候选图外最多预留 ${data.unmodeled_percent}%。` : ''}${end?'剩余预算不足以继续核验。':'核验结果将决定路径是否计入下界。'}`
   } [s.verdict];
   $('action').textContent = e ? `下一条  ${edgeId(s.choice)}　${edgeText(e)}　·　成本 ${e.cost}` : s.verdict ===
     'wait' ? '增加预算后可重新核验。' : `判断已确定 · 节省 ${data.edges.reduce((a,b)=>a+b.cost,0)-s.cost} 单位成本`;
@@ -218,11 +218,12 @@ async function load() {
   $('method').disabled = true;
   $('run').disabled = true;
   $('export').disabled = true;
-  $('issue').textContent = ok ? '' : `请输入 1–100 的整数阈值和 0–${$('budget').max} 的整数预算。`;
+  $('issue').textContent = ok ? '' : `请输入有效阈值、预算和0%至100%的候选图外上限。`;
   selectPage(view);
   if (!ok) return;
   const params = new URLSearchParams({case: $('case').value, invalid: $('invalid').value,
-    threshold: $('threshold').valueAsNumber, budget: $('budget').valueAsNumber});
+    threshold: $('threshold').valueAsNumber, budget: $('budget').valueAsNumber,
+    unmodeled: $('unmodeled').valueAsNumber});
   try {
     const result = await getJson('/api/run?' + params);
     if (request !== version) return;
@@ -253,7 +254,7 @@ $('case').onchange = () => {
   $('invalid').value = 0;
   load();
 };
-for (const key of ['budget', 'threshold']) $(key).oninput = load;
+for (const key of ['budget', 'threshold', 'unmodeled']) $(key).oninput = load;
 $('invalid').onchange = load;
 $('method').onchange = () => {
   pause();
@@ -311,6 +312,7 @@ $('export').onclick = () => {
     unit: data.unit,
     threshold: data.threshold,
     budget: data.budget,
+    unmodeled_percent: data.unmodeled_percent,
     scenario: $('invalid').selectedOptions[0].text,
     method: $('method').value,
     history: current().slice(0, index + 1)
