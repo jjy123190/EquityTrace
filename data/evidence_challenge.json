@@ -1,21 +1,119 @@
 {
   "questions": [
-    {"id":"zh1", "query":"2022 年伯克希尔持有伯克希尔能源多少股权？", "relevant_evidence":["bh-2022-bhe"]},
-    {"id":"zh2", "query":"在 2022 年报中，BHE 对科夫角的经济权益是多少？", "relevant_evidence":["bh-2022-cove-point"]},
-    {"id":"zh3", "query":"2023 年伯克希尔对能源子公司 BHE 的持股比例是多少？", "relevant_evidence":["bh-2023-bhe"]},
-    {"id":"zh4", "query":"2023 年伯克希尔增持 Pilot 后的总持股比例是多少？", "relevant_evidence":["bh-2023-pilot"]},
-    {"id":"zh5", "query":"2023 年通过 BHE，伯克希尔间接持有 Cove Point 多少经济权益？", "relevant_evidence":["bh-2023-bhe","bh-2023-cove-point"]},
-    {"id":"zh6", "query":"2024 年收购剩余股份后 Pilot 是否已成为全资子公司？", "relevant_evidence":["bh-2024-pilot"]},
-    {"id":"zh7", "query":"截至 2024 年底，伯克希尔持有多少卡夫亨氏普通股？", "relevant_evidence":["bh-2024-kraft-heinz"]},
-    {"id":"zh8", "query":"2024 年末 Occidental 普通股的持股比例是多少？", "relevant_evidence":["bh-2024-occidental"]},
-    {"id":"en1", "query":"How much of Berkshire Hathaway Energy did Berkshire own in 2022?", "relevant_evidence":["bh-2022-bhe"]},
-    {"id":"en2", "query":"What was Berkshire's indirect economic interest in Cove Point via BHE in 2022?", "relevant_evidence":["bh-2022-bhe","bh-2022-cove-point"]},
-    {"id":"en3", "query":"What share of BHE did Berkshire hold in its 2023 report?", "relevant_evidence":["bh-2023-bhe"]},
-    {"id":"en4", "query":"How much more of Pilot Travel Centers was acquired in January 2023?", "relevant_evidence":["bh-2023-pilot"]},
-    {"id":"en5", "query":"How did the 2023 acquisition change BHE's economic interest in Cove Point?", "relevant_evidence":["bh-2023-cove-point"]},
-    {"id":"en6", "query":"When did Pilot become wholly owned in 2024?", "relevant_evidence":["bh-2024-pilot"]},
-    {"id":"en7", "query":"What fraction of Kraft Heinz common stock was held at year-end 2024?", "relevant_evidence":["bh-2024-kraft-heinz"]},
-    {"id":"en8", "query":"What was Berkshire's 2024 ownership of Occidental common stock excluding warrants?", "relevant_evidence":["bh-2024-occidental"]}
+    {
+      "id": "zh1",
+      "query": "2022 年伯克希尔持有伯克希尔能源多少股权？",
+      "relevant_evidence": [
+        "bh-2022-bhe"
+      ]
+    },
+    {
+      "id": "zh2",
+      "query": "在 2022 年报中，BHE 对科夫角的经济权益是多少？",
+      "relevant_evidence": [
+        "bh-2022-cove-point"
+      ]
+    },
+    {
+      "id": "zh3",
+      "query": "2023 年伯克希尔对能源子公司 BHE 的持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "zh4",
+      "query": "2023 年伯克希尔增持 Pilot 后的总持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2023-pilot"
+      ]
+    },
+    {
+      "id": "zh5",
+      "query": "2023 年通过 BHE，伯克希尔间接持有 Cove Point 多少经济权益？",
+      "relevant_evidence": [
+        "bh-2023-bhe",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "zh6",
+      "query": "2024 年收购剩余股份后 Pilot 是否已成为全资子公司？",
+      "relevant_evidence": [
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "zh7",
+      "query": "截至 2024 年底，伯克希尔持有多少卡夫亨氏普通股？",
+      "relevant_evidence": [
+        "bh-2024-kraft-heinz"
+      ]
+    },
+    {
+      "id": "zh8",
+      "query": "2024 年末 Occidental 普通股的持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2024-occidental"
+      ]
+    },
+    {
+      "id": "en1",
+      "query": "How much of Berkshire Hathaway Energy did Berkshire own in 2022?",
+      "relevant_evidence": [
+        "bh-2022-bhe"
+      ]
+    },
+    {
+      "id": "en2",
+      "query": "What was Berkshire's indirect economic interest in Cove Point via BHE in 2022?",
+      "relevant_evidence": [
+        "bh-2022-bhe",
+        "bh-2022-cove-point"
+      ]
+    },
+    {
+      "id": "en3",
+      "query": "What share of BHE did Berkshire hold in its 2023 report?",
+      "relevant_evidence": [
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "en4",
+      "query": "How much more of Pilot Travel Centers was acquired in January 2023?",
+      "relevant_evidence": [
+        "bh-2023-pilot"
+      ]
+    },
+    {
+      "id": "en5",
+      "query": "How did the 2023 acquisition change BHE's economic interest in Cove Point?",
+      "relevant_evidence": [
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "en6",
+      "query": "When did Pilot become wholly owned in 2024?",
+      "relevant_evidence": [
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "en7",
+      "query": "What fraction of Kraft Heinz common stock was held at year-end 2024?",
+      "relevant_evidence": [
+        "bh-2024-kraft-heinz"
+      ]
+    },
+    {
+      "id": "en8",
+      "query": "What was Berkshire's 2024 ownership of Occidental common stock excluding warrants?",
+      "relevant_evidence": [
+        "bh-2024-occidental"
+      ]
+    }
   ],
   "out_of_scope": [
     "What is the latest quantum discovery in a distant galaxy?",

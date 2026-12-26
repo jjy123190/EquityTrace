@@ -186,6 +186,7 @@ function selectPage(name) {
     $(el.dataset.view).hidden = !active || (interactive && !data);
   }
   $('settings').hidden = !interactive;
+  $('scopeHelp').hidden = !interactive;
   $('issue').hidden = !interactive || !$('issue').textContent.trim();
   $('run').hidden = name !== 'work';
   $('export').hidden = name !== 'work';

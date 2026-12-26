@@ -298,6 +298,88 @@
       ]
     }
   ],
+  "challenge_answer_queries": [
+    {
+      "id": "zh1",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh2",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh3",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh4",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh5",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh6",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh7",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "zh8",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en1",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en2",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en3",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en4",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en5",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en6",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en7",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    },
+    {
+      "id": "en8",
+      "answer_status": "evidence_found",
+      "relevant_top1": true
+    }
+  ],
   "source_attribution_complete": true,
   "challenge_answer_successes": 16,
   "challenge_answer_relevant_top1": 16,

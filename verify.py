@@ -13,6 +13,7 @@ from decision_audit import audit as audit_policy_ceiling
 from external_audit import audit_disclosures
 from robustness import omission_audit, source_class_omission_audit
 from evidence_rag import audit as audit_public_evidence, export_results as export_public_evidence
+from evidence_rag import answer as answer_public_evidence
 from evidence_rag import search as search_public_evidence
 
 ROOT = Path(__file__).resolve().parent
@@ -186,6 +187,12 @@ def check_public_evidence_retrieval():
     assert calculated['challenge_mrr'] == calculated['challenge_evidence_recall_at_3'] == 1.0
     assert calculated['challenge_answer_successes'] == calculated['challenge_query_count']
     assert calculated['challenge_answer_relevant_top1'] == calculated['challenge_query_count']
+    answer_query_ids = {item['id'] for item in calculated['challenge_answer_queries']}
+    assert len(answer_query_ids) == calculated['challenge_query_count']
+    assert all(
+        item['answer_status'] == 'evidence_found' and item['relevant_top1']
+        for item in calculated['challenge_answer_queries']
+    )
     assert calculated['unique_source_pages'] == 6
     assert calculated['source_attribution_complete']
     assert calculated['official_source_hashes_match']
@@ -195,6 +202,23 @@ def check_public_evidence_retrieval():
     assert records[0]['id'] == 'bh-2022-bhe'
     assert records[0]['year'] == 2022 and records[0]['pdf_page'] == 24
     assert records[0]['source_verification']['page_excerpt_matched']
+    for query, expected in (
+        ('Berkshire BHE 92% 2022', 'bh-2022-bhe'),
+        ('2023 Pilot 80%', 'bh-2023-pilot'),
+        ('How much more of Pilot Travel Centers was acquired in January 2023?', 'bh-2023-pilot'),
+    ):
+        response = answer_public_evidence(query)
+        assert response['answer_status'] == 'evidence_found'
+        assert response['results'][0]['id'] == expected
+    for query in (
+        '2024 年伯克希尔持有微软多少普通股？',
+        '2024 年伯克希尔持有英伟达多少普通股？',
+        '2024 年伯克希尔持有可口可乐多少普通股？',
+        '2024 年伯克希尔持有比亚迪多少普通股？',
+        'How many shares of Microsoft did Berkshire hold at year end 2024?',
+    ):
+        response = answer_public_evidence(query)
+        assert response['answer_status'] == 'insufficient_evidence'
     print('Checked eight directed queries, 16 bilingual challenge queries, five calculations and 12 abstentions.')
 
 

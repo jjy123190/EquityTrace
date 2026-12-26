@@ -16,6 +16,20 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 CORPUS_PATH = ROOT / "data" / "public_evidence.json"
 TOKEN_PATTERN = re.compile(r"[a-z]+(?:[.'’-][a-z]+)*|\d+(?:\.\d+)?|[\u3400-\u9fff]+", re.IGNORECASE)
+EXPLICIT_PERCENTAGE_PATTERN = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*(?:per\s+cent|percent(?:age)?\b))",
+    re.IGNORECASE,
+)
+SHARE_COUNT_PATTERN = re.compile(
+    r"\bhow many\b[^?]*\bshares?\b|\bnumber of shares?\b|\bshare count\b|"
+    r"多少股(?!权)|多少(?:普通股|股票)|股份数量",
+    re.IGNORECASE,
+)
+OUT_OF_CORPUS_ENTITY_TERMS = frozenset({
+    "apple", "tesla", "microsoft", "msft", "nvidia", "coca-cola", "coca cola",
+    "byd", "bank of america", "美國銀行", "美国银行", "微软", "英伟达", "可口可乐", "比亚迪",
+})
+CHINESE_YEAR_PATTERN = re.compile(r"(?<!\d)(20\d{2})(?=\s*年)")
 MAX_QUERY_LENGTH = 500
 MAX_TOP_K = 10
 MIN_ANSWER_SCORE = 0.12
@@ -54,6 +68,14 @@ ALIASES = {
     "持股比例": "ownership interest",
     "普通股": "common stock",
     "年报": "annual report",
+    "equity stake": "ownership interest",
+    "ownership stake": "ownership interest",
+    "stake": "ownership interest",
+    "bought": "acquired",
+    "buying": "acquired",
+    "purchase": "acquired",
+    "purchased": "acquired",
+    "acquisition": "acquired",
     "全资子公司": "wholly owned subsidiary",
     "全资": "wholly owned",
     "百分之": "percent",
@@ -213,14 +235,30 @@ def search(query: str, top_k: int = 5) -> list[dict]:
 
 
 def answer(query: str, top_k: int = 5) -> dict:
-    results = search(query, MAX_TOP_K)
+    results = [
+        item
+        for item in search(query, MAX_TOP_K)
+        if item["source_verification"]["status"] == "verified"
+    ]
     query_tokens = set(tokens(query))
     supported_terms = query_tokens & SUPPORTED_TERMS
     ownership_intent = query_tokens & OWNERSHIP_INTENT_TERMS
     out_of_scope = query_tokens & OUT_OF_SCOPE_TERMS
+    outside_corpus_entity = any(
+        entity in query.casefold() for entity in OUT_OF_CORPUS_ENTITY_TERMS
+    )
     supported_out_of_scope_qualifiers = {"warrant", "warrants"} if "occidental" in query.casefold() else set()
     out_of_scope -= supported_out_of_scope_qualifiers
     requested_years = set(re.findall(r"20\d{2}", query))
+    requested_years.update(CHINESE_YEAR_PATTERN.findall(query))
+    explicit_percentage = bool(EXPLICIT_PERCENTAGE_PATTERN.search(query))
+    requested_entity_or_year = bool(requested_years or set(ENTITY_GROUPS) & {
+        entity
+        for entity in ENTITY_GROUPS
+        if entity in " ".join(query_tokens)
+    })
+    bounded_percentage_request = explicit_percentage and requested_entity_or_year
+    unsupported_share_count = bool(SHARE_COUNT_PATTERN.search(query))
     normalized_query = " ".join(tokens(query))
     if requested_years:
         results = [result for result in results if str(result["year"]) in requested_years]
@@ -259,15 +297,20 @@ def answer(query: str, top_k: int = 5) -> dict:
         results = [result for result in results if result["id"] == "bh-2024-kraft-heinz"]
     if "occidental" in normalized_query:
         results = [result for result in results if result["id"] == "bh-2024-occidental"]
-    if "bhe" in normalized_query and "cove point" not in normalized_query:
+    if (
+        ("bhe" in query.casefold() or "berkshire hathaway energy" in normalized_query)
+        and "cove point" not in normalized_query
+    ):
         results = [result for result in results if result["id"] in {"bh-2022-bhe", "bh-2023-bhe"}]
     results = results[:top_k]
     if (
         not results
         or results[0]["score"] < MIN_ANSWER_SCORE
         or not supported_terms
-        or not ownership_intent
+        or (not ownership_intent and not bounded_percentage_request)
+        or unsupported_share_count
         or out_of_scope
+        or outside_corpus_entity
         or (requested_entities and not entity_supported)
     ):
         return {
@@ -475,6 +518,7 @@ def audit(output_path: Path | None = None) -> dict:
 
     challenge = json.loads((ROOT / "data" / "evidence_challenge.json").read_text(encoding="utf-8"))
     challenge_details = []
+    challenge_answer_details = []
     for item in challenge["questions"]:
         matches = search(item["query"], 3)
         relevant = set(item["relevant_evidence"])
@@ -486,6 +530,13 @@ def audit(output_path: Path | None = None) -> dict:
             "relevant_evidence": sorted(relevant),
             "rank": min(relevant_positions, default=None),
             "top_ids": [match["id"] for match in matches],
+        })
+        response = answer(item["query"], 3)
+        response_ids = [result["id"] for result in response["results"]]
+        challenge_answer_details.append({
+            "id": item["id"],
+            "answer_status": response["answer_status"],
+            "relevant_top1": bool(relevant & set(response_ids[:1])),
         })
     challenge_hit1 = sum(row["rank"] == 1 for row in challenge_details)
     challenge_hit3 = sum(row["rank"] is not None for row in challenge_details)
@@ -528,6 +579,7 @@ def audit(output_path: Path | None = None) -> dict:
         "challenge_mrr": challenge_mrr,
         "challenge_evidence_recall_at_3": challenge_recall3,
         "challenge_queries": challenge_details,
+        "challenge_answer_queries": challenge_answer_details,
         "source_attribution_complete": all(
             fact.get("sources") and all(
                 source.get("url") and source.get("pdf_page") and source.get("id")
@@ -536,16 +588,11 @@ def audit(output_path: Path | None = None) -> dict:
             for fact in answer("Cove Point economic interest 25 percent 2022", 3)["facts"]
         ),
         "challenge_answer_successes": sum(
-            answer(item["query"], 3)["answer_status"] == "evidence_found"
-            for item in challenge["questions"]
+            item["answer_status"] == "evidence_found" for item in challenge_answer_details
         ),
         "challenge_answer_relevant_top1": sum(
-            answer(item["query"], 3)["answer_status"] == "evidence_found"
-            and bool(
-                set(item["relevant_evidence"])
-                & {result["id"] for result in answer(item["query"], 3)["results"][:1]}
-            )
-            for item in challenge["questions"]
+            item["answer_status"] == "evidence_found" and item["relevant_top1"]
+            for item in challenge_answer_details
         ),
         "official_source_hashes_match": all(
             verify_source_page(record)["status"] == "verified"
