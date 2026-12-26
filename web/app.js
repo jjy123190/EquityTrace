@@ -5,6 +5,10 @@ const labels = {
   wait: '待确认'
 };
 const percent = (x, unit = data.unit) => `${+(100*x/unit).toFixed(10)}%`;
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const escapeAttribute = value => escapeHTML(value).replace(/`/g, '&#96;');
 const range = s => s.low === s.high ? percent(s.low) : `${percent(s.low)} – ${percent(s.high)}`;
 const edgeText = e => `${data.names[e.a]} → ${data.names[e.b]}`;
 const edgeId = i => `E${Number(i)+1}`;
@@ -188,13 +192,15 @@ function selectPage(name) {
   $('headline').textContent = {
     work: '股权穿透核验',
     compare: '核验策略对比',
-    audit: '多路径复核', research: '实验结果', budgetReview: '预算分析', replication: '选边复测'
+    audit: '多路径复核', research: '实验结果', budgetReview: '预算分析', replication: '选边复测',
+    publicEvidence: '公开证据检索'
   } [name];
   $('tag').textContent = {
     audit: '同题对照 · 逐边失效',
     research: '合成图谱 · 5 个随机种子',
     budgetReview: '论文表 2 · 图 4',
-    replication: '论文表 3、表 4 · 阈值与预算均为 25%'
+    replication: '论文表 3、表 4 · 阈值与预算均为 25%',
+    publicEvidence: '官方年报 · 离线索引 · 来源可追溯'
   }[name] || '教学图谱 · 模拟证据';
   if (data && interactive) {
     if (name === 'work') draw();
@@ -203,6 +209,12 @@ function selectPage(name) {
   if (name === 'research') research();
   if (name === 'budgetReview' && budgetData) drawBudget();
   if (name === 'replication') loadReplication();
+  if (name === 'publicEvidence') {
+    $('evidenceQuery').focus({preventScroll:true});
+    if (!$('publicEvidenceResults').childElementCount && $('evidenceQuery').value.trim()) {
+      searchPublicEvidence($('evidenceQuery').value.trim());
+    }
+  }
 }
 async function getJson(url) {
   const res = await fetch(url);
@@ -210,6 +222,114 @@ async function getJson(url) {
   if (!res.ok) throw new Error(d.error || '数据读取失败');
   return d;
 }
+
+function renderPublicEvidence(payload) {
+  const results = $('publicEvidenceResults');
+  const audit = $('publicEvidenceAudit');
+  audit.hidden = true;
+  audit.replaceChildren();
+  results.replaceChildren();
+  if (payload.answer_status === 'insufficient_evidence') {
+    $('publicEvidenceStatus').textContent = '未找到足以支撑本地结论的公开披露。请保留未判定状态，并核对原始资料。';
+    audit.hidden = false;
+    audit.className = 'abstention-card';
+    audit.innerHTML = `<strong>本地证据边界</strong><p>索引仅包含六个年报PDF页面中的八条披露记录，并按已知公司、关系、时间和持股语义检索。当前查询未通过证据范围校验，系统不返回其他实体或年份的相似记录。</p>`;
+    return;
+  }
+
+  const first = payload.results[0];
+    $('publicEvidenceStatus').textContent = `检索到 ${payload.results.length} 条来源摘录。排名第一的证据页，匹配分 ${first.score.toFixed(3)}。本地年报原件 SHA-256 ${first.source_verification.status === 'verified' ? '校验通过，页面文本匹配。' : '校验失败，保留未判定。'}`;
+  for (const item of payload.results) {
+    const card = document.createElement('article');
+    card.className = 'evidence-card';
+    const heading = document.createElement('div');
+    heading.className = 'row';
+    heading.innerHTML = `<h2>${escapeHTML(item.title)}</h2><span class="evidence-score">匹配分 ${item.score.toFixed(3)}</span>`;
+    card.append(heading);
+
+    const snippet = document.createElement('blockquote');
+    snippet.textContent = item.snippet;
+    card.append(snippet);
+
+    const source = document.createElement('p');
+    source.className = 'description evidence-source';
+    source.innerHTML = `年报 ${item.year} · PDF 第 ${item.pdf_page} 页 · SHA-256 <code>${escapeHTML(item.sha256)}</code> · <a href="/sources/${item.year}.pdf#page=${item.pdf_page}" target="_blank" rel="noopener noreferrer">查看本地存档</a> · <a href="${escapeAttribute(item.url)}#page=${item.pdf_page}" target="_blank" rel="noopener noreferrer">访问官方来源</a>`;
+    card.append(source);
+
+    const table = document.createElement('div');
+    table.className = 'scroll evidence-table';
+    const body = item.facts.map(fact => `<tr><td>${escapeHTML(fact.subject)}</td><td>${escapeHTML(fact.relation)}</td><td>${escapeHTML(fact.object)}</td><td><strong>${escapeHTML(fact.value)}${escapeHTML(fact.unit)}</strong></td><td>${escapeHTML(fact.as_of)}</td><td>${escapeHTML(fact.kind === 'derived' ? `算术派生 · ${fact.formula}` : '年报披露')}</td></tr>`).join('');
+    table.innerHTML = `<table><thead><tr><th>主体</th><th>关系</th><th>对象</th><th>比例</th><th>时点</th><th>数值性质</th></tr></thead><tbody>${body}</tbody></table>`;
+    card.append(table);
+
+    const derivedFacts = item.facts.filter(fact => fact.kind === 'derived' && fact.sources?.length > 0);
+    for (const fact of derivedFacts) {
+      const derivation = document.createElement('p');
+      derivation.className = 'description evidence-derivation';
+      derivation.textContent = `该派生值按 ${fact.formula} 重算，输入来源为 ${fact.sources.map(source => `${source.title}，PDF 第 ${source.pdf_page} 页`).join('；')}。`;
+      card.append(derivation);
+    }
+
+    const qualifier = document.createElement('p');
+    qualifier.className = 'description';
+    qualifier.textContent = item.facts.map(fact => fact.qualifier).filter(Boolean).join(' ');
+    card.append(qualifier);
+    results.append(card);
+  }
+  const derivedEntries = payload.results.flatMap(item => item.facts
+    .filter(fact => fact.kind === 'derived')
+    .map(fact => ({item, fact})));
+  if (derivedEntries.length) {
+    const details = document.createElement('section');
+    details.className = 'derivation-panel';
+    const heading = document.createElement('h2');
+    heading.textContent = '结构化派生事实';
+    details.append(heading);
+    const body = document.createElement('div');
+    body.className = 'scroll evidence-table';
+    const rows = derivedEntries.map(({item, fact}) => {
+      const dependencyIds = fact.inputs || [];
+      const dependencies = dependencyIds.length
+        ? dependencyIds.map(escapeHTML).join('<br>')
+        : (fact.sources || []).map(source =>
+          `${escapeHTML(source.id)} · ${escapeHTML(source.title)} · PDF ${escapeHTML(source.pdf_page)}`
+        ).join('<br>');
+      return `<tr><td>${escapeHTML(fact.id)}</td><td>${escapeHTML(fact.object)}</td><td>${escapeHTML(fact.value)}${escapeHTML(fact.unit)}</td><td>${escapeHTML(fact.as_of)}</td><td>${escapeHTML(fact.formula || '')}</td><td>${dependencies || '请检索输入证据记录'}</td></tr>`;
+    }).join('');
+    body.innerHTML = `<table><thead><tr><th>事实编号</th><th>对象</th><th>数值</th><th>时点</th><th>计算</th><th>输入证据</th></tr></thead><tbody>${rows}</tbody></table>`;
+    details.append(body);
+    results.prepend(details);
+  }
+  getJson('/api/public-evidence/audit').then(report => {
+    audit.hidden = false;
+    audit.className = 'audit-strip';
+    audit.textContent = `八条定向查询 Hit@1 ${report.hit_at_1.toFixed(2)} · 双语挑战 ${report.challenge_answer_relevant_top1}/${report.challenge_query_count} 条首位相关命中 · 范围外拒答 ${report.unrelated_queries_abstained}/${report.unrelated_query_count} · 派生算式 ${report.numeric_cases_passed}/${report.numeric_cases} 通过`;
+  }).catch(() => {});
+}
+
+async function searchPublicEvidence(query) {
+  $('publicEvidenceError').hidden = true;
+  $('publicEvidenceStatus').textContent = '正在检索本地证据索引…';
+  const params = new URLSearchParams({q: query, top_k: $('evidenceTopK').value});
+  try {
+    renderPublicEvidence(await getJson('/api/public-evidence?' + params));
+  } catch (error) {
+    $('publicEvidenceStatus').textContent = '';
+    $('publicEvidenceError').textContent = error.message;
+    $('publicEvidenceError').hidden = false;
+  }
+}
+
+$('evidenceSearch').addEventListener('submit', event => {
+  event.preventDefault();
+  const query = $('evidenceQuery').value.trim();
+  if (query) searchPublicEvidence(query);
+});
+
+$('evidenceTopK').addEventListener('change', () => {
+  const query = $('evidenceQuery').value.trim();
+  if (query && view === 'publicEvidence') searchPublicEvidence(query);
+});
 async function load() {
   pause();
   const request = ++version;
@@ -326,6 +446,10 @@ $('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 load();
+if (!$('evidenceQuery').value) {
+  $('evidenceQuery').value = '2022 年报伯克希尔能源 92% 持股比例';
+  searchPublicEvidence($('evidenceQuery').value);
+}
 getJson('/api/research').then(x => {
   summary = x;
   research();

@@ -6,10 +6,18 @@ from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
+from urllib.parse import unquote
 import argparse
 import webbrowser
 from threading import Timer
 from engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
+from evidence_rag import (
+    load_index as load_public_evidence_records,
+    answer as retrieve_public_evidence,
+    page_context as find_public_evidence_page,
+    page_preview as get_public_evidence_preview,
+    verify_source_page as audit_public_source_pdf,
+)
 
 ROOT = Path(__file__).resolve().parent
 PROTOCOL = json.loads((ROOT / "results/protocol.json").read_text(encoding="utf8"))
@@ -244,6 +252,38 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(budget_report())
             elif url.path == "/api/replication":
                 self.send_json(replication_report())
+            elif url.path == "/api/public-evidence":
+                params = parse_qs(url.query, keep_blank_values=True)
+                try:
+                    top_k = int(params.get("top_k", ["5"])[0])
+                except ValueError as err:
+                    raise ValueError("top_k 必须是 1 至 10 的整数") from err
+                self.send_json(retrieve_public_evidence(params.get("q", [""])[0], top_k))
+            elif url.path == "/api/public-evidence/audit":
+                report_path = ROOT / "results" / "evidence_rag_audit.json"
+                if not report_path.is_file():
+                    from evidence_rag import audit as audit_public_evidence
+
+                    audit_public_evidence()
+                self.send_bytes(report_path.read_bytes(), "application/json")
+            elif url.path == "/public-evidence.csv":
+                export_path = ROOT / "results" / "public_evidence.csv"
+                if not export_path.is_file():
+                    from evidence_rag import export_results
+
+                    export_results()
+                self.send_bytes(export_path.read_bytes(),
+                                "text/csv; charset=utf-8", "public-evidence.csv")
+            elif url.path == "/api/public-evidence/page":
+                params = parse_qs(url.query, keep_blank_values=True)
+                try:
+                    year = int(params.get("year", [""])[0])
+                    page = int(params.get("page", [""])[0])
+                except ValueError as err:
+                    raise ValueError("年报年份和页码必须是整数") from err
+                record = find_public_evidence_page(year, page)
+                self.send_json(record if record else {"error": "该页没有可预览的公开证据摘录"},
+                               200 if record else 404)
             elif url.path == "/supplement.json":
                 self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
                                 'application/json', 'supplement.json')
@@ -260,10 +300,37 @@ class Handler(BaseHTTPRequestHandler):
                     url.path
                 ]
                 self.send_bytes((ROOT / "web" / page).read_bytes(), mime + "; charset=utf-8")
+            elif url.path.startswith("/sources/"):
+                filename = Path(unquote(url.path.removeprefix("/sources/"))).name
+                if not filename.endswith(".pdf") or filename[:-4] not in {"2022", "2023", "2024"}:
+                    self.send_error(404)
+                else:
+                    record = next(item for item in load_public_evidence_records()[0] if item["year"] == int(filename[:-4]))
+                    result = audit_public_source_pdf(record)
+                    target = ROOT / "data" / "annual_reports" / filename
+                    if result["status"] != "verified":
+                        self.send_json({"error": "本地年报 PDF 与清单校验值不匹配"}, 409)
+                        return
+                    if not target.is_file():
+                        self.send_json({"error": "本地年报 PDF 缺失，请重新解压完整代码包。"}, 404)
+                        return
+                    self.send_bytes(target.read_bytes(), "application/pdf", target.name)
+            elif url.path == "/api/public-evidence/page-text":
+                params = parse_qs(url.query, keep_blank_values=True)
+                try:
+                    year = int(params.get("year", [""])[0])
+                    page = int(params.get("page", [""])[0])
+                except ValueError as err:
+                    raise ValueError("年报年份和页码必须是整数") from err
+                record = find_public_evidence_page(year, page)
+                if not record:
+                    self.send_json({"error": "未找到对应的年报证据页"}, 404)
+                else:
+                    self.send_json({"text": get_public_evidence_preview(year, page)})
             else:
                 self.send_error(404)
         except FileNotFoundError:
-            self.send_json({"error": "缺少实验记录，请重新解压完整项目或按说明复算。"}, 404)
+            self.send_json({"error": "缺少实验记录或公开年报 PDF，请重新解压完整项目或按说明复算。"}, 404)
         except ValueError as err:
             self.send_json({"error": str(err)}, 400)
 

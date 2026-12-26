@@ -29,6 +29,7 @@
     <button data-view="audit">多路径复核</button>
     <button data-view="budgetReview">预算分析</button>
     <button data-view="replication">选边复测</button>
+    <button data-view="publicEvidence">公开证据检索</button>
    </nav>
    <button id="export" disabled>
     导出核验记录 ↓
@@ -454,6 +455,24 @@
      </div>
      <p id="policyCeiling" class="description" aria-live="polite"></p>
     </div>
+   </section>
+   <section id="publicEvidence" hidden>
+    <p class="description">检索伯克希尔 2022 至 2024 年报。本地 PDF 原件随提交的代码数据包提供，页面原句、页码和 SHA-256 都可复查。</p>
+    <form id="evidenceSearch" class="filters">
+     <label id="evidenceQueryLabel">公开披露查询
+      <input id="evidenceQuery" maxlength="500" type="search" placeholder="例如：2022 年报伯克希尔能源 92% 持股比例" required>
+     </label>
+     <label>结果数
+      <select id="evidenceTopK"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option></select>
+     </label>
+     <button class="main" type="submit">检索年报</button>
+     <a download href="/public-evidence.csv">下载结构化披露 ↓</a>
+     <a href="/api/public-evidence/audit" download="evidence_rag_audit.json">下载检索评测 ↓</a>
+    </form>
+    <p id="publicEvidenceStatus" aria-live="polite"></p>
+    <p id="publicEvidenceError" role="alert" hidden></p>
+    <section id="publicEvidenceAudit" hidden aria-live="polite"></section>
+    <div id="publicEvidenceResults"></div>
    </section>
   </main>
   <script src="app.js">

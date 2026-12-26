@@ -1,0 +1,10 @@
+[
+  {"id":"q1","query":"Berkshire 92% ownership interest in BHE 2022","relevant_evidence":["bh-2022-bhe"]},
+  {"id":"q2","query":"BHE Cove Point economic interest 25 percent 2022","relevant_evidence":["bh-2022-cove-point"]},
+  {"id":"q3","query":"Cove Point economic interest increased from 25 to 75 percent September 1 2023","relevant_evidence":["bh-2023-cove-point"]},
+  {"id":"q4","query":"Pilot 38.6% interest and acquired an additional 41.4% on January 31 2023","relevant_evidence":["bh-2023-pilot"]},
+  {"id":"q5","query":"Pilot remaining 20 percent noncontrolling interest acquired January 16 2024 wholly owned","relevant_evidence":["bh-2024-pilot"]},
+  {"id":"q6","query":"Kraft Heinz outstanding common stock 27.2 percent December 31 2024","relevant_evidence":["bh-2024-kraft-heinz"]},
+  {"id":"q7","query":"Occidental common stock 28.2 percent at December 31 2024 excluding warrants","relevant_evidence":["bh-2024-occidental"]},
+  {"id":"q8","query":"Cove Point Berkshire indirect economic interest in 2022","relevant_evidence":["bh-2022-cove-point","bh-2022-bhe"]}
+]

@@ -947,3 +947,32 @@ td.bad,
   #replication .filters { padding: 12px }
   #replication .filters label:first-child { flex: 1.5 }
 }
+
+#evidenceSearch { margin-bottom: 20px; align-items: end }
+#evidenceQueryLabel { flex: 1 1 430px }
+#evidenceSearch a { color: var(--primary); text-decoration: none; min-height: 42px; display: flex; align-items: center; white-space: nowrap }
+#evidenceSearch a:hover { text-decoration: underline; text-underline-offset: 4px }
+#publicEvidenceStatus { margin: 14px 0; color: var(--muted) }
+.evidence-card { margin: 14px 0 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 20px 22px }
+.evidence-card h2 { font-size: 18px }
+.evidence-score { color: var(--muted); white-space: nowrap }
+.evidence-card blockquote { margin: 14px 0; border-left: 3px solid var(--primary); padding: 4px 0 4px 14px; line-height: 1.8 }
+.evidence-source { overflow-wrap: anywhere }
+.evidence-source code { font-size: 12px }
+.evidence-table { margin: 12px 0 }
+.evidence-table table { white-space: normal; min-width: 760px }
+.evidence-table th, .evidence-table td { padding: 10px 12px }
+.evidence-table td:nth-child(2), .evidence-table td:nth-child(6) { color: var(--muted); font-size: 13px }
+.derivation-panel { margin: 10px 0 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft) }
+.derivation-panel h2 { margin-bottom: 12px }
+.audit-strip, .abstention-card { margin: 16px 0; padding: 15px 18px; border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 8px; color: var(--muted); background: var(--soft); font-size: 14px }
+.abstention-card { border-left-color: var(--pending) }
+.abstention-card strong { color: var(--ink) }
+.abstention-card p { margin-top: 6px }
+@media(max-width:580px) {
+  #evidenceSearch { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  #evidenceQueryLabel, #evidenceSearch a, #evidenceSearch .main { grid-column: 1 / -1 }
+  #evidenceSearch a { min-height: 28px }
+  .evidence-card { padding: 15px 12px }
+  .evidence-card .row { align-items: start; flex-direction: column; gap: 6px }
+}

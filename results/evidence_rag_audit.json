@@ -1,0 +1,470 @@
+{
+  "retriever": "word TF-IDF with smoothed IDF and cosine similarity",
+  "tokenization": "English word and numeric tokens with Chinese character 2- and 3-grams and fixed entity aliases",
+  "minimum_answer_score": 0.12,
+  "required_query_scope": [
+    "acquired",
+    "common",
+    "economic",
+    "held",
+    "hold",
+    "holding",
+    "interest",
+    "own",
+    "owned",
+    "ownership",
+    "owns",
+    "share",
+    "shares",
+    "stock",
+    "subsidiary"
+  ],
+  "excluded_query_scope": [
+    "apple",
+    "climate",
+    "dividend",
+    "dividends",
+    "earnings",
+    "employee",
+    "employees",
+    "forecast",
+    "forecasts",
+    "inflation",
+    "location",
+    "locations",
+    "market",
+    "option",
+    "options",
+    "price",
+    "profit",
+    "profits",
+    "revenue",
+    "revenues",
+    "tesla",
+    "valuation",
+    "warrant",
+    "warrants",
+    "west petroleum",
+    "western petroleum",
+    "分红",
+    "利润",
+    "多少人",
+    "市场价",
+    "收入",
+    "特斯拉",
+    "苹果",
+    "西方石油"
+  ],
+  "corpus_documents": 8,
+  "query_count": 8,
+  "hit_at_1": 1.0,
+  "hit_at_3": 1.0,
+  "mrr": 1.0,
+  "evidence_recall_at_3": 1.0,
+  "numeric_cases": 5,
+  "numeric_cases_passed": 5,
+  "unique_source_pages": 6,
+  "unsupported_query_abstention": true,
+  "unrelated_query_count": 12,
+  "unrelated_queries_abstained": 12,
+  "unsupported_queries": [
+    "What is the latest quantum discovery in a distant galaxy?",
+    "Describe Berkshire stock options and quarterly revenue forecasts.",
+    "How many employees and travel centers does Pilot operate?",
+    "What did management say about climate policy and inflation?",
+    "2024 年伯克希尔持有苹果公司多少普通股？",
+    "苹果公司的持股比例是多少？",
+    "2025 年伯克希尔对 BHE 的持股比例是多少？",
+    "2022 年西方石油普通股持股比例是多少？",
+    "2024 年卡夫亨氏普通股的分红金额是多少？",
+    "2023 年 Pilot 的营业收入和利润是多少？",
+    "How much of Tesla did Berkshire own in 2023?",
+    "What was the market price of Occidental common stock in 2024?"
+  ],
+  "challenge_query_count": 16,
+  "challenge_hit_at_1": 1.0,
+  "challenge_hit_at_3": 1.0,
+  "challenge_mrr": 1.0,
+  "challenge_evidence_recall_at_3": 1.0,
+  "challenge_queries": [
+    {
+      "id": "zh1",
+      "query": "2022 年伯克希尔持有伯克希尔能源多少股权？",
+      "relevant_evidence": [
+        "bh-2022-bhe"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2022-bhe",
+        "bh-2023-bhe",
+        "bh-2022-cove-point"
+      ]
+    },
+    {
+      "id": "zh2",
+      "query": "在 2022 年报中，BHE 对科夫角的经济权益是多少？",
+      "relevant_evidence": [
+        "bh-2022-cove-point"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2022-cove-point",
+        "bh-2022-bhe",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "zh3",
+      "query": "2023 年伯克希尔对能源子公司 BHE 的持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2023-bhe"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-bhe",
+        "bh-2022-bhe",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "zh4",
+      "query": "2023 年伯克希尔增持 Pilot 后的总持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2023-pilot"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-pilot",
+        "bh-2024-pilot",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "zh5",
+      "query": "2023 年通过 BHE，伯克希尔间接持有 Cove Point 多少经济权益？",
+      "relevant_evidence": [
+        "bh-2023-bhe",
+        "bh-2023-cove-point"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-cove-point",
+        "bh-2022-cove-point",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "zh6",
+      "query": "2024 年收购剩余股份后 Pilot 是否已成为全资子公司？",
+      "relevant_evidence": [
+        "bh-2024-pilot"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-pilot",
+        "bh-2024-kraft-heinz",
+        "bh-2023-pilot"
+      ]
+    },
+    {
+      "id": "zh7",
+      "query": "截至 2024 年底，伯克希尔持有多少卡夫亨氏普通股？",
+      "relevant_evidence": [
+        "bh-2024-kraft-heinz"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-kraft-heinz",
+        "bh-2024-occidental",
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "zh8",
+      "query": "2024 年末 Occidental 普通股的持股比例是多少？",
+      "relevant_evidence": [
+        "bh-2024-occidental"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-occidental",
+        "bh-2024-kraft-heinz",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "en1",
+      "query": "How much of Berkshire Hathaway Energy did Berkshire own in 2022?",
+      "relevant_evidence": [
+        "bh-2022-bhe"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2022-bhe",
+        "bh-2022-cove-point",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "en2",
+      "query": "What was Berkshire's indirect economic interest in Cove Point via BHE in 2022?",
+      "relevant_evidence": [
+        "bh-2022-bhe",
+        "bh-2022-cove-point"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2022-cove-point",
+        "bh-2023-cove-point",
+        "bh-2022-bhe"
+      ]
+    },
+    {
+      "id": "en3",
+      "query": "What share of BHE did Berkshire hold in its 2023 report?",
+      "relevant_evidence": [
+        "bh-2023-bhe"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-bhe",
+        "bh-2022-bhe",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "en4",
+      "query": "How much more of Pilot Travel Centers was acquired in January 2023?",
+      "relevant_evidence": [
+        "bh-2023-pilot"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-pilot",
+        "bh-2024-pilot",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "en5",
+      "query": "How did the 2023 acquisition change BHE's economic interest in Cove Point?",
+      "relevant_evidence": [
+        "bh-2023-cove-point"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2023-cove-point",
+        "bh-2022-cove-point",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "en6",
+      "query": "When did Pilot become wholly owned in 2024?",
+      "relevant_evidence": [
+        "bh-2024-pilot"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-pilot",
+        "bh-2024-kraft-heinz",
+        "bh-2023-pilot"
+      ]
+    },
+    {
+      "id": "en7",
+      "query": "What fraction of Kraft Heinz common stock was held at year-end 2024?",
+      "relevant_evidence": [
+        "bh-2024-kraft-heinz"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-kraft-heinz",
+        "bh-2024-occidental",
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "en8",
+      "query": "What was Berkshire's 2024 ownership of Occidental common stock excluding warrants?",
+      "relevant_evidence": [
+        "bh-2024-occidental"
+      ],
+      "rank": 1,
+      "top_ids": [
+        "bh-2024-occidental",
+        "bh-2024-kraft-heinz",
+        "bh-2024-pilot"
+      ]
+    }
+  ],
+  "source_attribution_complete": true,
+  "challenge_answer_successes": 16,
+  "challenge_answer_relevant_top1": 16,
+  "official_source_hashes_match": true,
+  "ranking": [
+    {
+      "id": "q1",
+      "query": "Berkshire 92% ownership interest in BHE 2022",
+      "relevant_evidence": [
+        "bh-2022-bhe"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2022-bhe",
+        "bh-2023-bhe",
+        "bh-2022-cove-point"
+      ]
+    },
+    {
+      "id": "q2",
+      "query": "BHE Cove Point economic interest 25 percent 2022",
+      "relevant_evidence": [
+        "bh-2022-cove-point"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2022-cove-point",
+        "bh-2023-cove-point",
+        "bh-2022-bhe"
+      ]
+    },
+    {
+      "id": "q3",
+      "query": "Cove Point economic interest increased from 25 to 75 percent September 1 2023",
+      "relevant_evidence": [
+        "bh-2023-cove-point"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2023-cove-point",
+        "bh-2022-cove-point",
+        "bh-2023-bhe"
+      ]
+    },
+    {
+      "id": "q4",
+      "query": "Pilot 38.6% interest and acquired an additional 41.4% on January 31 2023",
+      "relevant_evidence": [
+        "bh-2023-pilot"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2023-pilot",
+        "bh-2024-pilot",
+        "bh-2023-cove-point"
+      ]
+    },
+    {
+      "id": "q5",
+      "query": "Pilot remaining 20 percent noncontrolling interest acquired January 16 2024 wholly owned",
+      "relevant_evidence": [
+        "bh-2024-pilot"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2024-pilot",
+        "bh-2023-pilot",
+        "bh-2024-kraft-heinz"
+      ]
+    },
+    {
+      "id": "q6",
+      "query": "Kraft Heinz outstanding common stock 27.2 percent December 31 2024",
+      "relevant_evidence": [
+        "bh-2024-kraft-heinz"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2024-kraft-heinz",
+        "bh-2024-occidental",
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "q7",
+      "query": "Occidental common stock 28.2 percent at December 31 2024 excluding warrants",
+      "relevant_evidence": [
+        "bh-2024-occidental"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 1,
+      "relevant_count": 1,
+      "top_ids": [
+        "bh-2024-occidental",
+        "bh-2024-kraft-heinz",
+        "bh-2024-pilot"
+      ]
+    },
+    {
+      "id": "q8",
+      "query": "Cove Point Berkshire indirect economic interest in 2022",
+      "relevant_evidence": [
+        "bh-2022-bhe",
+        "bh-2022-cove-point"
+      ],
+      "rank": 1,
+      "retrieved_relevant": 2,
+      "relevant_count": 2,
+      "top_ids": [
+        "bh-2022-cove-point",
+        "bh-2023-cove-point",
+        "bh-2022-bhe"
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "case": "berkshire-cove-point-indirect-economic-interest-2022",
+      "fact_id": "berkshire-cove-point-indirect-economic-interest-2022",
+      "value": 23.0,
+      "expected": 23,
+      "stored_value": 23,
+      "passed": true
+    },
+    {
+      "case": "berkshire-pilot-total-interest-2023",
+      "fact_id": "berkshire-pilot-total-interest-2023",
+      "value": 80.0,
+      "expected": 80,
+      "stored_value": 80,
+      "passed": true
+    },
+    {
+      "case": "berkshire-cove-point-indirect-economic-interest-2023",
+      "fact_id": "berkshire-cove-point-indirect-economic-interest-2023",
+      "value": 69.0,
+      "expected": 69,
+      "stored_value": 69,
+      "passed": true
+    },
+    {
+      "case": "pilot-total-interest-2023",
+      "fact_id": "pilot-total-interest-2023",
+      "value": 80.0,
+      "expected": 80,
+      "stored_value": 80,
+      "passed": true
+    },
+    {
+      "case": "pilot-total-interest-2024",
+      "fact_id": "pilot-total-interest-2024",
+      "value": 100.0,
+      "expected": 100,
+      "stored_value": 100,
+      "passed": true
+    }
+  ]
+}

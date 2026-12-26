@@ -1,0 +1,371 @@
+[
+  {
+    "id": "bh-2022-bhe",
+    "title": "2022 年报中 Berkshire 对 BHE 的持股",
+    "year": 2022,
+    "pdf_page": 24,
+    "url": "https://www.berkshirehathaway.com/2022ar/2022ar.pdf",
+    "sha256": "52138f7464c477b10bf5068b8a211f059f8b90ba6b9c4d16c8ee434193a70be4",
+    "snippet": "Berkshire currently holds a 92% ownership interest in Berkshire Hathaway Energy Company (“BHE”), based in Des Moines, Iowa.",
+    "facts": [
+      {
+        "id": "bh-bhe-ownership-2022",
+        "subject": "Berkshire Hathaway",
+        "relation": "ownership interest in",
+        "object": "Berkshire Hathaway Energy",
+        "value": 92,
+        "unit": "%",
+        "as_of": "2022 annual report",
+        "kind": "reported",
+        "qualifier": "The report calls this an ownership interest."
+      }
+    ],
+    "source_path": "data/annual_reports/2022.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2022ar/2022ar.pdf"
+  },
+  {
+    "id": "bh-2022-cove-point",
+    "title": "2022 年报中 BHE 对 Cove Point 的经济权益",
+    "year": 2022,
+    "pdf_page": 99,
+    "url": "https://www.berkshirehathaway.com/2022ar/2022ar.pdf",
+    "sha256": "52138f7464c477b10bf5068b8a211f059f8b90ba6b9c4d16c8ee434193a70be4",
+    "snippet": "As part of the Dominion acquisition, BHE acquired an indirect 25% economic interest in Cove Point, consisting of 100% of the general partnership interest and 25% of the limited partnership interests.",
+    "facts": [
+      {
+        "id": "bhe-cove-point-economic-interest-2022",
+        "subject": "Berkshire Hathaway Energy",
+        "relation": "indirect economic interest in",
+        "object": "Cove Point",
+        "value": 25,
+        "unit": "%",
+        "as_of": "2022 annual report",
+        "kind": "reported",
+        "qualifier": "The disclosed 25% economic interest includes a 100% general partnership interest and 25% limited partnership interests."
+      },
+      {
+        "id": "berkshire-cove-point-indirect-economic-interest-2022",
+        "subject": "Berkshire Hathaway",
+        "relation": "indirect economic interest in",
+        "object": "Cove Point",
+        "value": 23,
+        "unit": "%",
+        "as_of": "2022 report disclosures",
+        "kind": "derived",
+        "formula": "92 × 25 ÷ 100",
+        "source_evidence_ids": [
+          "bh-2022-bhe",
+          "bh-2022-cove-point"
+        ],
+        "qualifier": "Derived from Berkshire’s reported 92% BHE ownership and BHE’s reported 25% Cove Point economic interest. The two direct links come from separate pages in the 2022 annual report.",
+        "inputs": [
+          "bh-bhe-ownership-2022",
+          "bhe-cove-point-economic-interest-2022"
+        ],
+        "operation": "multiply_pct",
+        "dependency_ids": [
+          "bh-bhe-ownership-2022",
+          "bhe-cove-point-economic-interest-2022"
+        ]
+      }
+    ],
+    "source_path": "data/annual_reports/2022.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2022ar/2022ar.pdf"
+  },
+  {
+    "id": "bh-2023-bhe",
+    "title": "2023 年报中 Berkshire 对 BHE 的持股",
+    "year": 2023,
+    "pdf_page": 31,
+    "url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf",
+    "sha256": "2132b85f9c472a6f0b141551adb08d93f88db28e6a3794e7e2b13ca3f8a57b5b",
+    "snippet": "Berkshire’s energy businesses include a 92% ownership interest in Berkshire Hathaway Energy Company (“BHE”), based in Des Moines, Iowa.",
+    "facts": [
+      {
+        "id": "bh-bhe-ownership-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "ownership interest in",
+        "object": "Berkshire Hathaway Energy",
+        "value": 92,
+        "unit": "%",
+        "as_of": "2023 annual report",
+        "kind": "reported",
+        "qualifier": "The report calls this an ownership interest."
+      }
+    ],
+    "source_path": "data/annual_reports/2023.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf"
+  },
+  {
+    "id": "bh-2023-pilot",
+    "title": "2023 年报中 Berkshire 对 Pilot 的增持",
+    "year": 2023,
+    "pdf_page": 31,
+    "url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf",
+    "sha256": "2132b85f9c472a6f0b141551adb08d93f88db28e6a3794e7e2b13ca3f8a57b5b",
+    "snippet": "In 2017, Berkshire acquired a 38.6% interest in Pilot Travel Centers, LLC (“PTC”), which is headquartered in Knoxville, Tennessee. Through January 31, 2023, the investment in PTC was accounted for using the equity method. On January 31, 2023, Berkshire acquired an additional 41.4% interest and attained control of PTC for financial reporting purposes.",
+    "facts": [
+      {
+        "id": "berkshire-pilot-initial-interest-2017",
+        "subject": "Berkshire Hathaway",
+        "relation": "interest in",
+        "object": "Pilot Travel Centers",
+        "value": 38.6,
+        "unit": "%",
+        "as_of": "2017",
+        "kind": "reported",
+        "qualifier": "The report describes this as an acquired interest."
+      },
+      {
+        "id": "berkshire-pilot-additional-interest-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "additional interest acquired in",
+        "object": "Pilot Travel Centers",
+        "value": 41.4,
+        "unit": "%",
+        "as_of": "2023-01-31",
+        "kind": "reported",
+        "qualifier": "The filing says Berkshire attained control for financial reporting purposes."
+      },
+      {
+        "id": "berkshire-pilot-total-interest-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "total interest in",
+        "object": "Pilot Travel Centers",
+        "value": 80,
+        "unit": "%",
+        "as_of": "2023-01-31",
+        "kind": "derived",
+        "formula": "38.6 + 41.4",
+        "qualifier": "The arithmetic total of the reported initial and additional interests.",
+        "inputs": [
+          "berkshire-pilot-initial-interest-2017",
+          "berkshire-pilot-additional-interest-2023"
+        ],
+        "operation": "add",
+        "source_evidence_ids": [
+          "bh-2023-pilot"
+        ],
+        "dependency_ids": [
+          "berkshire-pilot-initial-interest-2017",
+          "berkshire-pilot-additional-interest-2023"
+        ]
+      }
+    ],
+    "source_path": "data/annual_reports/2023.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf"
+  },
+  {
+    "id": "bh-2023-cove-point",
+    "title": "2023 年报披露的 Cove Point 增持",
+    "year": 2023,
+    "pdf_page": 108,
+    "url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf",
+    "sha256": "2132b85f9c472a6f0b141551adb08d93f88db28e6a3794e7e2b13ca3f8a57b5b",
+    "snippet": "On September 1, 2023, a Berkshire Hathaway Energy (“BHE”) subsidiary acquired an additional 50% limited partner interest in Cove Point LNG, LP (“Cove Point”) for $3.3 billion, which increased our economic interest from 25% to 75%.",
+    "facts": [
+      {
+        "id": "bhe-cove-point-economic-interest-before-increase-2023",
+        "subject": "Berkshire Hathaway Energy",
+        "relation": "economic interest in Cove Point before the acquisition",
+        "object": "Cove Point",
+        "value": 25,
+        "unit": "%",
+        "as_of": "2023-09-01",
+        "kind": "reported",
+        "qualifier": "This is the before-acquisition interest stated in the 2023 transaction disclosure."
+      },
+      {
+        "id": "bhe-cove-point-additional-interest-2023",
+        "subject": "Berkshire Hathaway Energy",
+        "relation": "additional limited partner interest acquired in",
+        "object": "Cove Point",
+        "value": 50,
+        "unit": "%",
+        "as_of": "2023-09-01",
+        "kind": "reported",
+        "qualifier": "A BHE subsidiary acquired this additional limited partner interest."
+      },
+      {
+        "id": "bhe-cove-point-economic-interest-after-increase-2023",
+        "subject": "Berkshire Hathaway Energy",
+        "relation": "economic interest in Cove Point after the acquisition",
+        "object": "Cove Point",
+        "value": 75,
+        "unit": "%",
+        "as_of": "2023-09-01",
+        "kind": "reported",
+        "qualifier": "The reported economic interest increased from 25% to 75%."
+      },
+      {
+        "id": "berkshire-cove-point-indirect-economic-interest-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "indirect economic interest in",
+        "object": "Cove Point",
+        "value": 69,
+        "unit": "%",
+        "as_of": "2023 report disclosures",
+        "kind": "derived",
+        "formula": "92 × 75 ÷ 100",
+        "source_evidence_ids": [
+          "bh-2023-bhe",
+          "bh-2023-cove-point"
+        ],
+        "qualifier": "Derived from Berkshire’s reported 92% BHE ownership and BHE’s reported 75% Cove Point economic interest. The 92% BHE figure and Cove Point transaction appear on different pages of the 2023 annual report.",
+        "inputs": [
+          "bh-bhe-ownership-2023",
+          "bhe-cove-point-economic-interest-after-increase-2023"
+        ],
+        "operation": "multiply_pct",
+        "dependency_ids": [
+          "bh-bhe-ownership-2023",
+          "bhe-cove-point-economic-interest-after-increase-2023"
+        ]
+      }
+    ],
+    "source_path": "data/annual_reports/2023.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2023ar/2023ar.pdf"
+  },
+  {
+    "id": "bh-2024-pilot",
+    "title": "2024 年报中的 Pilot 持股时间线",
+    "year": 2024,
+    "pdf_page": 41,
+    "url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf",
+    "sha256": "6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb",
+    "snippet": "In 2017, Berkshire acquired a 38.6% noncontrolling interest in Pilot Travel Centers, LLC (“Pilot”). On January 31, 2023, Berkshire acquired an additional 41.4% interest and attained control of Pilot and began consolidating Pilot for financial reporting purposes beginning February 1, 2023. On January 16, 2024, Berkshire acquired the remaining 20% noncontrolling interest and Pilot became an indirect wholly-owned subsidiary.",
+    "facts": [
+      {
+        "id": "pilot-interest-2017",
+        "subject": "Berkshire Hathaway",
+        "relation": "noncontrolling interest in",
+        "object": "Pilot Travel Centers",
+        "value": 38.6,
+        "unit": "%",
+        "as_of": "2017",
+        "kind": "reported",
+        "qualifier": "Noncontrolling interest."
+      },
+      {
+        "id": "pilot-additional-interest-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "additional interest acquired in",
+        "object": "Pilot Travel Centers",
+        "value": 41.4,
+        "unit": "%",
+        "as_of": "2023-01-31",
+        "kind": "reported",
+        "qualifier": "The filing says Berkshire attained control on this date."
+      },
+      {
+        "id": "pilot-total-interest-2023",
+        "subject": "Berkshire Hathaway",
+        "relation": "interest in",
+        "object": "Pilot Travel Centers",
+        "value": 80,
+        "unit": "%",
+        "as_of": "2023-01-31",
+        "kind": "derived",
+        "formula": "38.6 + 41.4",
+        "qualifier": "The arithmetic sum of the 2017 and January 2023 interests.",
+        "inputs": [
+          "pilot-interest-2017",
+          "pilot-additional-interest-2023"
+        ],
+        "operation": "add",
+        "source_evidence_ids": [
+          "bh-2024-pilot"
+        ],
+        "dependency_ids": [
+          "pilot-interest-2017",
+          "pilot-additional-interest-2023"
+        ]
+      },
+      {
+        "id": "pilot-additional-interest-2024",
+        "subject": "Berkshire Hathaway",
+        "relation": "remaining noncontrolling interest acquired in",
+        "object": "Pilot Travel Centers",
+        "value": 20,
+        "unit": "%",
+        "as_of": "2024-01-16",
+        "kind": "reported",
+        "qualifier": "The report describes this as the remaining noncontrolling interest."
+      },
+      {
+        "id": "pilot-total-interest-2024",
+        "subject": "Berkshire Hathaway",
+        "relation": "ownership interest in",
+        "object": "Pilot Travel Centers",
+        "value": 100,
+        "unit": "%",
+        "as_of": "2024-01-16",
+        "kind": "derived",
+        "formula": "80 + 20",
+        "qualifier": "The report states that Pilot became an indirect wholly owned subsidiary on this date.",
+        "inputs": [
+          "pilot-total-interest-2023",
+          "pilot-additional-interest-2024"
+        ],
+        "operation": "add",
+        "source_evidence_ids": [
+          "bh-2024-pilot"
+        ],
+        "dependency_ids": [
+          "pilot-total-interest-2023",
+          "pilot-additional-interest-2024"
+        ]
+      }
+    ],
+    "source_path": "data/annual_reports/2024.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf"
+  },
+  {
+    "id": "bh-2024-kraft-heinz",
+    "title": "2024 年末 Berkshire 对 Kraft Heinz 普通股的持股",
+    "year": 2024,
+    "pdf_page": 104,
+    "url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf",
+    "sha256": "6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb",
+    "snippet": "As of December 31, 2024, we owned 27.2% of the Kraft Heinz outstanding common stock",
+    "facts": [
+      {
+        "id": "berkshire-kraft-heinz-common-stock-2024",
+        "subject": "Berkshire Hathaway",
+        "relation": "ownership share of outstanding common stock in",
+        "object": "Kraft Heinz",
+        "value": 27.2,
+        "unit": "%",
+        "as_of": "2024-12-31",
+        "kind": "reported",
+        "qualifier": "The percentage applies to outstanding common stock."
+      }
+    ],
+    "source_path": "data/annual_reports/2024.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf"
+  },
+  {
+    "id": "bh-2024-occidental",
+    "title": "2024 年末 Berkshire 对 Occidental 普通股的持股",
+    "year": 2024,
+    "pdf_page": 104,
+    "url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf",
+    "sha256": "6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb",
+    "snippet": "28.2% of the outstanding Occidental common stock which excludes the potential effect of the exercise of Occidental’s outstanding common stock warrants.",
+    "facts": [
+      {
+        "id": "berkshire-occidental-common-stock-2024",
+        "subject": "Berkshire Hathaway",
+        "relation": "ownership share of outstanding common stock in",
+        "object": "Occidental",
+        "value": 28.2,
+        "unit": "%",
+        "as_of": "2024-12-31",
+        "kind": "reported",
+        "qualifier": "Excludes the potential effect of Occidental’s outstanding common stock warrants."
+      }
+    ],
+    "source_path": "data/annual_reports/2024.pdf",
+    "source_url": "https://www.berkshirehathaway.com/2024ar/2024ar.pdf"
+  }
+]

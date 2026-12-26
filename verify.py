@@ -12,6 +12,8 @@ from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 from decision_audit import audit as audit_policy_ceiling
 from external_audit import audit_disclosures
 from robustness import omission_audit, source_class_omission_audit
+from evidence_rag import audit as audit_public_evidence, export_results as export_public_evidence
+from evidence_rag import search as search_public_evidence
 
 ROOT = Path(__file__).resolve().parent
 
@@ -167,6 +169,35 @@ def check_scope_audits():
     print('Checked two official ownership chains and incomplete-candidate safeguards.')
 
 
+def check_public_evidence_retrieval():
+    calculated = audit_public_evidence()
+    frozen = json.loads((ROOT / 'results/evidence_rag_audit.json').read_text(encoding='utf8'))
+    assert calculated == frozen
+    assert calculated['corpus_documents'] == 8
+    assert calculated['query_count'] == 8
+    assert calculated['hit_at_1'] == calculated['hit_at_3'] == calculated['mrr'] == 1.0
+    assert calculated['evidence_recall_at_3'] == 1.0
+    assert calculated['numeric_cases'] == calculated['numeric_cases_passed'] == 5
+    assert calculated['unsupported_query_abstention']
+    assert calculated['unrelated_query_count'] == 12
+    assert calculated['unrelated_queries_abstained'] >= 11
+    assert calculated['challenge_query_count'] == 16
+    assert calculated['challenge_hit_at_1'] == calculated['challenge_hit_at_3'] == 1.0
+    assert calculated['challenge_mrr'] == calculated['challenge_evidence_recall_at_3'] == 1.0
+    assert calculated['challenge_answer_successes'] == calculated['challenge_query_count']
+    assert calculated['challenge_answer_relevant_top1'] == calculated['challenge_query_count']
+    assert calculated['unique_source_pages'] == 6
+    assert calculated['source_attribution_complete']
+    assert calculated['official_source_hashes_match']
+    result_path = export_public_evidence()
+    assert result_path.exists() and result_path.stat().st_size > 1000
+    records = search_public_evidence('2022 年报伯克希尔能源 92% 持股比例', 5)
+    assert records[0]['id'] == 'bh-2022-bhe'
+    assert records[0]['year'] == 2022 and records[0]['pdf_page'] == 24
+    assert records[0]['source_verification']['page_excerpt_matched']
+    print('Checked eight directed queries, 16 bilingual challenge queries, five calculations and 12 abstentions.')
+
+
 def check():
     total = 0
     for key in ["demo", "joint", "near"]:
@@ -239,6 +270,7 @@ def check():
     check_replication()
     check_policy_ceiling()
     check_scope_audits()
+    check_public_evidence_retrieval()
 
 
 if __name__ == "__main__":
