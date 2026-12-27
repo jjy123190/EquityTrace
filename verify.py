@@ -175,6 +175,80 @@ def check_target_relevant_paths():
     print('Checked unreachable branches, disconnected targets and relevant depth limits.')
 
 
+def check_decisive_policy_exhaustive():
+    rng = __import__('random').Random(8675309)
+    cfg = json.loads((ROOT / 'results/protocol.json').read_text(encoding='utf8'))
+    graph_count = 0
+    state_count = 0
+    budget_count = 0
+
+    for graph_index in range(80):
+        depth = rng.randint(2, 4)
+        width = rng.randint(2, 3)
+        layers = [['P']]
+        layers.extend([
+            [f'N{level}_{index}' for index in range(width)]
+            for level in range(1, depth)
+        ])
+        layers.append(['T'])
+        edges = []
+        for level in range(1, len(layers)):
+            for target in layers[level]:
+                parents = layers[level - 1]
+                selected = rng.sample(parents, rng.randint(1, len(parents)))
+                remaining = 100
+                for position, source in enumerate(selected):
+                    if position + 1 == len(selected):
+                        percentage = remaining
+                    else:
+                        minimum = 1
+                        maximum = remaining - (len(selected) - position - 1)
+                        percentage = rng.randint(minimum, maximum)
+                    remaining -= percentage
+                    edges.append(Edge(source, target, percentage, rng.randint(1, 4), rng.randrange(4)))
+
+        edge_count = len(edges)
+        template = Case(
+            f'exhaustive-{graph_index}', edges, [1] * edge_count,
+            [(rng.randint(0, 5), 5) for _ in range(4)],
+        )
+        routes = paths(template)
+        if not routes or edge_count > 15:
+            continue
+
+        full_cost = sum(edge.cost for edge in edges)
+        budgets = sorted({0, 1, full_cost // 4, full_cost // 2, full_cost})
+        graph_count += 1
+        for flags in itertools.product((0, 1), repeat=edge_count):
+            case = replace(template, outcome=list(flags))
+            truth = reference(case)
+            expected = 'yes' if truth >= case.threshold * (UNIT // 100) else 'no'
+            state_count += 1
+            for budget in budgets:
+                baseline = solve(
+                    case, routes, 'gain', budget, cfg['prior'], cfg['strength'],
+                    weights=cfg['ga'],
+                )
+                guarded = solve(
+                    case, routes, 'decisive', budget, cfg['prior'], cfg['strength'],
+                    weights=cfg['ga'],
+                )
+                assert baseline['low'] <= truth <= baseline['high']
+                assert guarded['low'] <= truth <= guarded['high']
+                assert guarded['verdict'] in ('wait', expected)
+                if baseline['verdict'] != 'wait':
+                    assert guarded['verdict'] == expected
+                    assert guarded['cost'] <= baseline['cost']
+                budget_count += 1
+
+    assert graph_count >= 60
+    assert state_count >= 10_000
+    print(
+        f'Exhaustively checked decisive-policy outcomes on {graph_count} generated DAGs, '
+        f'{state_count} hidden states and {budget_count} state-budget pairs.'
+    )
+
+
 def check_scope_audits():
     public = audit_disclosures()
     assert public["rows"] == public["matched_rows"] == 7
@@ -364,6 +438,7 @@ def check():
     check_replication()
     check_policy_ceiling()
     check_target_relevant_paths()
+    check_decisive_policy_exhaustive()
     check_scope_audits()
     check_public_evidence_retrieval()
 
