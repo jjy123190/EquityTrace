@@ -59,7 +59,56 @@ class Case:
 
 
 def paths(case):
-    """Enumerate the whole declared candidate set. Reject cycles and truncation."""
+    """Enumerate target-relevant candidate paths without truncation."""
+    out, order = _graph_structure(case)
+    reachable = {case.start}
+    for node in order:
+        if node in reachable:
+            reachable.update(case.edges[index].b for index in out[node])
+
+    incoming = defaultdict(list)
+    for index, edge in enumerate(case.edges):
+        incoming[edge.b].append(index)
+    can_reach_target = {case.target}
+    for node in reversed(order):
+        if any(case.edges[index].b in can_reach_target for index in out[node]):
+            can_reach_target.add(node)
+
+    relevant = {
+        index
+        for index, edge in enumerate(case.edges)
+        if edge.a in reachable and edge.b in can_reach_target
+    }
+    relevant_out = defaultdict(list)
+    for index in relevant:
+        relevant_out[case.edges[index].a].append(index)
+
+    longest = {case.start: 0}
+    for node in order:
+        if node not in longest:
+            continue
+        for index in relevant_out[node]:
+            edge = case.edges[index]
+            longest[edge.b] = max(longest.get(edge.b, 0), longest[node] + 1)
+    if longest.get(case.target, 0) > DEPTH:
+        raise ValueError("路径超出六跳，拒绝截断")
+
+    found = []
+
+    def visit(node, prefix, weight):
+        if node == case.target:
+            found.append((prefix, weight))
+            return
+        for index in relevant_out[node]:
+            edge = case.edges[index]
+            visit(edge.b, prefix + (index,), weight * edge.pct // 100)
+
+    visit(case.start, (), UNIT)
+    return found
+
+
+def _graph_structure(case):
+    """Validate a candidate graph and return its adjacency lists and topological order."""
     out = defaultdict(list)
     totals = defaultdict(int)
     pairs = set()
@@ -76,31 +125,18 @@ def paths(case):
         indegree[e.b] += 1
         indegree[e.a] += 0
     free = deque(a for a in indegree if not indegree[a])
-    remaining = len(indegree)
+    order = []
     while free:
         a = free.popleft()
-        remaining -= 1
+        order.append(a)
         for i in out[a]:
             b = case.edges[i].b
             indegree[b] -= 1
             if not indegree[b]:
                 free.append(b)
-    if remaining:
+    if len(order) != len(indegree):
         raise ValueError("本实验只接受无环持股图")
-    found = []
-
-    def visit(node, prefix, weight):
-        if node == case.target:
-            found.append((prefix, weight))
-            return
-        if len(prefix) >= DEPTH and out[node]:
-            raise ValueError("路径超出六跳，拒绝截断")
-        for i in out[node]:
-            edge = case.edges[i]
-            visit(edge.b, prefix + (i,), weight * edge.pct // 100)
-
-    visit(case.start, (), UNIT)
-    return found
+    return out, order
 
 
 def reference(case):

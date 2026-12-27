@@ -1,0 +1,43 @@
+{
+  "supported": [
+    {
+      "query": "What share of BHE did Berkshire own in 2022?",
+      "record_id": "bh-2022-bhe"
+    },
+    {
+      "query": "What percentage of BHE did Berkshire own in 2022?",
+      "record_id": "bh-2022-bhe"
+    },
+    {
+      "query": "How much of Berkshire Energy does Berkshire own?",
+      "record_id": "bh-2023-bhe"
+    },
+    {
+      "query": "What percentage of Occidental does Berkshire own?",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "What percentage of Occidental did Berkshire own?",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "What percent of Occidental is owned by Berkshire?",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "Does Berkshire own any Occidental shares?",
+      "record_id": "bh-2024-occidental"
+    }
+  ],
+  "abstain": [
+    "What percentage of Berkshire does Occidental own?",
+    "How much of Berkshire Hathaway did Occidental own?",
+    "What share of Berkshire Hathaway was held by Occidental?",
+    "2024 Berkshire Occidental ownership percentage",
+    "伯克希尔持有西方石油多少比例？",
+    "西方石油持有伯克希尔多少比例？",
+    "科夫角持有伯克希尔能源多少？",
+    "Pilot对伯克希尔的持股比例是多少？",
+    "What percentage of Pilot did Berkshire acquire?"
+  ]
+}

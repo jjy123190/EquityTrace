@@ -19,6 +19,136 @@
     "stock",
     "subsidiary"
   ],
+  "reverse_ownership_guard": {
+    "supported_relation_pairs": 6,
+    "test_queries": [
+      {
+        "query": "What percentage of Berkshire does Occidental own?",
+        "reverse_ownership": true,
+        "abstained": true
+      },
+      {
+        "query": "What was the percentage of Berkshire owned by Pilot?",
+        "reverse_ownership": true,
+        "abstained": true
+      },
+      {
+        "query": "What percentage of Berkshire Hathaway is owned by Kraft Heinz?",
+        "reverse_ownership": true,
+        "abstained": true
+      },
+      {
+        "query": "How much Berkshire Hathaway stock does Occidental own?",
+        "reverse_ownership": true,
+        "abstained": true
+      },
+      {
+        "query": "Cove Point owns what percentage of Berkshire Hathaway?",
+        "reverse_ownership": true,
+        "abstained": true
+      }
+    ]
+  },
+  "ownership_relation_probes": [
+    {
+      "query": "What share of BHE did Berkshire own in 2022?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2022-bhe",
+      "record_id": "bh-2022-bhe"
+    },
+    {
+      "query": "What percentage of BHE did Berkshire own in 2022?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2022-bhe",
+      "record_id": "bh-2022-bhe"
+    },
+    {
+      "query": "How much of Berkshire Energy does Berkshire own?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2023-bhe",
+      "record_id": "bh-2023-bhe"
+    },
+    {
+      "query": "What percentage of Occidental does Berkshire own?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2024-occidental",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "What percentage of Occidental did Berkshire own?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2024-occidental",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "What percent of Occidental is owned by Berkshire?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2024-occidental",
+      "record_id": "bh-2024-occidental"
+    },
+    {
+      "query": "Does Berkshire own any Occidental shares?",
+      "expected_status": "evidence_found",
+      "answer_status": "evidence_found",
+      "expected_record_id": "bh-2024-occidental",
+      "record_id": "bh-2024-occidental"
+    }
+  ],
+  "ambiguous_relation_probes": [
+    {
+      "query": "What percentage of Berkshire does Occidental own?",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "How much of Berkshire Hathaway did Occidental own?",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "What share of Berkshire Hathaway was held by Occidental?",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "2024 Berkshire Occidental ownership percentage",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "伯克希尔持有西方石油多少比例？",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "西方石油持有伯克希尔多少比例？",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "科夫角持有伯克希尔能源多少？",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "Pilot对伯克希尔的持股比例是多少？",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    },
+    {
+      "query": "What percentage of Pilot did Berkshire acquire?",
+      "answer_status": "insufficient_evidence",
+      "result_count": 0
+    }
+  ],
+  "ownership_relation_probe_count": 16,
+  "ownership_relation_probes_passed": 16,
   "excluded_query_scope": [
     "apple",
     "climate",
@@ -65,8 +195,8 @@
   "numeric_cases_passed": 5,
   "unique_source_pages": 6,
   "unsupported_query_abstention": true,
-  "unrelated_query_count": 27,
-  "unrelated_queries_abstained": 27,
+  "unrelated_query_count": 32,
+  "unrelated_queries_abstained": 32,
   "unsupported_queries": [
     "What is the latest quantum discovery in a distant galaxy?",
     "Describe Berkshire stock options and quarterly revenue forecasts.",
@@ -94,7 +224,12 @@
     "How many shares of Nike did Berkshire own in 2023?",
     "伯克希尔2024年持有迪士尼多少普通股？",
     "2024 年伯克希尔持有亚马逊多少股？",
-    "2024年伯克希尔持有美国运通普通股的比例？"
+    "2024年伯克希尔持有美国运通普通股的比例？",
+    "What percentage of Berkshire does Occidental own?",
+    "What was the percentage of Berkshire owned by Pilot?",
+    "What percentage of Berkshire Hathaway is owned by Kraft Heinz?",
+    "How much Berkshire Hathaway stock does Occidental own?",
+    "Cove Point owns what percentage of Berkshire Hathaway?"
   ],
   "challenge_query_count": 16,
   "challenge_hit_at_1": 1.0,

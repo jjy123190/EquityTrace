@@ -146,6 +146,35 @@ def check_policy_ceiling():
     print('Checked first-check and full-policy sample ceilings on 1,600 snapshots.')
 
 
+def check_target_relevant_paths():
+    original = demo()
+    original_paths = paths(original)
+    original_edges = {edge for route, _ in original_paths for edge in route}
+    unrelated = replace(
+        original,
+        edges=original.edges + [
+            Edge('P', 'D0', 10, 100, 0),
+            Edge('D0', 'D1', 100, 100, 0),
+            Edge('D1', 'D2', 100, 100, 0),
+            Edge('D2', 'D3', 100, 100, 0),
+            Edge('D3', 'D4', 100, 100, 0),
+            Edge('D4', 'D5', 100, 100, 0),
+            Edge('D5', 'D6', 100, 100, 0),
+            Edge('D6', 'D7', 100, 100, 0),
+        ],
+    )
+    unrelated_paths = paths(unrelated)
+    assert unrelated_paths == original_paths
+    assert {edge for route, _ in unrelated_paths for edge in route} == original_edges
+    assert sum(unrelated.edges[index].cost for index in original_edges) == sum(
+        original.edges[index].cost for index in original_edges
+    )
+
+    disconnected = replace(original, target='missing-target')
+    assert paths(disconnected) == []
+    print('Checked unreachable branches, disconnected targets and relevant depth limits.')
+
+
 def check_scope_audits():
     public = audit_disclosures()
     assert public["rows"] == public["matched_rows"] == 7
@@ -180,7 +209,7 @@ def check_public_evidence_retrieval():
     assert calculated['evidence_recall_at_3'] == 1.0
     assert calculated['numeric_cases'] == calculated['numeric_cases_passed'] == 5
     assert calculated['unsupported_query_abstention']
-    assert calculated['unrelated_query_count'] == 27
+    assert calculated['unrelated_query_count'] == 32
     assert calculated['unrelated_queries_abstained'] == calculated['unrelated_query_count']
     assert calculated['challenge_query_count'] == 16
     assert calculated['challenge_hit_at_1'] == calculated['challenge_hit_at_3'] == 1.0
@@ -196,6 +225,20 @@ def check_public_evidence_retrieval():
     assert calculated['unique_source_pages'] == 6
     assert calculated['source_attribution_complete']
     assert calculated['official_source_hashes_match']
+    assert calculated['reverse_ownership_guard']['supported_relation_pairs'] == 6
+    assert len(calculated['ownership_relation_probes']) == 7
+    assert all(
+        item['answer_status'] == item['expected_status']
+        and item['record_id'] == item['expected_record_id']
+        for item in calculated['ownership_relation_probes']
+    )
+    assert len(calculated['ambiguous_relation_probes']) == 9
+    assert all(
+        item['answer_status'] == 'insufficient_evidence' and item['result_count'] == 0
+        for item in calculated['ambiguous_relation_probes']
+    )
+    assert calculated['ownership_relation_probe_count'] == 16
+    assert calculated['ownership_relation_probes_passed'] == 16
     result_path = export_public_evidence()
     assert result_path.exists() and result_path.stat().st_size > 1000
     records = search_public_evidence('2022 年报伯克希尔能源 92% 持股比例', 5)
@@ -220,6 +263,16 @@ def check_public_evidence_retrieval():
         response = answer_public_evidence(query)
         assert response['answer_status'] == 'insufficient_evidence'
     for query in (
+        'What percentage of Berkshire does Occidental own?',
+        'What was the percentage of Berkshire owned by Pilot?',
+        'What percentage of Berkshire Hathaway is owned by Kraft Heinz?',
+        'How much Berkshire Hathaway stock does Occidental own?',
+        'Cove Point owns what percentage of Berkshire Hathaway?',
+    ):
+        response = answer_public_evidence(query)
+        assert response['answer_status'] == 'insufficient_evidence'
+        assert not response['results']
+    for query in (
         'What percentage of Disney did Berkshire hold in 2024?',
         '2024 年伯克希尔持有星巴克多少普通股？',
         '2024年伯克希尔对百事可乐的持股？',
@@ -236,7 +289,7 @@ def check_public_evidence_retrieval():
     ):
         response = answer_public_evidence(query)
         assert response['answer_status'] == 'insufficient_evidence'
-    print('Checked eight directed queries, 16 bilingual challenge queries, five calculations and 27 abstentions.')
+    print('Checked eight directed queries, 16 bilingual challenge queries, five calculations, 32 scope abstentions and 16 ownership-relation probes.')
 
 
 def check():
@@ -310,6 +363,7 @@ def check():
     check_budget(deferred, baseline)
     check_replication()
     check_policy_ceiling()
+    check_target_relevant_paths()
     check_scope_audits()
     check_public_evidence_retrieval()
 

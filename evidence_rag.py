@@ -109,7 +109,26 @@ QUERY_ENTITY_ALIASES = {
     "pilot": ("pilot travel centers", "pilot travel", "pilot", "飞行中心"),
     "kraft heinz": ("kraft heinz", "kraft", "卡夫亨氏"),
     "occidental": ("occidental", "western petroleum", "west petroleum", "西方石油"),
+    "berkshire": (
+        "berkshire hathaway",
+        "berkshire",
+        "伯克希尔哈撒韦",
+        "伯克希尔",
+    ),
 }
+QUERY_ENTITY_RELATIONS = {
+    ("berkshire", "bhe"): {"bh-2022-bhe", "bh-2023-bhe"},
+    ("bhe", "cove point"): {"bh-2022-cove-point", "bh-2023-cove-point"},
+    ("berkshire", "cove point"): {"bh-2022-cove-point", "bh-2023-cove-point"},
+    ("berkshire", "pilot"): {"bh-2023-pilot", "bh-2024-pilot"},
+    ("berkshire", "kraft heinz"): {"bh-2024-kraft-heinz"},
+    ("berkshire", "occidental"): {"bh-2024-occidental"},
+}
+OWNERSHIP_QUERY_TERMS = re.compile(
+    r"\b(?:own|owns|owned|hold|holds|held|acquire|acquired|interest|stake|"
+    r"ownership|equity|shares?|subsidiary|via|through)\b|持有|持股|增持|"
+    r"股权|权益|控股|通过|对"
+)
 
 
 def tokens(value: str) -> list[str]:
@@ -137,6 +156,118 @@ def query_entity_matches(query_tokens: list[str]) -> list[str]:
             for alias in aliases
         )
     ]
+
+
+def query_entity_mentions(query: str) -> set[str]:
+    text = query.casefold()
+    mentions = set()
+    for entity, aliases in QUERY_ENTITY_ALIASES.items():
+        for alias in aliases:
+            folded_alias = alias.casefold()
+            if re.fullmatch(r"[a-z][a-z .-]*", folded_alias):
+                found = re.search(
+                    rf"(?<![a-z0-9]){re.escape(folded_alias)}(?![a-z0-9])",
+                    text,
+                )
+            else:
+                found = re.search(re.escape(folded_alias), text)
+            if found:
+                mentions.add(entity)
+                break
+    return mentions
+
+
+def query_entity_spans(query: str) -> list[tuple[int, int, str]]:
+    text = query.casefold()
+    spans = []
+    for entity, aliases in QUERY_ENTITY_ALIASES.items():
+        for alias in aliases:
+            folded_alias = alias.casefold()
+            if re.fullmatch(r"[a-z][a-z .-]*", folded_alias):
+                matches = re.finditer(
+                    rf"(?<![a-z0-9]){re.escape(folded_alias)}(?![a-z0-9])",
+                    text,
+                )
+            else:
+                matches = re.finditer(re.escape(folded_alias), text)
+            spans.extend((match.start(), match.end(), entity) for match in matches)
+    spans.sort(key=lambda item: (item[0], -(item[1] - item[0])))
+    selected = []
+    for span in spans:
+        if any(span[0] >= prior[0] and span[1] <= prior[1] for prior in selected):
+            continue
+        selected.append(span)
+    return selected
+
+
+def requested_ownership_pair(query: str, mentions: set[str]) -> tuple[str, str] | None:
+    text = query.casefold()
+    spans = query_entity_spans(text)
+    entity_order = []
+    for _, _, entity in spans:
+        if entity not in entity_order:
+            entity_order.append(entity)
+    if {"berkshire", "bhe", "cove point"} <= mentions and re.search(
+        r"\b(?:via|through)\b|通过", text
+    ):
+        return "berkshire", "cove point"
+    if len(entity_order) != 2:
+        if len(entity_order) == 1 and re.search(r"\b(?:of|in)\b", text):
+            entity = entity_order[0]
+            if entity == "pilot" and re.search(r"acquir|purchase|bought", text):
+                return "berkshire", "pilot"
+        return None
+
+    if re.fullmatch(
+        r"(?:in\s+)?20\d{2}\s+[a-z0-9 .-]+\s+"
+        r"(?:ownership|percentage|percent|stake|share)",
+        text,
+    ):
+        return None
+    first, second = entity_order
+    first_span = next(span for span in spans if span[2] == first)
+    second_span = next(span for span in spans if span[2] == second)
+    between = text[first_span[1]:second_span[0]]
+    after_second = text[second_span[1]:]
+    ownership_terms = bool(OWNERSHIP_QUERY_TERMS.search(text))
+    if not ownership_terms:
+        return None
+    if re.search(r"\b(?:owned|held)\s+by\b", between + after_second):
+        return second, first
+    if re.search(r"\b(?:was|were|is|are)\s+(?:the\s+)?(?:percentage|percent|share|stake|interest)?\s*owned\s+by\b", between):
+        return second, first
+    if re.search(r"(?:does|do|did)\s*$", between) and re.search(
+        r"\b(?:own|owns|hold|holds|have|has|had|acquire|acquired)\b", after_second
+    ):
+        return second, first
+    if re.search(r"\b(?:own|owns|hold|holds|have|has|acquire|acquired)\b", between):
+        return first, second
+    if re.search(r"\b(?:ownership|interest|stake)\s+(?:in|of)\b", between):
+        return first, second
+    if re.search(r"持有|持股|增持|拥有|投资", between):
+        return first, second
+    if re.search(r"对", between) and re.search(r"(?:经济权益|持股|股权|权益)", after_second):
+        return first, second
+    if re.search(r"(?:对|的)", between) and re.search(r"持有|持股|增持|股权|权益", after_second):
+        return second, first
+    return None
+
+
+def query_relation_is_supported(query: str, record_ids: set[str]) -> bool:
+    mentions = query_entity_mentions(query)
+    pair = requested_ownership_pair(query, mentions)
+    if pair is None:
+        return not (len(mentions) >= 2 and OWNERSHIP_QUERY_TERMS.search(query))
+    supported_ids = QUERY_ENTITY_RELATIONS.get(pair, set())
+    return bool(record_ids & supported_ids)
+
+
+def requests_reverse_ownership(query: str) -> bool:
+    mentions = query_entity_mentions(query)
+    pair = requested_ownership_pair(query, mentions)
+    if pair is None:
+        return len(mentions) >= 2 and bool(OWNERSHIP_QUERY_TERMS.search(query))
+    return pair[::-1] in QUERY_ENTITY_RELATIONS
 
 
 def validate_corpus(records: list[dict]) -> None:
@@ -333,6 +464,10 @@ def answer(query: str, top_k: int = 5) -> dict:
         and "cove point" not in normalized_query
     ):
         results = [result for result in results if result["id"] in {"bh-2022-bhe", "bh-2023-bhe"}]
+    ownership_pair = requested_ownership_pair(query, query_entity_mentions(query))
+    if ownership_pair:
+        related_record_ids = QUERY_ENTITY_RELATIONS.get(ownership_pair, set())
+        results = [result for result in results if result["id"] in related_record_ids]
     results = results[:top_k]
     if (
         not results
@@ -344,6 +479,7 @@ def answer(query: str, top_k: int = 5) -> dict:
         or outside_corpus_entity
         or unsupported_named_entity
         or not entity_supported
+        or not query_relation_is_supported(query, {result["id"] for result in results})
     ):
         return {
             "query": query.strip(),
@@ -591,11 +727,70 @@ def audit(output_path: Path | None = None) -> dict:
         answer(query, MAX_TOP_K)["answer_status"] == "insufficient_evidence"
         for query in unrelated_queries
     ]
+    relation_probes = json.loads(
+        (ROOT / "data" / "evidence_relation_probes.json").read_text(encoding="utf-8")
+    )
+    relation_probe_details = []
+    for item in relation_probes["supported"]:
+        query = item["query"]
+        response = answer(query, 3)
+        actual_record_id = response["results"][0]["id"] if response["results"] else None
+        expected_status = "evidence_found"
+        expected_record_id = item["record_id"]
+        relation_probe_details.append({
+            "query": query,
+            "expected_status": expected_status,
+            "answer_status": response["answer_status"],
+            "expected_record_id": expected_record_id,
+            "record_id": actual_record_id,
+        })
+        if response["answer_status"] != expected_status or actual_record_id != expected_record_id:
+            raise AssertionError(f"Ownership relation probe failed: {query}")
+    ambiguous_relation_probes = relation_probes["abstain"]
+    ambiguous_probe_details = []
+    for query in ambiguous_relation_probes:
+        response = answer(query, 3)
+        detail = {
+            "query": query,
+            "answer_status": response["answer_status"],
+            "result_count": len(response["results"]),
+        }
+        ambiguous_probe_details.append(detail)
+        if response["answer_status"] != "insufficient_evidence" or response["results"]:
+            raise AssertionError(f"Ambiguous ownership relation was answered: {query}")
     summary = {
         "retriever": "word TF-IDF with smoothed IDF and cosine similarity",
         "tokenization": "English word and numeric tokens with Chinese character 2- and 3-grams and fixed entity aliases",
         "minimum_answer_score": MIN_ANSWER_SCORE,
         "required_query_scope": sorted(OWNERSHIP_INTENT_TERMS),
+        "reverse_ownership_guard": {
+            "supported_relation_pairs": len(QUERY_ENTITY_RELATIONS),
+            "test_queries": [
+                {
+                    "query": query,
+                    "reverse_ownership": requests_reverse_ownership(query),
+                    "abstained": answer(query, 3)["answer_status"] == "insufficient_evidence",
+                }
+                for query in (
+                    "What percentage of Berkshire does Occidental own?",
+                    "What was the percentage of Berkshire owned by Pilot?",
+                    "What percentage of Berkshire Hathaway is owned by Kraft Heinz?",
+                    "How much Berkshire Hathaway stock does Occidental own?",
+                    "Cove Point owns what percentage of Berkshire Hathaway?",
+                )
+            ],
+        },
+        "ownership_relation_probes": relation_probe_details,
+        "ambiguous_relation_probes": ambiguous_probe_details,
+        "ownership_relation_probe_count": len(relation_probe_details) + len(ambiguous_probe_details),
+        "ownership_relation_probes_passed": sum(
+            item["answer_status"] == item["expected_status"]
+            and item["record_id"] == item["expected_record_id"]
+            for item in relation_probe_details
+        ) + sum(
+            item["answer_status"] == "insufficient_evidence" and item["result_count"] == 0
+            for item in ambiguous_probe_details
+        ),
         "excluded_query_scope": sorted(OUT_OF_SCOPE_TERMS),
         "corpus_documents": len(records),
         "query_count": len(queries),
