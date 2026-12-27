@@ -3,6 +3,7 @@
 import itertools
 import json
 import csv
+import random
 from pathlib import Path
 from dataclasses import replace
 from collections import defaultdict
@@ -176,8 +177,10 @@ def check_target_relevant_paths():
 
 
 def check_decisive_policy_exhaustive():
-    rng = __import__('random').Random(8675309)
+    rng = random.Random(8675309)
     cfg = json.loads((ROOT / 'results/protocol.json').read_text(encoding='utf8'))
+    thresholds = (10, 25, 50, 75, 90)
+    unmodeled_bounds = (0, UNIT // 10, UNIT)
     graph_count = 0
     state_count = 0
     budget_count = 0
@@ -211,6 +214,7 @@ def check_decisive_policy_exhaustive():
         template = Case(
             f'exhaustive-{graph_index}', edges, [1] * edge_count,
             [(rng.randint(0, 5), 5) for _ in range(4)],
+            threshold=thresholds[graph_index % len(thresholds)],
         )
         routes = paths(template)
         if not routes or edge_count > 15:
@@ -218,6 +222,7 @@ def check_decisive_policy_exhaustive():
 
         full_cost = sum(edge.cost for edge in edges)
         budgets = sorted({0, 1, full_cost // 4, full_cost // 2, full_cost})
+        unmodeled_upper = unmodeled_bounds[graph_index % len(unmodeled_bounds)]
         graph_count += 1
         for flags in itertools.product((0, 1), repeat=edge_count):
             case = replace(template, outcome=list(flags))
@@ -227,11 +232,11 @@ def check_decisive_policy_exhaustive():
             for budget in budgets:
                 baseline = solve(
                     case, routes, 'gain', budget, cfg['prior'], cfg['strength'],
-                    weights=cfg['ga'],
+                    weights=cfg['ga'], unmodeled_upper=unmodeled_upper,
                 )
                 guarded = solve(
                     case, routes, 'decisive', budget, cfg['prior'], cfg['strength'],
-                    weights=cfg['ga'],
+                    weights=cfg['ga'], unmodeled_upper=unmodeled_upper,
                 )
                 assert baseline['low'] <= truth <= baseline['high']
                 assert guarded['low'] <= truth <= guarded['high']
@@ -245,7 +250,9 @@ def check_decisive_policy_exhaustive():
     assert state_count >= 10_000
     print(
         f'Exhaustively checked decisive-policy outcomes on {graph_count} generated DAGs, '
-        f'{state_count} hidden states and {budget_count} state-budget pairs.'
+        f'{state_count} hidden states and {budget_count} state-budget pairs, '
+        f'covering thresholds {thresholds} and unmodeled bounds '
+        f'{[round(value / UNIT * 100) for value in unmodeled_bounds]}%.'
     )
 
 
