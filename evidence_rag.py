@@ -28,6 +28,16 @@ SHARE_COUNT_PATTERN = re.compile(
 OUT_OF_CORPUS_ENTITY_TERMS = frozenset({
     "apple", "tesla", "microsoft", "msft", "nvidia", "coca-cola", "coca cola",
     "byd", "bank of america", "美國銀行", "美国银行", "微软", "英伟达", "可口可乐", "比亚迪",
+    "disney", "walt disney", "walt disney company", "星巴克", "starbucks",
+    "amazon", "amazon.com", "亚马逊", "pepsi", "pepsico", "百事", "百事可乐",
+    "netflix", "奈飞", "meta platforms", "meta", "facebook", "alphabet", "google",
+    "谷歌", "沃尔玛", "walmart", "costco", "好市多", "target", "塔吉特",
+    "intel", "英特尔", "ibm", "oracle", "甲骨文", "salesforce", "adobe",
+    "nike", "耐克", "toyota", "丰田", "honda", "本田", "ford", "福特",
+    "general motors", "通用汽车", "chevron", "exxon", "exxonmobil", "shell",
+    "迪士尼", "沃尔特迪士尼", "美国运通", "美国运通公司", "运通",
+    "visa", "mastercard", "jpmorgan", "jp morgan", "wells fargo", "citigroup",
+    "花旗", "美国运通", "american express", "amex", "三星", "samsung",
 })
 CHINESE_YEAR_PATTERN = re.compile(r"(?<!\d)(20\d{2})(?=\s*年)")
 MAX_QUERY_LENGTH = 500
@@ -93,6 +103,13 @@ ENTITY_GROUPS = {
     "kraft heinz": ("kraft", "heinz"),
     "occidental": ("occidental",),
 }
+QUERY_ENTITY_ALIASES = {
+    "bhe": ("berkshire hathaway energy", "berkshire energy", "bhe", "伯克希尔能源"),
+    "cove point": ("cove point", "cove-point", "科夫角", "湾点"),
+    "pilot": ("pilot travel centers", "pilot travel", "pilot", "飞行中心"),
+    "kraft heinz": ("kraft heinz", "kraft", "卡夫亨氏"),
+    "occidental": ("occidental", "western petroleum", "west petroleum", "西方石油"),
+}
 
 
 def tokens(value: str) -> list[str]:
@@ -108,6 +125,18 @@ def tokens(value: str) -> list[str]:
             result.extend(item[index:index + 2] for index in range(len(item) - 1))
             result.extend(item[index:index + 3] for index in range(len(item) - 2))
     return result
+
+
+def query_entity_matches(query_tokens: list[str]) -> list[str]:
+    normalized_query = " ".join(query_tokens)
+    return [
+        entity
+        for entity, aliases in QUERY_ENTITY_ALIASES.items()
+        if any(
+            " ".join(tokens(alias)) in normalized_query
+            for alias in aliases
+        )
+    ]
 
 
 def validate_corpus(records: list[dict]) -> None:
@@ -260,35 +289,37 @@ def answer(query: str, top_k: int = 5) -> dict:
     bounded_percentage_request = explicit_percentage and requested_entity_or_year
     unsupported_share_count = bool(SHARE_COUNT_PATTERN.search(query))
     normalized_query = " ".join(tokens(query))
+    requested_entities = query_entity_matches(tokens(query))
+    explicit_named_entities = [
+        *OUT_OF_CORPUS_ENTITY_TERMS,
+        *ENTITY_GROUPS.keys(),
+        "伯克希尔哈撒韦",
+        "伯克希尔能源",
+        "卡夫亨氏",
+        "西方石油",
+        "BHE",
+        "飞行中心",
+        "科夫角",
+        "湾点",
+    ]
+    alias_targets = {alias.casefold(): target for alias, target in ALIASES.items()}
+    unsupported_named_entity = any(
+        entity in query.casefold()
+        and alias_targets.get(entity.casefold(), entity.casefold()) not in normalized_query
+        for entity in explicit_named_entities
+    )
     if requested_years:
         results = [result for result in results if str(result["year"]) in requested_years]
-    requested_entities = [
-        (entity, markers)
-        for entity, markers in ENTITY_GROUPS.items()
-        if entity in normalized_query or any(
-            alias in query.casefold() for alias in ALIASES if ALIASES[alias] == entity
-        )
-    ]
-    if "western petroleum" in normalized_query or "west petroleum" in normalized_query:
-        requested_entities.append(("unsupported-occidental-alias", ("occidental alias absent",)))
-    entity_supported = all(
+    entity_supported = bool(requested_entities) and all(
         any(
             marker in result["id"].casefold()
             or marker in result["title"].casefold()
             or marker in result["snippet"].casefold()
-            for marker in markers
+            for marker in ENTITY_GROUPS[entity]
             for result in results[:top_k]
         )
-        for _, markers in requested_entities
+        for entity in requested_entities
     )
-    requested_aliases = [
-        "occidental" if alias in normalized_query else None
-        for alias in ("western petroleum", "west petroleum")
-    ]
-    for alias, entity in zip(("western petroleum", "west petroleum"), requested_aliases, strict=True):
-        if alias in normalized_query and entity:
-            requested_entities.append(("unsupported-" + entity, ("no confirmed alias mapping",)))
-
     if "pilot" in normalized_query:
         results = [result for result in results if result["id"] in {"bh-2023-pilot", "bh-2024-pilot"}]
     if "cove point" in normalized_query:
@@ -311,7 +342,8 @@ def answer(query: str, top_k: int = 5) -> dict:
         or unsupported_share_count
         or out_of_scope
         or outside_corpus_entity
-        or (requested_entities and not entity_supported)
+        or unsupported_named_entity
+        or not entity_supported
     ):
         return {
             "query": query.strip(),
@@ -388,7 +420,15 @@ def page_preview(year: int, page: int, source_path: str | None = None) -> str:
     try:
         import fitz
     except ImportError:
-        return ""
+        archived_path = ROOT / "data" / "source_pages_raw.json"
+        if not archived_path.is_file():
+            return ""
+        try:
+            archived = json.loads(archived_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return ""
+        pages = archived.get(str(year), {}).get("pages", {})
+        return pages.get(str(page), "")
     with fitz.open(source) as document:
         page_index = page - 1
         if page_index < 0 or page_index >= len(document):
@@ -430,7 +470,7 @@ def verify_source_page(record: dict) -> dict:
         return {
             **result,
             "page_excerpt_matched": None,
-            "status": "hash_verified_text_unavailable",
+            "status": "text_verification_unavailable",
         }
     normalize = lambda text: re.sub(
         r"\s+", " ", text.translate(str.maketrans({"“": '"', "”": '"', "’": "'"}))

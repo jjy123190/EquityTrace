@@ -180,8 +180,8 @@ def check_public_evidence_retrieval():
     assert calculated['evidence_recall_at_3'] == 1.0
     assert calculated['numeric_cases'] == calculated['numeric_cases_passed'] == 5
     assert calculated['unsupported_query_abstention']
-    assert calculated['unrelated_query_count'] == 12
-    assert calculated['unrelated_queries_abstained'] >= 11
+    assert calculated['unrelated_query_count'] == 27
+    assert calculated['unrelated_queries_abstained'] == calculated['unrelated_query_count']
     assert calculated['challenge_query_count'] == 16
     assert calculated['challenge_hit_at_1'] == calculated['challenge_hit_at_3'] == 1.0
     assert calculated['challenge_mrr'] == calculated['challenge_evidence_recall_at_3'] == 1.0
@@ -219,7 +219,24 @@ def check_public_evidence_retrieval():
     ):
         response = answer_public_evidence(query)
         assert response['answer_status'] == 'insufficient_evidence'
-    print('Checked eight directed queries, 16 bilingual challenge queries, five calculations and 12 abstentions.')
+    for query in (
+        'What percentage of Disney did Berkshire hold in 2024?',
+        '2024 年伯克希尔持有星巴克多少普通股？',
+        '2024年伯克希尔对百事可乐的持股？',
+        '2024年伯克希尔持有美国运通普通股的比例？',
+        '在 2024 年伯克希尔持有 Chevron 的比例多少？',
+        '伯克希尔在 2024 年拥有微软公司多少股份？',
+        'What share of Walmart did Berkshire own in 2024?',
+        '2024 年伯克希尔持有丰田股份比例？',
+        'How much of JPMorgan was owned in 2024?',
+        '2023 年伯克希尔持有星巴克多少普通股？',
+        "What were Berkshire's 2024 dividend payments from Kraft Heinz?",
+        '截至2024年，伯克希尔持有Adobe多少股份？',
+        'How many shares of Nike did Berkshire own in 2023?',
+    ):
+        response = answer_public_evidence(query)
+        assert response['answer_status'] == 'insufficient_evidence'
+    print('Checked eight directed queries, 16 bilingual challenge queries, five calculations and 27 abstentions.')
 
 
 def check():
