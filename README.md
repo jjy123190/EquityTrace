@@ -33,3 +33,5 @@ python -B -X utf8 supplement.py
 python -B -X utf8 external_audit.py
 python -B -X utf8 robustness.py
 ```\n
+`verify.py` 还会对 72 张随机小型有向无环图穷举 97,040 种隐藏边状态和 485,136 个状态—预算组合，覆盖 10%、25%、50%、75%、90% 阈值以及 0%、10%、100% 候选图外权益上限，检查区间安全性和双向必判优先的基线保留性质。
+
