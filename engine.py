@@ -66,9 +66,6 @@ def paths(case):
         if node in reachable:
             reachable.update(case.edges[index].b for index in out[node])
 
-    incoming = defaultdict(list)
-    for index, edge in enumerate(case.edges):
-        incoming[edge.b].append(index)
     can_reach_target = {case.target}
     for node in reversed(order):
         if any(case.edges[index].b in can_reach_target for index in out[node]):
@@ -80,7 +77,7 @@ def paths(case):
         if edge.a in reachable and edge.b in can_reach_target
     }
     relevant_out = defaultdict(list)
-    for index in relevant:
+    for index in sorted(relevant):
         relevant_out[case.edges[index].a].append(index)
 
     longest = {case.start: 0}
