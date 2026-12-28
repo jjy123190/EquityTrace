@@ -336,7 +336,7 @@ def extra_scores(
     return scores
 
 
-def budget_bounds(pending, edges, balance, low, unmodeled_upper):
+def budget_bounds(pending, edges, balance, low, unmodeled_upper, *, use_knapsack=True):
     """Optimistic final lower bound and unavoidable final upper bound, before observations."""
     reachable_low = low
     high = low + unmodeled_upper
@@ -353,6 +353,9 @@ def budget_bounds(pending, edges, balance, low, unmodeled_upper):
                 can_cut = True
         if not can_cut:
             uncuttable += weight
+    if not use_knapsack:
+        # Ablation: keep the reachable lower bound Y and only the uncuttable mass J.
+        return reachable_low, min(UNIT, uncuttable)
     # Upper-bound the removable weight by allowing fractional checks and double counting.
     # Exact density comparisons and integer-valued weights keep the bound conservative.
     ordered = sorted(impact, key=lambda i: Fraction(impact[i], edges[i].cost), reverse=True)
@@ -376,6 +379,8 @@ def solve(
     rng_order=None,
     weights=None,
     unmodeled_upper=0,
+    *,
+    use_knapsack=True,
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
@@ -402,7 +407,9 @@ def solve(
         choice = None
         stop_bounds = None
         if early_stop and verdict == 'wait' and feasible:
-            reachable, unavoidable = budget_bounds(left, case.edges, budget - cost, low, unmodeled_upper)
+            reachable, unavoidable = budget_bounds(
+                left, case.edges, budget - cost, low, unmodeled_upper, use_knapsack=use_knapsack
+            )
             if reachable < threshold <= unavoidable:
                 stop_bounds = (reachable, unavoidable)
                 feasible.clear()

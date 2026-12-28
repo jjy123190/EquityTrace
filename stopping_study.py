@@ -33,8 +33,10 @@ def evaluate_graph(task):
             budget = full * percent // 100
             row = dict(batch=4, split=split, seed=seed, graph=graph, query=query,
                        id=case.key, full=full, budget_percent=percent, budget=budget, truth=truth)
-            for method in METHODS:
-                result = solve(case, routes, method, budget, cfg['prior'], cfg['strength'])
+            for method in (*METHODS, 'basic'):
+                policy = 'guarded' if method == 'basic' else method
+                result = solve(case, routes, policy, budget, cfg['prior'], cfg['strength'],
+                               use_knapsack=method != 'basic')
                 assert result['low'] <= truth <= result['high']
                 row[method] = result['verdict']
                 row[method + '_cost'] = result['cost']
@@ -53,10 +55,10 @@ def summarize(rows, original):
         assert row['batch'] == 4 and row['id'] == f"{row['split']}-{row['seed']}-{row['graph']}-{row['query']}"
         assert row['truth'] == int(prior['truth'])
         assert row['budget'] == row['full'] * row['budget_percent'] // 100
-        assert 0 <= row['guarded_cost'] <= row['decisive_cost'] <= row['budget']
-        assert 0 <= row['decisive_width'] <= row['guarded_width'] <= UNIT
+        assert 0 <= row['guarded_cost'] <= row['basic_cost'] <= row['decisive_cost'] <= row['budget']
+        assert 0 <= row['decisive_width'] <= row['basic_width'] <= row['guarded_width'] <= UNIT
         expected = 'yes' if row['truth'] >= UNIT // 4 else 'no'
-        assert row['guarded'] == row['decisive'] and row['guarded'] in ('wait', expected)
+        assert row['guarded'] == row['basic'] == row['decisive'] and row['guarded'] in ('wait', expected)
         if row['guarded'] != 'wait':
             assert row['guarded_cost'] == row['decisive_cost']
             assert row['guarded_width'] == row['decisive_width']
@@ -74,6 +76,8 @@ def summarize(rows, original):
         assert len(group) == len(baseline) and {r['id'] for r in group} == baseline.keys()
         before = sum(r['decisive_cost'] for r in group)
         after = sum(r['guarded_cost'] for r in group)
+        basic = sum(r['basic_cost'] for r in group)
+        basic_increase = sum(r['basic_width'] - r['decisive_width'] for r in group)
         increase = sum(r['guarded_width'] - r['decisive_width'] for r in group)
         summary.append(dict(budget_percent=percent, n=len(group),
                             decided=sum(r['guarded'] != 'wait' for r in group),
@@ -82,7 +86,14 @@ def summarize(rows, original):
                             saved_percent=100 * (before - after) / before,
                             width_increase_pp=100 * increase / (UNIT * len(group)),
                             mean_saving=(before - after) / len(group),
-                            saving_ci95=savings_interval(group)))
+                            saving_ci95=savings_interval(group),
+                            basic_cost=basic,
+                            basic_stopped=sum(r['basic_cost'] < r['decisive_cost'] for r in group),
+                            basic_saved_percent=100 * (before - basic) / before,
+                            basic_width_increase_pp=100 * basic_increase / (UNIT * len(group)),
+                            knapsack_saved=basic - after,
+                            knapsack_affected=sum(r['guarded_cost'] < r['basic_cost'] for r in group),
+                            knapsack_mean_ci95=savings_interval(group, baseline='basic_cost')))
     return summary
 
 
@@ -115,7 +126,7 @@ def time_disclosures(cfg):
 
 def verify(original, cfg):
     with (RESULTS / 'early_stop_pairs.csv').open(encoding='utf8', newline='') as stream:
-        text_fields = {'id', 'split', *METHODS}
+        text_fields = {'id', 'split', 'basic', *METHODS}
         rows = [{key: val if key in text_fields else int(val) for key, val in row.items()}
                 for row in csv.DictReader(stream)]
     assert summarize(rows, original) == json.loads((RESULTS / 'early_stop.json').read_text(encoding='utf8'))
@@ -132,7 +143,7 @@ def verify(original, cfg):
                 run = solve(case, paths(case), method, budget, cfg['prior'], cfg['strength'])
                 assert run['cost'] == report['costs_at_budgets_1_to_6'][method][budget - 1] == budget
                 assert run['verdict'] == ('yes' if budget == 6 else 'wait')
-    print('Verified 8,000 budget pairs, the 25% overlap and both annual-report timing records.')
+    print('Verified 8,000 three-way budget comparisons, the 25% overlap and both annual-report timing records.')
 
 
 def main():

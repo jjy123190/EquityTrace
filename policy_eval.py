@@ -50,12 +50,12 @@ def evaluate_graph(task):
     return rows
 
 
-def savings_interval(rows):
+def savings_interval(rows, *, baseline='decisive_cost'):
     # Resample whole graphs within each batch and distribution, retaining all eight paired outcomes.
     cells = defaultdict(lambda: defaultdict(list))
     for r in rows:
         groups = cells[r['batch'], r['split']]
-        groups[r['seed'], r['graph']].append(r['decisive_cost'] - r['guarded_cost'])
+        groups[r['seed'], r['graph']].append(r[baseline] - r['guarded_cost'])
     strata = [[sum(group) for group in groups.values()] for groups in cells.values()]
     rng = random.Random(8821)
     estimates = sorted(sum(sum(rng.choices(cell, k=len(cell))) for cell in strata) / len(rows)

@@ -430,10 +430,28 @@
      </div>
      <p class="description">同一批 200 张图，每图 8 个快照，逐档从头核验。双向必判优先加入早停后，每档的逐题结论都与原策略一致。</p>
      <div class="scroll"><table aria-label="第四批五档预算下的模拟支出与终止区间变化">
-      <thead><tr><th>预算占比</th><th>判定数</th><th>提前暂缓</th><th>原支出</th><th>早停后支出</th><th>节省比例</th><th>区间平均加宽（百分点）</th></tr></thead>
+      <thead><tr><th>预算占比</th><th>判定数</th><th>提前暂缓</th><th>原支出</th><th>基础早停</th><th>完整早停</th><th>节省比例</th><th>区间平均加宽（百分点）</th></tr></thead>
       <tbody id="sensitivityRows"></tbody>
      </table></div>
-     <p class="description">支出按模拟成本单位汇总，包括暂缓的快照。区间变化按每档全部 1,600 个快照取平均。</p>
+     <p class="description">基础早停只用可确认上限和无法排除的路径。完整早停加入分数背包界。节省比例以原支出为分母，区间变化按每档全部 1,600 个快照取平均。</p>
+     <div class="filters">
+      <label>比较分数背包的贡献<select id="ablationBudget"></select></label>
+      <p id="ablationDetail" aria-live="polite"></p>
+     </div>
+     <div class="row subhead">
+      <h2>年报回放 · 50% 权益阈值</h2>
+      <a href="/ownership_replay.json" download>下载逐档记录 ↓</a>
+     </div>
+     <p class="description">按披露的年末结构重建持股路径，假设候选关系完整、记录均有效，每条记录计 1 个模拟单位。点击公司名可查看年报原页。</p>
+     <div class="scroll"><table aria-label="四家企业年报持股路径复核">
+      <thead><tr><th>公司</th><th>年末</th><th>路径数</th><th>最大单径</th><th>合计权益</th><th>判定</th><th>首次判定支出</th><th>记录数</th></tr></thead>
+      <tbody id="filingRows"></tbody>
+     </table></div>
+     <div class="filters">
+      <label>回放年报<select id="filingCase"></select></label>
+      <label>可用预算<select id="filingBudget"></select></label>
+      <p id="filingDetail" aria-live="polite"></p>
+     </div>
      <div class="row subhead">
       <h2>剩余预算只够查一次 E11，先查哪条？</h2>
       <label class="inline-select">同图快照

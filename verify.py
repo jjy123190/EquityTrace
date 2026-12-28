@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from dataclasses import replace
 from collections import defaultdict
-from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
+from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo, sample, budget_bounds
 from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, replication_report
 from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 from decision_audit import audit as audit_policy_ceiling
@@ -22,6 +22,7 @@ import policy_eval
 import retrieval_eval
 import unicom
 import stopping_study
+import filings
 
 ROOT = Path(__file__).resolve().parent
 
@@ -431,12 +432,41 @@ def check_public_evidence_retrieval():
     print('Checked eight directed queries, 16 bilingual challenge queries, five calculations, 32 scope abstentions and 16 ownership-relation probes.')
 
 
+def check_knapsack_example():
+    # The last item fits only fractionally. The cheaper bound alone leaves the verdict open.
+    case = sample(3587, 'test', 0, 3)
+    routes = paths(case)
+    budget = sum(case.edges[i].cost for i in {i for route, _ in routes for i in route}) // 4
+    assert budget == 8
+    basic = solve(case, routes, 'guarded', budget, cfg['prior'], cfg['strength'], use_knapsack=False)
+    full = solve(case, routes, 'guarded', budget, cfg['prior'], cfg['strength'], explain=True)
+    assert basic['verdict'] == full['verdict'] == 'wait'
+    assert (basic['cost'], full['cost']) == (5, 3)
+    state = full['history'][-1]
+    seen = state['seen']
+    unresolved = [(tuple(i for i in route if i not in seen), weight) for route, weight in routes
+                  if any(i not in seen for i in route) and all(seen.get(i, 1) for i in route)]
+    reachable, uncuttable = budget_bounds(unresolved, case.edges, budget - full['cost'],
+                                          full['low'], 0, use_knapsack=False)
+    assert (reachable, uncuttable) == (224675 * UNIT // 1000000, 2142 * UNIT // 10000)
+    assert state['high'] == 615566 * UNIT // 1000000
+    assert state['unavoidable_high'] == 269541 * UNIT // 1000000
+    check_stop_bounds(case, routes, state, budget - full['cost'])
+
+
 def check_extensions():
     with (ROOT / 'results/policy_pairs.csv').open(encoding='utf8', newline='') as stream:
         rows = [{key: val if key in ('id', 'split') else int(val) for key, val in row.items()}
                 for row in csv.DictReader(stream)]
     policy_eval.validate(rows, cfg)
     stopping_study.verify(rows, cfg)
+    check_knapsack_example()
+    replay = filings.audit(cfg)
+    assert replay == json.loads((ROOT / 'results/ownership_replay.json').read_text(encoding='utf8'))
+    assert {r['company'] for r in replay} == {'联通香港', '中国国航', '中国东航', '中远海控'}
+    assert len(replay) == 5 and sum(len(r['runs']) for r in replay) == 28
+    assert all(r['saved'] == 0 for r in replay)
+    print('Verified five filing snapshots from four issuers, including 28 budget replays.')
     assert policy_eval.report(rows) == json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
     subset = json.loads(retrieval_eval.SUBSET.read_text(encoding='utf8'))
     assert retrieval_eval.evaluate(subset) == json.loads((ROOT / 'results/finqa_eval.json').read_text(encoding='utf8'))

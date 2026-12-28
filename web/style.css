@@ -920,6 +920,8 @@ td.bad,
 #replication .filters { margin-bottom: 12px; align-items: center }
 #replication .filters label { min-width: 148px }
 #replication tbody td { padding-block: 10px }
+#filingDetail, #ablationDetail { flex: 1 1 320px; font-size: 14px; line-height: 1.75 }
+#replication .scroll + .filters, #replication .description + .filters { margin-top: 14px }
 @media(max-width:1150px) {
   header { gap: 2.5vw }
   nav { gap: 14px }

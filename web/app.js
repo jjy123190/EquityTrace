@@ -733,13 +733,61 @@ function showSensitivity() {
     const row = body.insertRow();
     row.classList.toggle('highlight', point.budget_percent === 25);
     row.insertCell().textContent = `${point.budget_percent}%`;
-    for (const value of [point.decided, point.stopped, point.decisive_cost, point.guarded_cost]) {
+    for (const value of [point.decided, point.stopped, point.decisive_cost, point.basic_cost, point.guarded_cost]) {
       row.insertCell().textContent = value.toLocaleString('en-US');
     }
     row.insertCell().textContent = `${point.saved_percent.toFixed(2)}%`;
     row.insertCell().textContent = point.width_increase_pp.toFixed(2);
   }
 }
+
+function showAblation() {
+  const point = replication.sensitivity[$('ablationBudget').selectedIndex];
+  const extra = point.knapsack_saved;
+  const interval = point.knapsack_mean_ci95.map(x => x.toFixed(3)).join(', ');
+  $('ablationDetail').textContent = `基础早停省下 ${point.decisive_cost - point.basic_cost} 个单位。加入分数背包后，${point.knapsack_affected} 个快照进一步减少支出，共多省 ${extra} 个单位。每题增量节省的 95% 配对区间为 [${interval}]。`;
+}
+
+function showFilingBudget() {
+  const item = replication.ownership[$('filingCase').selectedIndex];
+  const run = item.runs[$('filingBudget').selectedIndex];
+  const pct = value => (100 * value / replication.unit).toFixed(2) + '%';
+  const verdict = {yes: '达标', no: '未达标', wait: '暂缓'}[run.verdict];
+  $('filingDetail').textContent = `${verdict}，权益区间 ${pct(run.lower)} 至 ${pct(run.upper)}。双向必判支出 ${run.before}，加入早停后支出 ${run.after}。年报第 ${item.pages.join('、')} 页。`;
+}
+
+function showFiling() {
+  const item = replication.ownership[$('filingCase').selectedIndex];
+  const select = $('filingBudget');
+  select.replaceChildren(...item.runs.map(r => new Option(`${r.budget} 个单位`, r.budget)));
+  select.selectedIndex = item.runs.length - 1;
+  showFilingBudget();
+}
+
+function showFilingComparison() {
+  const table = $('filingRows');
+  table.replaceChildren();
+  $('filingCase').replaceChildren();
+  for (const item of replication.ownership) {
+    const row = table.insertRow();
+    const source = document.createElement('a');
+    source.href = item.local;
+    source.target = '_blank';
+    source.rel = 'noopener';
+    source.textContent = item.company;
+    row.insertCell().append(source);
+    const maximum = Math.max(...item.paths_percent).toFixed(2);
+    const result = item.runs.at(-1).verdict === 'yes' ? '达标' : '未达标';
+    const values = [item.year, item.paths_percent.length, `${maximum}%`, `${item.percent.toFixed(2)}%`,
+      result, item.first_cost, item.edge_count];
+    for (const value of values) row.insertCell().textContent = value;
+    $('filingCase').add(new Option(`${item.company} · ${item.year}`, item.key));
+  }
+  showFiling();
+}
+$('filingCase').onchange = showFiling;
+$('filingBudget').onchange = showFilingBudget;
+$('ablationBudget').onchange = showAblation;
 
 function showExample() {
   const sample = replication.examples[$('exampleKey').value];
@@ -807,6 +855,11 @@ async function loadReplication() {
     replication = await getJson('/api/replication');
     showPolicies();
     showSensitivity();
+    $('ablationBudget').replaceChildren(...replication.sensitivity.map(point =>
+      new Option(`预算 ${point.budget_percent}%`, point.budget_percent)));
+    $('ablationBudget').value = '25';
+    showAblation();
+    showFilingComparison();
     showExample();
     showCohort();
     $('replicationContent').hidden = false;

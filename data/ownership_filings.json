@@ -1,0 +1,44 @@
+{
+  "airchina2025": {
+    "company": "中国国航",
+    "title": "中国国际航空股份有限公司2025年度报告",
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603261820779058_1.pdf",
+    "pages": [60, 61, 62, 63],
+    "source_sha256": "cb4637907c8edd85349a72e86e65c1b4581c42b17c69a4c5c6a88a15ea3c63ec",
+    "excerpt_sha256": "4298d0918ab8c43834af39b13860dac9544ce6333bb8ec234b3366ef9a182124",
+    "entities": {"P": "中国航空集团有限公司", "A": "中国航空（集团）有限公司", "T": "中国国际航空股份有限公司"},
+    "wholly_owned": [["P", "A"]],
+    "shares": {"P": 7421462701, "A": 1949262228},
+    "shares_outstanding": 17448421000,
+    "reported_percent": "53.71",
+    "basis": "第60页总股本，第61页期末持股数量，第62至63页全资关系及合计比例。使用期末全部持股，包含限售股。"
+  },
+  "ceair2025": {
+    "company": "中国东航",
+    "title": "中国东方航空股份有限公司2025年度报告",
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603301820883671_1.pdf",
+    "pages": [86, 87, 89],
+    "source_sha256": "dd6293baf3cdd9c53c95b154eed9fd58c042b4d05bf398c35cbe54490b5fb7d8",
+    "excerpt_sha256": "3af6a924ed45ebf5814bce3872497a68640fc6cc811afeb21a450622d733eda2",
+    "entities": {"P": "中国东方航空集团有限公司", "A": "东航金控有限责任公司", "B": "东航国际控股（香港）有限公司", "T": "中国东方航空股份有限公司"},
+    "wholly_owned": [["P", "A"], ["A", "B"]],
+    "shares": {"P": 8858963273, "A": 457317073, "B": 2778396000},
+    "shares_outstanding": 22087736670,
+    "reported_percent": "54.76",
+    "basis": "第86至87页统计集团、东航金控和东航国控实益持股。第89页给出两层全资关系、注销后股本和年末合计比例。香港结算代持部分仅计一次。"
+  },
+  "cosco2025": {
+    "company": "中远海控",
+    "title": "中远海运控股股份有限公司2025年年度报告",
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603191820651973_1.pdf",
+    "pages": [82, 85, 87],
+    "source_sha256": "17346da3f52093c9d376caa891a02e10969bae51a1e7109cb2a82678d556c4a2",
+    "excerpt_sha256": "107768d3235cd3a6d790134fa872262c736820064b9441ed2715f67db2753cd7",
+    "entities": {"P": "中国远洋海运集团有限公司", "A": "中国远洋运输有限公司", "B": "中国海运集团有限公司", "C": "中远海运（香港）有限公司", "D": "Peaktrade Investments Limited", "T": "中远海运控股股份有限公司"},
+    "wholly_owned": [["P", "A"], ["P", "B"], ["B", "C"], ["C", "D"]],
+    "shares": {"P": 704746860, "A": 5924873037, "C": 158328000, "D": 221672000},
+    "shares_outstanding": 15489882673,
+    "reported_percent": "45.25",
+    "basis": "第82页期末总股本，第85页四笔实益持股合计7,009,619,897股，第87页列示全资关系。以2025年12月31日为准。"
+  }
+}

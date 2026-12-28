@@ -1,0 +1,457 @@
+[
+  {
+    "key": "unicom2024",
+    "paths_percent": [
+      15.724613,
+      9.5765,
+      26.4
+    ],
+    "percent": 51.701113,
+    "edge_count": 6,
+    "runs": [
+      {
+        "budget": 1,
+        "verdict": "wait",
+        "before": 1,
+        "after": 1,
+        "lower": 0,
+        "upper": 517011130000,
+        "checked": [
+          5
+        ]
+      },
+      {
+        "budget": 2,
+        "verdict": "wait",
+        "before": 2,
+        "after": 2,
+        "lower": 264000000000,
+        "upper": 517011130000,
+        "checked": [
+          5,
+          6
+        ]
+      },
+      {
+        "budget": 3,
+        "verdict": "wait",
+        "before": 3,
+        "after": 3,
+        "lower": 264000000000,
+        "upper": 517011130000,
+        "checked": [
+          5,
+          6,
+          4
+        ]
+      },
+      {
+        "budget": 4,
+        "verdict": "wait",
+        "before": 4,
+        "after": 4,
+        "lower": 359765000000,
+        "upper": 517011130000,
+        "checked": [
+          5,
+          6,
+          4,
+          3
+        ]
+      },
+      {
+        "budget": 5,
+        "verdict": "wait",
+        "before": 5,
+        "after": 5,
+        "lower": 359765000000,
+        "upper": 517011130000,
+        "checked": [
+          5,
+          6,
+          4,
+          3,
+          1
+        ]
+      },
+      {
+        "budget": 6,
+        "verdict": "yes",
+        "before": 6,
+        "after": 6,
+        "lower": 517011130000,
+        "upper": 517011130000,
+        "checked": [
+          5,
+          6,
+          4,
+          3,
+          1,
+          2
+        ]
+      }
+    ],
+    "first_cost": 6,
+    "saved": 0,
+    "company": "联通香港",
+    "year": 2024,
+    "pages": [
+      3
+    ],
+    "url": "https://www.chinaunicom.com.hk/en/ir/reports/ar2024/ar2024_03.pdf",
+    "local": "/sources/unicom2024.pdf"
+  },
+  {
+    "key": "unicom2025",
+    "paths_percent": [
+      16.0320775,
+      9.5765,
+      26.4
+    ],
+    "percent": 52.0085775,
+    "edge_count": 6,
+    "runs": [
+      {
+        "budget": 1,
+        "verdict": "wait",
+        "before": 1,
+        "after": 1,
+        "lower": 0,
+        "upper": 520085775000,
+        "checked": [
+          5
+        ]
+      },
+      {
+        "budget": 2,
+        "verdict": "wait",
+        "before": 2,
+        "after": 2,
+        "lower": 264000000000,
+        "upper": 520085775000,
+        "checked": [
+          5,
+          6
+        ]
+      },
+      {
+        "budget": 3,
+        "verdict": "wait",
+        "before": 3,
+        "after": 3,
+        "lower": 264000000000,
+        "upper": 520085775000,
+        "checked": [
+          5,
+          6,
+          4
+        ]
+      },
+      {
+        "budget": 4,
+        "verdict": "wait",
+        "before": 4,
+        "after": 4,
+        "lower": 359765000000,
+        "upper": 520085775000,
+        "checked": [
+          5,
+          6,
+          4,
+          3
+        ]
+      },
+      {
+        "budget": 5,
+        "verdict": "wait",
+        "before": 5,
+        "after": 5,
+        "lower": 359765000000,
+        "upper": 520085775000,
+        "checked": [
+          5,
+          6,
+          4,
+          3,
+          1
+        ]
+      },
+      {
+        "budget": 6,
+        "verdict": "yes",
+        "before": 6,
+        "after": 6,
+        "lower": 520085775000,
+        "upper": 520085775000,
+        "checked": [
+          5,
+          6,
+          4,
+          3,
+          1,
+          2
+        ]
+      }
+    ],
+    "first_cost": 6,
+    "saved": 0,
+    "company": "联通香港",
+    "year": 2025,
+    "pages": [
+      3
+    ],
+    "url": "https://www.chinaunicom.com.hk/en/ir/reports/ar2025/ar2025_03.pdf",
+    "local": "/sources/unicom2025.pdf"
+  },
+  {
+    "key": "airchina2025",
+    "paths_percent": [
+      11.171568,
+      42.533721
+    ],
+    "percent": 53.705289,
+    "edge_count": 3,
+    "runs": [
+      {
+        "budget": 1,
+        "verdict": "wait",
+        "before": 1,
+        "after": 1,
+        "lower": 425337210000,
+        "upper": 537052890000,
+        "checked": [
+          2
+        ]
+      },
+      {
+        "budget": 2,
+        "verdict": "wait",
+        "before": 2,
+        "after": 2,
+        "lower": 425337210000,
+        "upper": 537052890000,
+        "checked": [
+          2,
+          1
+        ]
+      },
+      {
+        "budget": 3,
+        "verdict": "yes",
+        "before": 3,
+        "after": 3,
+        "lower": 537052890000,
+        "upper": 537052890000,
+        "checked": [
+          2,
+          1,
+          3
+        ]
+      }
+    ],
+    "first_cost": 3,
+    "saved": 0,
+    "company": "中国国航",
+    "year": 2025,
+    "pages": [
+      60,
+      61,
+      62,
+      63
+    ],
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603261820779058_1.pdf",
+    "local": "/sources/airchina2025.pdf",
+    "total_held": 9370724929,
+    "shares_outstanding": 17448421000,
+    "reported_percent": "53.71"
+  },
+  {
+    "key": "ceair2025",
+    "paths_percent": [
+      12.578908,
+      2.070457,
+      40.108063
+    ],
+    "percent": 54.757428,
+    "edge_count": 5,
+    "runs": [
+      {
+        "budget": 1,
+        "verdict": "wait",
+        "before": 1,
+        "after": 1,
+        "lower": 401080630000,
+        "upper": 547574280000,
+        "checked": [
+          3
+        ]
+      },
+      {
+        "budget": 2,
+        "verdict": "wait",
+        "before": 2,
+        "after": 2,
+        "lower": 401080630000,
+        "upper": 547574280000,
+        "checked": [
+          3,
+          1
+        ]
+      },
+      {
+        "budget": 3,
+        "verdict": "wait",
+        "before": 3,
+        "after": 3,
+        "lower": 401080630000,
+        "upper": 547574280000,
+        "checked": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "budget": 4,
+        "verdict": "yes",
+        "before": 4,
+        "after": 4,
+        "lower": 526869710000,
+        "upper": 547574280000,
+        "checked": [
+          3,
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "budget": 5,
+        "verdict": "yes",
+        "before": 4,
+        "after": 4,
+        "lower": 526869710000,
+        "upper": 547574280000,
+        "checked": [
+          3,
+          1,
+          2,
+          5
+        ]
+      }
+    ],
+    "first_cost": 4,
+    "saved": 0,
+    "company": "中国东航",
+    "year": 2025,
+    "pages": [
+      86,
+      87,
+      89
+    ],
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603301820883671_1.pdf",
+    "local": "/sources/ceair2025.pdf",
+    "total_held": 12094676346,
+    "shares_outstanding": 22087736670,
+    "reported_percent": "54.76"
+  },
+  {
+    "key": "cosco2025",
+    "paths_percent": [
+      38.249954,
+      1.431076,
+      1.022138,
+      4.549724
+    ],
+    "percent": 45.252892,
+    "edge_count": 8,
+    "runs": [
+      {
+        "budget": 1,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 2,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 3,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 4,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 5,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 6,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 7,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      },
+      {
+        "budget": 8,
+        "verdict": "no",
+        "before": 0,
+        "after": 0,
+        "lower": 0,
+        "upper": 452528920000,
+        "checked": []
+      }
+    ],
+    "first_cost": 0,
+    "saved": 0,
+    "company": "中远海控",
+    "year": 2025,
+    "pages": [
+      82,
+      85,
+      87
+    ],
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202603191820651973_1.pdf",
+    "local": "/sources/cosco2025.pdf",
+    "total_held": 7009619897,
+    "shares_outstanding": 15489882673,
+    "reported_percent": "45.25"
+  }
+]
