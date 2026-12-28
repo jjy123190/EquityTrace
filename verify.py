@@ -21,6 +21,7 @@ from evidence_rag import load_index, page_preview
 import policy_eval
 import retrieval_eval
 import unicom
+import stopping_study
 
 ROOT = Path(__file__).resolve().parent
 
@@ -435,6 +436,7 @@ def check_extensions():
         rows = [{key: val if key in ('id', 'split') else int(val) for key, val in row.items()}
                 for row in csv.DictReader(stream)]
     policy_eval.validate(rows, cfg)
+    stopping_study.verify(rows, cfg)
     assert policy_eval.report(rows) == json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
     subset = json.loads(retrieval_eval.SUBSET.read_text(encoding='utf8'))
     assert retrieval_eval.evaluate(subset) == json.loads((ROOT / 'results/finqa_eval.json').read_text(encoding='utf8'))

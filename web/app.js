@@ -215,7 +215,7 @@ function selectPage(name) {
     audit: '同题对照 · 逐边失效',
     research: '合成图谱 · 5 个随机种子',
     budgetReview: '论文表 2 · 图 4',
-    replication: '阈值与预算占比均为 25%',
+    replication: '筛查阈值 25% · 按图配对复测',
     publicEvidence: '官方年报 · 离线索引 · 来源可追溯'
   }[name] || '教学图谱 · 模拟证据';
   $('sourceNote').hidden = !interactive || !data?.disclosure;
@@ -726,6 +726,21 @@ function showPolicies() {
 }
 $('policySet').onchange = showPolicies;
 
+function showSensitivity() {
+  const body = $('sensitivityRows');
+  body.replaceChildren();
+  for (const point of replication.sensitivity) {
+    const row = body.insertRow();
+    row.classList.toggle('highlight', point.budget_percent === 25);
+    row.insertCell().textContent = `${point.budget_percent}%`;
+    for (const value of [point.decided, point.stopped, point.decisive_cost, point.guarded_cost]) {
+      row.insertCell().textContent = value.toLocaleString('en-US');
+    }
+    row.insertCell().textContent = `${point.saved_percent.toFixed(2)}%`;
+    row.insertCell().textContent = point.width_increase_pp.toFixed(2);
+  }
+}
+
 function showExample() {
   const sample = replication.examples[$('exampleKey').value];
   const {gain, decisive, budget, threshold} = sample;
@@ -791,6 +806,7 @@ async function loadReplication() {
   try {
     replication = await getJson('/api/replication');
     showPolicies();
+    showSensitivity();
     showExample();
     showCohort();
     $('replicationContent').hidden = false;

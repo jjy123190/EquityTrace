@@ -240,7 +240,8 @@ def replication_report():
     if cases.keys() != examples:
         raise ValueError('原始快照缺失，请重新解压完整项目。')
     comparison = json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
-    return dict(unit=UNIT, labels=INTERACTIVE, examples=cases, comparison=comparison,
+    sensitivity = json.loads((ROOT / 'results/early_stop.json').read_text(encoding='utf8'))
+    return dict(unit=UNIT, labels=INTERACTIVE, examples=cases, comparison=comparison, sensitivity=sensitivity,
                 original=report['table3'], holdout=report['table4'],
                 policy_ceiling=ceiling['policy_ceiling'])
 
@@ -295,7 +296,8 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/supplement.json":
                 self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
                                 'application/json', 'supplement.json')
-            elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv", "/policy_pairs.csv"):
+            elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv",
+                             "/policy_pairs.csv", "/early_stop_pairs.csv"):
                 name = url.path[1:]
                 self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)
             elif url.path == "/api/research":

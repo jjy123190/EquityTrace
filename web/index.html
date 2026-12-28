@@ -412,7 +412,7 @@
     <p id="replicationLoading" class="description">正在复算同图快照…</p>
     <div id="replicationContent" hidden>
      <div class="row subhead">
-      <h2>提前停止能节省多少核验成本？</h2>
+      <h2>25% 预算下，提前停止能节省多少核验成本？</h2>
       <a href="/policy_pairs.csv" download>下载四批配对数据 ↓</a>
      </div>
      <div class="row filters">
@@ -424,6 +424,16 @@
       <tbody id="policyRows"></tbody>
      </table></div>
      <p id="policyTradeoff" class="description"></p>
+     <div class="row subhead">
+      <h2>第四批复测 · 不同预算下的早停效果</h2>
+      <a href="/early_stop_pairs.csv" download>下载五档预算配对数据 ↓</a>
+     </div>
+     <p class="description">同一批 200 张图，每图 8 个快照，逐档从头核验。双向必判优先加入早停后，每档的逐题结论都与原策略一致。</p>
+     <div class="scroll"><table aria-label="第四批五档预算下的模拟支出与终止区间变化">
+      <thead><tr><th>预算占比</th><th>判定数</th><th>提前暂缓</th><th>原支出</th><th>早停后支出</th><th>节省比例</th><th>区间平均加宽（百分点）</th></tr></thead>
+      <tbody id="sensitivityRows"></tbody>
+     </table></div>
+     <p class="description">支出按模拟成本单位汇总，包括暂缓的快照。区间变化按每档全部 1,600 个快照取平均。</p>
      <div class="row subhead">
       <h2>剩余预算只够查一次 E11，先查哪条？</h2>
       <label class="inline-select">同图快照
