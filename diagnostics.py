@@ -32,7 +32,7 @@ def timing():
     measured = []
     for sp in ("test", "shift"):
         cases = [sample(s, sp, i, 0) for s in cfg["seeds"] for i in range(10)]
-        for m in ["mass", "astar", "ga", "gain"]:
+        for m in ["mass", "astar", "ga", "gain", "decisive", "guarded"]:
             values = []
             for c in cases:
                 routes = paths(c)

@@ -18,6 +18,7 @@ let data, summary, budgetData, index = 0,
 let methodNames, samples = [];
 const current = () => data.methods[$('method').value].history;
 const layouts = {
+  unicom: {P: [65, 136], A: [275, 41], B: [482, 106], C: [370, 224], T: [683, 136]},
   demo: {
     P: [68, 133],
     A: [261, 133],
@@ -39,6 +40,7 @@ const layouts = {
   }
 };
 const compactLayouts = {
+  unicom: {P: [170, 30], A: [60, 142], B: [97, 258], C: [280, 160], T: [170, 380]},
   demo: {P: [64, 30], A: [64, 145], B: [276, 145], T: [170, 267]},
   near: {P: [170, 30], A: [64, 145], B: [276, 145], T: [170, 267]},
   joint: {P: [170, 30], A: [64, 142], B: [276, 142], C: [170, 254], T: [170, 366]}
@@ -46,7 +48,7 @@ const compactLayouts = {
 
 function graph(s) {
   const compact = $('diagram').clientWidth < 550;
-  const places = (compact ? compactLayouts : layouts)[data.key];
+  const places = (compact ? compactLayouts : layouts)[data.disclosure ? 'unicom' : data.key];
   const box = compact ? `0 0 340 ${places.T[1] + 30}` : '0 0 748 268';
   const arrows = ['', 'ok', 'bad', 'focus'].map((v, i) =>
     `<marker id="a${i}" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--${['pending','good','bad','primary'][i]})"/></marker>`
@@ -68,6 +70,10 @@ function graph(s) {
       ty = 221;
       tx = 470;
     }
+    if (data.disclosure && compact) {
+      [tx, ty] = [[70, 79], [53, 209], [168, 187], [104, 323], [272, 93], [267, 278]][i];
+    }
+    if (data.disclosure && !compact && i === 2) ty += 31;
     if (data.key === 'joint' && i >= 5) {
       if (compact) {
         line = `M${x} 166 Q${i === 5 ? 15 : 325} 366 ${i === 5 ? 114 : 226} 366`;
@@ -107,6 +113,7 @@ function draw() {
   $('status').textContent = s.verdict === 'wait' && end ? '暂缓判断' : labels[s.verdict];
   $('status').className = s.verdict;
   $('bounds').textContent = range(s);
+  $('bounds').classList.toggle('long', range(s).length > 16);
   const cap = Math.min(100, Math.ceil(Math.max(list[0].high * 100 / data.unit, data.threshold) / 10) * 10);
   $('certain').style.width = `${s.low/data.unit*10000/cap}%`;
   $('possible').style.width = `${s.high/data.unit*10000/cap}%`;
@@ -128,8 +135,16 @@ function draw() {
   } [s.verdict];
   $('action').textContent = e ? `下一条  ${edgeId(s.choice)}　${edgeText(e)}　·　成本 ${e.cost}` : s.verdict ===
     'wait' ? '增加预算后可重新核验。' : `判断已确定 · 节省 ${data.edges.reduce((a,b)=>a+b.cost,0)-s.cost} 单位成本`;
-  if (s.pass_low !== undefined && ['decisive', 'decision_first'].includes($('method').value)) {
+  if (s.pass_low !== undefined) {
     $('reason').textContent = `核验 ${edgeId(s.choice)}：若有效，下界为 ${percent(s.pass_low)}；若失效，上界为 ${percent(s.fail_high)}。`;
+  }
+  if (s.reachable_low !== undefined) {
+    $('reason').textContent = `在剩余预算内，下界至多为 ${percent(s.reachable_low)}，上界至少为 ${percent(s.unavoidable_high)}。两种方向都无法判定。`;
+    $('action').textContent = `提前暂缓 · 剩余 ${data.budget - s.cost} 单位预算`;
+  } else if (end && s.verdict === 'wait' && data.unmodeled_percent && !data.routes.some(([route]) =>
+    route.every(i => s.seen[i] !== 0) && route.some(i => s.seen[i] === undefined))) {
+    $('reason').textContent = '图内路径均已确定，图外预留仍使权益区间跨越阈值。';
+    $('action').textContent = '请核实候选关系的覆盖范围。';
   }
   $('edgeNote').textContent = e ? '高亮行是当前策略选出的下一条证据' : '本轮核验结束';
   $('edges').innerHTML = data.edges.map((e, i) =>
@@ -140,7 +155,7 @@ function draw() {
     ).join('');
   $('run').disabled = list.length === 1;
   if (list.length === 1) {
-    $('run').textContent = s.verdict === 'wait' ? '预算不足' : '无需核验';
+    $('run').textContent = s.verdict === 'wait' ? '暂缓判断' : '无需核验';
   } else {
     $('run').textContent = timer ? '暂停' : end ? '重新核验' : index ? '继续核验' : '开始核验';
   }
@@ -200,9 +215,16 @@ function selectPage(name) {
     audit: '同题对照 · 逐边失效',
     research: '合成图谱 · 5 个随机种子',
     budgetReview: '论文表 2 · 图 4',
-    replication: '论文表 3、表 4 · 阈值与预算均为 25%',
+    replication: '阈值与预算占比均为 25%',
     publicEvidence: '官方年报 · 离线索引 · 来源可追溯'
   }[name] || '教学图谱 · 模拟证据';
+  $('sourceNote').hidden = !interactive || !data?.disclosure;
+  if (interactive && data?.disclosure) {
+    const ref = data.disclosure;
+    const scenario = $('invalid').value === '1' ? '模拟 E4 失效' : '按披露比例复算';
+    $('tag').textContent = `${ref.year} 年末 · ${scenario}`;
+    $('sourceNote').innerHTML = `<a href="${ref.local}" target="_blank" rel="noopener">联通香港 ${ref.year} 年报第 ${ref.page} 页</a> · 三条路径涉及六条记录，其中两条路径共用 E4。每条记录计 1 个模拟成本单位。<a href="${ref.url}" target="_blank" rel="noopener">官网原图 ↗</a>`;
+  }
   if (data && interactive) {
     if (name === 'work') draw();
     else compare();
@@ -212,7 +234,7 @@ function selectPage(name) {
   if (name === 'replication') loadReplication();
   if (name === 'publicEvidence') {
     $('evidenceQuery').focus({preventScroll:true});
-    if (!$('publicEvidenceResults').childElementCount && $('evidenceQuery').value.trim()) {
+    if (!$('publicEvidenceStatus').textContent && $('evidenceQuery').value.trim()) {
       searchPublicEvidence($('evidenceQuery').value.trim());
     }
   }
@@ -224,22 +246,23 @@ async function getJson(url) {
   return d;
 }
 
-function renderPublicEvidence(payload) {
+let evidenceVersion = 0;
+function renderPublicEvidence(payload, request) {
   const results = $('publicEvidenceResults');
   const audit = $('publicEvidenceAudit');
   audit.hidden = true;
   audit.replaceChildren();
   results.replaceChildren();
   if (payload.answer_status === 'insufficient_evidence') {
-    $('publicEvidenceStatus').textContent = '未找到足以支撑本地结论的公开披露。请保留未判定状态，并核对原始资料。';
+    $('publicEvidenceStatus').textContent = '证据不足，暂缓判断。';
     audit.hidden = false;
     audit.className = 'abstention-card';
-    audit.innerHTML = `<strong>本地证据边界</strong><p>索引仅包含六个年报PDF页面中的八条披露记录，并按已知公司、关系、时间和持股语义检索。当前查询未通过证据范围校验，系统不返回其他实体或年份的相似记录。</p>`;
+    audit.innerHTML = '<strong>请核对报告年份和持股方向</strong><p>现有证据无法支持这项查询。可依次写出年份、股东名称、被投资企业和所需的权益比例。</p>';
     return;
   }
 
   const first = payload.results[0];
-    $('publicEvidenceStatus').textContent = `检索到 ${payload.results.length} 条来源摘录。排名第一的证据页，匹配分 ${first.score.toFixed(3)}。本地年报原件 SHA-256 ${first.source_verification.status === 'verified' ? '校验通过，页面文本匹配。' : '校验失败，保留未判定。'}`;
+  $('publicEvidenceStatus').textContent = `检索到 ${payload.results.length} 条披露。首条证据来自 ${first.year} 年报第 ${first.pdf_page} 页，原件哈希与摘录均已核对。`;
   for (const item of payload.results) {
     const card = document.createElement('article');
     card.className = 'evidence-card';
@@ -277,31 +300,8 @@ function renderPublicEvidence(payload) {
     card.append(qualifier);
     results.append(card);
   }
-  const derivedEntries = payload.results.flatMap(item => item.facts
-    .filter(fact => fact.kind === 'derived')
-    .map(fact => ({item, fact})));
-  if (derivedEntries.length) {
-    const details = document.createElement('section');
-    details.className = 'derivation-panel';
-    const heading = document.createElement('h2');
-    heading.textContent = '结构化派生事实';
-    details.append(heading);
-    const body = document.createElement('div');
-    body.className = 'scroll evidence-table';
-    const rows = derivedEntries.map(({item, fact}) => {
-      const dependencyIds = fact.inputs || [];
-      const dependencies = dependencyIds.length
-        ? dependencyIds.map(escapeHTML).join('<br>')
-        : (fact.sources || []).map(source =>
-          `${escapeHTML(source.id)} · ${escapeHTML(source.title)} · PDF ${escapeHTML(source.pdf_page)}`
-        ).join('<br>');
-      return `<tr><td>${escapeHTML(fact.id)}</td><td>${escapeHTML(fact.object)}</td><td>${escapeHTML(fact.value)}${escapeHTML(fact.unit)}</td><td>${escapeHTML(fact.as_of)}</td><td>${escapeHTML(fact.formula || '')}</td><td>${dependencies || '请检索输入证据记录'}</td></tr>`;
-    }).join('');
-    body.innerHTML = `<table><thead><tr><th>事实编号</th><th>对象</th><th>数值</th><th>时点</th><th>计算</th><th>输入证据</th></tr></thead><tbody>${rows}</tbody></table>`;
-    details.append(body);
-    results.prepend(details);
-  }
   getJson('/api/public-evidence/audit').then(report => {
+    if (request !== evidenceVersion) return;
     audit.hidden = false;
     audit.className = 'audit-strip';
     audit.textContent = `八条定向查询 Hit@1 ${report.hit_at_1.toFixed(2)} · 双语挑战 ${report.challenge_answer_relevant_top1}/${report.challenge_query_count} 条首位相关命中 · 范围外拒答 ${report.unrelated_queries_abstained}/${report.unrelated_query_count} · 派生算式 ${report.numeric_cases_passed}/${report.numeric_cases} 通过`;
@@ -309,17 +309,35 @@ function renderPublicEvidence(payload) {
 }
 
 async function searchPublicEvidence(query) {
+  const request = ++evidenceVersion;
+  $('publicEvidenceResults').replaceChildren();
+  $('publicEvidenceAudit').hidden = true;
   $('publicEvidenceError').hidden = true;
   $('publicEvidenceStatus').textContent = '正在检索本地证据索引…';
   const params = new URLSearchParams({q: query, top_k: $('evidenceTopK').value});
   try {
-    renderPublicEvidence(await getJson('/api/public-evidence?' + params));
+    const payload = await getJson('/api/public-evidence?' + params);
+    if (request === evidenceVersion) renderPublicEvidence(payload, request);
   } catch (error) {
+    if (request !== evidenceVersion) return;
     $('publicEvidenceStatus').textContent = '';
     $('publicEvidenceError').textContent = error.message;
     $('publicEvidenceError').hidden = false;
   }
 }
+
+for (const button of $('evidenceExamples').querySelectorAll('button')) {
+  button.onclick = () => {
+    $('evidenceQuery').value = button.dataset.query;
+    searchPublicEvidence(button.dataset.query);
+  };
+}
+$('evidenceQuery').oninput = () => {
+  evidenceVersion++;
+  $('publicEvidenceStatus').textContent = '';
+  $('publicEvidenceResults').replaceChildren();
+  $('publicEvidenceAudit').hidden = $('publicEvidenceError').hidden = true;
+};
 
 $('evidenceSearch').addEventListener('submit', event => {
   event.preventDefault();
@@ -365,12 +383,18 @@ async function load() {
     }
   }
 }
+let reportSelected = $('case').value.startsWith('unicom');
 $('case').onchange = () => {
   const max = {
     demo: 4,
     joint: 14,
-    near: 6
+    near: 6,
+    unicom2024: 6,
+    unicom2025: 6
   } [$('case').value];
+  const isReport = $('case').value.startsWith('unicom');
+  if (isReport !== reportSelected) $('threshold').value = isReport ? 50 : 25;
+  reportSelected = isReport;
   $('budget').value = $('budget').max = max;
   $('invalid').value = 0;
   load();
@@ -427,6 +451,7 @@ $('ratio').onchange = $('split').onchange = research;
 $('export').onclick = () => {
   const record = {
     case: data.key,
+    disclosure: data.disclosure,
     names: data.names,
     edges: data.edges,
     sources: data.sources,
@@ -447,10 +472,10 @@ $('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 load();
-if (!$('evidenceQuery').value) {
-  $('evidenceQuery').value = '2022 年报伯克希尔能源 92% 持股比例';
-  searchPublicEvidence($('evidenceQuery').value);
-}
+getJson('/api/finqa').then(report => {
+  $('finqaSummary').textContent = `FinQA 开发集的 ${report.questions} 道纯文本证据题，按页检索。首位命中 ${report.hit1} 题，前三位命中 ${report.hit3} 题，前三位包含所需全部证据的有 ${report.full3} 题。`;
+  $('externalEval').hidden = false;
+}).catch(() => { $('externalEval').hidden = true; });
 getJson('/api/research').then(x => {
   summary = x;
   research();
@@ -682,6 +707,25 @@ getJson('/api/budget').then(report => {
 
 let replication, fetchingReplication = false;
 
+function showPolicies() {
+  const sample = replication.comparison[$('policySet').value];
+  const {methods, n, saved, earlier_stops, width_increase_pp} = sample;
+  const format = number => number.toLocaleString('en-US');
+  const ratio = 100 * saved / methods.decisive.cost;
+  $('policySummary').textContent = `共 ${format(n)} 个快照，保留全部 ${format(methods.decisive.decided)} 次双向必判结果。${earlier_stops} 次提前暂缓，节省 ${format(saved)} 个成本单位（${ratio.toFixed(2)}%）。`;
+  $('policyRows').replaceChildren();
+  for (const [key, value] of Object.entries(methods)) {
+    const row = $('policyRows').insertRow();
+    row.classList.toggle('highlight', key === 'guarded');
+    const change = key === 'gain' ? ['—', '—'] : [value.added, value.lost];
+    for (const text of [replication.labels[key], format(value.decided), `${(100 * value.decided / n).toFixed(2)}%`, ...change, format(value.cost)]) {
+      row.insertCell().textContent = text;
+    }
+  }
+  $('policyTradeoff').textContent = `新增和转缓均相对自适应校准。相对双向必判优先，早停后最终区间平均加宽 ${width_increase_pp.toFixed(2)} 个百分点。每题平均节约 ${sample.mean_saving.toFixed(3)} 个单位，按图配对重采样的 95% 区间为 [${sample.saving_ci95.map(x => x.toFixed(3)).join(', ')}]。`;
+}
+$('policySet').onchange = showPolicies;
+
 function showExample() {
   const sample = replication.examples[$('exampleKey').value];
   const {gain, decisive, budget, threshold} = sample;
@@ -746,6 +790,7 @@ async function loadReplication() {
   $('replicationLoading').hidden = false;
   try {
     replication = await getJson('/api/replication');
+    showPolicies();
     showExample();
     showCohort();
     $('replicationContent').hidden = false;

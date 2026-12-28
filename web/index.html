@@ -57,14 +57,14 @@
       <option value="near">
        周宁 → 启明物流
       </option>
+      <option value="unicom2024">2024 年末 · 联通香港</option>
+      <option value="unicom2025">2025 年末 · 联通香港</option>
      </select>
     </label>
     <label>
      核验策略
      <select id="method">
-      <option value="gain">
-       自适应校准
-      </option>
+      <option value="guarded">双向必判＋早停</option>
      </select>
     </label>
     <label>
@@ -82,7 +82,7 @@
        原始记录
       </option>
       <option value="1">
-       关键边失效
+       模拟关键边失效
       </option>
      </select>
     </label>
@@ -94,7 +94,10 @@
      开始核验
     </button>
    </form>
-   <p class="description" id="scopeHelp">0% 表示已核实候选关系完整。没有可靠上限时填100%。上限按整数百分比填写，有小数时向上取整。</p>
+   <div id="scopeHelp" class="description">
+    <span>图外上限取 0% 时假设候选路径完整，缺乏可信上限时填 100%。小数上限请向上取整。</span>
+    <p id="sourceNote" hidden></p>
+   </div>
    <p hidden="" id="issue" role="alert">
    </p>
    <section id="work" hidden>
@@ -409,6 +412,19 @@
     <p id="replicationLoading" class="description">正在复算同图快照…</p>
     <div id="replicationContent" hidden>
      <div class="row subhead">
+      <h2>提前停止能节省多少核验成本？</h2>
+      <a href="/policy_pairs.csv" download>下载四批配对数据 ↓</a>
+     </div>
+     <div class="row filters">
+      <label>评价样本<select id="policySet"><option value="fresh">第四批独立复测</option><option value="previous">前三批合计</option></select></label>
+      <p id="policySummary" aria-live="polite"></p>
+     </div>
+     <div class="scroll"><table aria-label="各策略的判定保留与模拟核验成本">
+      <thead><tr><th>核验策略</th><th>判定数</th><th>判定率</th><th>新增判定</th><th>转为暂缓</th><th>总成本</th></tr></thead>
+      <tbody id="policyRows"></tbody>
+     </table></div>
+     <p id="policyTradeoff" class="description"></p>
+     <div class="row subhead">
       <h2>剩余预算只够查一次 E11，先查哪条？</h2>
       <label class="inline-select">同图快照
        <select id="exampleKey">
@@ -457,10 +473,10 @@
     </div>
    </section>
    <section id="publicEvidence" hidden>
-    <p class="description">检索伯克希尔 2022 至 2024 年报。本地 PDF 原件随提交的代码数据包提供，页面原句、页码和 SHA-256 都可复查。</p>
+    <p class="description">在伯克希尔 2022 至 2024 年报的 8 条已索引披露中检索。每条记录可回查原文和对应页码。</p>
     <form id="evidenceSearch" class="filters">
      <label id="evidenceQueryLabel">公开披露查询
-      <input id="evidenceQuery" maxlength="500" type="search" placeholder="例如：2022 年报伯克希尔能源 92% 持股比例" required>
+      <input id="evidenceQuery" maxlength="500" type="search" value="2022 年报伯克希尔能源 92% 持股比例" placeholder="输入报告年份、股东与被投企业" required>
      </label>
      <label>结果数
       <select id="evidenceTopK"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option></select>
@@ -469,10 +485,19 @@
      <a download href="/public-evidence.csv">下载结构化披露 ↓</a>
      <a href="/api/public-evidence/audit" download="evidence_rag_audit.json">下载检索评测 ↓</a>
     </form>
+    <div id="evidenceExamples" aria-label="示例查询">
+     <button data-query="2022 年伯克希尔持有伯克希尔能源多少股权？">能源子公司持股</button>
+     <button data-query="2023 年通过 BHE，伯克希尔间接持有 Cove Point 多少经济权益？">Cove Point 间接权益</button>
+     <button data-query="2022年伯克希尔能源持有伯克希尔多少股份？">反向持股核对</button>
+    </div>
     <p id="publicEvidenceStatus" aria-live="polite"></p>
     <p id="publicEvidenceError" role="alert" hidden></p>
     <section id="publicEvidenceAudit" hidden aria-live="polite"></section>
     <div id="publicEvidenceResults"></div>
+    <section id="externalEval" hidden>
+     <div class="row subhead"><h2>外部人工标注题的文本检索结果</h2><a href="/api/finqa" download="finqa_eval.json">下载逐题排名 ↓</a></div>
+     <p id="finqaSummary" class="description"></p>
+    </section>
    </section>
   </main>
   <script src="app.js">

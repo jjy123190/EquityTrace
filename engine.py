@@ -1,7 +1,8 @@
-"""Finite DAGs, integer share percentages and exact ownership certificates."""
+"""Finite DAGs and exact ownership certificates at a 10^-12 share resolution."""
 
 from dataclasses import dataclass, asdict
 from collections import defaultdict, deque
+from fractions import Fraction
 from math import prod
 import heapq
 import random
@@ -35,7 +36,7 @@ SOURCES = ["公告摘录", "年报摘录", "历史档案", "第三方记录"]
 class Edge:
     a: str
     b: str
-    pct: int
+    pct: int | float
     cost: int
     src: int
 
@@ -98,7 +99,14 @@ def paths(case):
             return
         for index in relevant_out[node]:
             edge = case.edges[index]
-            visit(edge.b, prefix + (index,), weight * edge.pct // 100)
+            if isinstance(edge.pct, int):
+                product, remainder = divmod(weight * edge.pct, 100)
+            else:
+                ratio = Fraction(str(edge.pct)) / 100
+                product, remainder = divmod(weight * ratio.numerator, ratio.denominator)
+            if remainder:
+                raise ValueError('路径乘积超过定点精度，拒绝向下截断')
+            visit(edge.b, prefix + (index,), product)
 
     visit(case.start, (), UNIT)
     return found
@@ -110,10 +118,10 @@ def _graph_structure(case):
     totals = defaultdict(int)
     pairs = set()
     for i, e in enumerate(case.edges):
-        if not (1 <= e.pct <= 100 and e.cost > 0) or (e.a, e.b) in pairs:
+        if not (0 < e.pct <= 100 and isinstance(e.cost, int) and e.cost > 0) or (e.a, e.b) in pairs:
             raise ValueError("比例、成本或重复边异常")
         pairs.add((e.a, e.b))
-        totals[e.b] += e.pct
+        totals[e.b] += e.pct if isinstance(e.pct, int) else Fraction(str(e.pct))
         if totals[e.b] > 100:
             raise ValueError("同一企业的股东比例合计超过100%")
         out[e.a].append(i)
@@ -138,8 +146,6 @@ def _graph_structure(case):
 
 def reference(case):
     """Independent backward DP over verified true edges, using rational arithmetic."""
-    from fractions import Fraction
-
     incoming = defaultdict(list)
     for e, ok in zip(case.edges, case.outcome, strict=True):
         if ok:
@@ -148,7 +154,7 @@ def reference(case):
 
     def ownership(node):
         if node not in memo:
-            memo[node] = sum((ownership(e.a) * e.pct / 100 for e in incoming[node]), Fraction())
+            memo[node] = sum((ownership(e.a) * Fraction(str(e.pct)) / 100 for e in incoming[node]), Fraction())
         return memo[node]
 
     value = ownership(case.target) * UNIT
@@ -330,6 +336,35 @@ def extra_scores(
     return scores
 
 
+def budget_bounds(pending, edges, balance, low, unmodeled_upper):
+    """Optimistic final lower bound and unavoidable final upper bound, before observations."""
+    reachable_low = low
+    high = low + unmodeled_upper
+    uncuttable = high
+    impact = defaultdict(int)
+    for route, weight in pending:
+        high += weight
+        if sum(edges[i].cost for i in route) <= balance:
+            reachable_low += weight
+        can_cut = False
+        for i in route:
+            if edges[i].cost <= balance:
+                impact[i] += weight
+                can_cut = True
+        if not can_cut:
+            uncuttable += weight
+    # Upper-bound the removable weight by allowing fractional checks and double counting.
+    # Exact density comparisons and integer-valued weights keep the bound conservative.
+    ordered = sorted(impact, key=lambda i: Fraction(impact[i], edges[i].cost), reverse=True)
+    for i in ordered:
+        cost = edges[i].cost
+        high -= impact[i] * min(cost, balance) // cost
+        balance -= cost
+        if balance <= 0:
+            break
+    return reachable_low, min(UNIT, max(uncuttable, high))
+
+
 def solve(
     case,
     routes,
@@ -344,6 +379,9 @@ def solve(
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
+    early_stop = method == 'guarded'
+    if early_stop:
+        method = 'decisive'
     if method not in METHODS and method not in EXTRA_METHODS:
         raise ValueError("未知算法")
     if not isinstance(unmodeled_upper, int) or not 0 <= unmodeled_upper <= UNIT:
@@ -362,6 +400,12 @@ def solve(
         verdict = "yes" if low >= threshold else "no" if high < threshold else "wait"
         feasible = {i for r, _ in left for i in r if case.edges[i].cost + cost <= budget}
         choice = None
+        stop_bounds = None
+        if early_stop and verdict == 'wait' and feasible:
+            reachable, unavoidable = budget_bounds(left, case.edges, budget - cost, low, unmodeled_upper)
+            if reachable < threshold <= unavoidable:
+                stop_bounds = (reachable, unavoidable)
+                feasible.clear()
         if verdict == "wait" and feasible:
             if method in EXTRA_METHODS:
                 changes = bound_changes(left)
@@ -388,6 +432,8 @@ def solve(
                     low=low, high=high, cost=cost, seen=dict(seen), verdict=verdict, choice=choice
                 )
             )
+            if stop_bounds is not None:
+                history[-1].update(reachable_low=reachable, unavoidable_high=unavoidable)
             if choice is not None and method in EXTRA_METHODS:
                 rise, drop = changes[choice]
                 history[-1].update(

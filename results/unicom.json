@@ -1,0 +1,268 @@
+{
+  "unicom2024": {
+    "source": {
+      "year": 2024,
+      "page": 3,
+      "sha256": "06f60cd21f14860d7808f0d3a5f03de6e8e4e701372979265d4f6cd04fad0155",
+      "url": "https://www.chinaunicom.com.hk/en/ir/reports/ar2024/ar2024_03.pdf",
+      "local": "/sources/unicom2024.pdf"
+    },
+    "path_percent": [
+      15.724613,
+      9.5765,
+      26.4
+    ],
+    "total_percent": 51.701113,
+    "rounding_range_percent": [
+      51.5883550625,
+      51.8139173375
+    ],
+    "runs": [
+      {
+        "simulated_failure": false,
+        "budget": 0,
+        "verdict": "wait",
+        "cost": 0,
+        "low": 0,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 1,
+        "verdict": "wait",
+        "cost": 1,
+        "low": 0,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 2,
+        "verdict": "wait",
+        "cost": 2,
+        "low": 264000000000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 3,
+        "verdict": "wait",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 4,
+        "verdict": "wait",
+        "cost": 4,
+        "low": 359765000000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 5,
+        "verdict": "wait",
+        "cost": 5,
+        "low": 359765000000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 6,
+        "verdict": "yes",
+        "cost": 6,
+        "low": 517011130000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 0,
+        "verdict": "wait",
+        "cost": 0,
+        "low": 0,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 1,
+        "verdict": "wait",
+        "cost": 1,
+        "low": 0,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 2,
+        "verdict": "wait",
+        "cost": 2,
+        "low": 264000000000,
+        "high": 517011130000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 3,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 4,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 5,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 6,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      }
+    ]
+  },
+  "unicom2025": {
+    "source": {
+      "year": 2025,
+      "page": 3,
+      "sha256": "270f7c9d161eb5a3fed914b1359311ccb4c0442a30b73adcc341bee2d85475c3",
+      "url": "https://www.chinaunicom.com.hk/en/ir/reports/ar2025/ar2025_03.pdf",
+      "local": "/sources/unicom2025.pdf"
+    },
+    "path_percent": [
+      16.0320775,
+      9.5765,
+      26.4
+    ],
+    "total_percent": 52.0085775,
+    "rounding_range_percent": [
+      51.8957192875,
+      52.1214817625
+    ],
+    "runs": [
+      {
+        "simulated_failure": false,
+        "budget": 0,
+        "verdict": "wait",
+        "cost": 0,
+        "low": 0,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 1,
+        "verdict": "wait",
+        "cost": 1,
+        "low": 0,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 2,
+        "verdict": "wait",
+        "cost": 2,
+        "low": 264000000000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 3,
+        "verdict": "wait",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 4,
+        "verdict": "wait",
+        "cost": 4,
+        "low": 359765000000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 5,
+        "verdict": "wait",
+        "cost": 5,
+        "low": 359765000000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": false,
+        "budget": 6,
+        "verdict": "yes",
+        "cost": 6,
+        "low": 520085775000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 0,
+        "verdict": "wait",
+        "cost": 0,
+        "low": 0,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 1,
+        "verdict": "wait",
+        "cost": 1,
+        "low": 0,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 2,
+        "verdict": "wait",
+        "cost": 2,
+        "low": 264000000000,
+        "high": 520085775000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 3,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 4,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 5,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      },
+      {
+        "simulated_failure": true,
+        "budget": 6,
+        "verdict": "no",
+        "cost": 3,
+        "low": 264000000000,
+        "high": 264000000000
+      }
+    ]
+  }
+}

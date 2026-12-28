@@ -1,0 +1,379 @@
+{
+  "fresh_seeds": [
+    3113,
+    3227,
+    3349,
+    3461,
+    3587
+  ],
+  "threshold_percent": 25,
+  "budget_percent": 25,
+  "previous": {
+    "n": 4800,
+    "methods": {
+      "mass": {
+        "decided": 3651,
+        "added": 89,
+        "lost": 230,
+        "cost": 54345
+      },
+      "mass_per_cost": {
+        "decided": 3648,
+        "added": 34,
+        "lost": 178,
+        "cost": 48356
+      },
+      "immediate": {
+        "decided": 3777,
+        "added": 72,
+        "lost": 87,
+        "cost": 46896
+      },
+      "ga": {
+        "decided": 3816,
+        "added": 78,
+        "lost": 54,
+        "cost": 47679
+      },
+      "gain": {
+        "decided": 3792,
+        "added": 0,
+        "lost": 0,
+        "cost": 46538
+      },
+      "decision_first": {
+        "decided": 3831,
+        "added": 98,
+        "lost": 59,
+        "cost": 45293
+      },
+      "decisive": {
+        "decided": 3803,
+        "added": 11,
+        "lost": 0,
+        "cost": 46466
+      },
+      "guarded": {
+        "decided": 3803,
+        "added": 11,
+        "lost": 0,
+        "cost": 44237
+      }
+    },
+    "earlier_stops": 783,
+    "saved": 2229,
+    "mean_saving": 0.464375,
+    "saving_ci95": [
+      0.40125,
+      0.53021
+    ],
+    "width_increase_pp": 0.6284425659570834
+  },
+  "fresh": {
+    "n": 1600,
+    "methods": {
+      "mass": {
+        "decided": 1145,
+        "added": 15,
+        "lost": 91,
+        "cost": 18957
+      },
+      "mass_per_cost": {
+        "decided": 1185,
+        "added": 10,
+        "lost": 46,
+        "cost": 17043
+      },
+      "immediate": {
+        "decided": 1203,
+        "added": 15,
+        "lost": 33,
+        "cost": 16063
+      },
+      "ga": {
+        "decided": 1202,
+        "added": 10,
+        "lost": 29,
+        "cost": 16224
+      },
+      "gain": {
+        "decided": 1221,
+        "added": 0,
+        "lost": 0,
+        "cost": 15827
+      },
+      "decision_first": {
+        "decided": 1218,
+        "added": 23,
+        "lost": 26,
+        "cost": 15621
+      },
+      "decisive": {
+        "decided": 1221,
+        "added": 0,
+        "lost": 0,
+        "cost": 15798
+      },
+      "guarded": {
+        "decided": 1221,
+        "added": 0,
+        "lost": 0,
+        "cost": 15012
+      }
+    },
+    "earlier_stops": 272,
+    "saved": 786,
+    "mean_saving": 0.49125,
+    "saving_ci95": [
+      0.39,
+      0.59813
+    ],
+    "width_increase_pp": 0.8229317305941874
+  },
+  "by_batch": {
+    "1": {
+      "n": 1600,
+      "methods": {
+        "mass": {
+          "decided": 1226,
+          "added": 26,
+          "lost": 78,
+          "cost": 18393
+        },
+        "mass_per_cost": {
+          "decided": 1231,
+          "added": 6,
+          "lost": 53,
+          "cost": 16254
+        },
+        "immediate": {
+          "decided": 1282,
+          "added": 19,
+          "lost": 15,
+          "cost": 15708
+        },
+        "ga": {
+          "decided": 1288,
+          "added": 29,
+          "lost": 19,
+          "cost": 16243
+        },
+        "gain": {
+          "decided": 1278,
+          "added": 0,
+          "lost": 0,
+          "cost": 15629
+        },
+        "decision_first": {
+          "decided": 1285,
+          "added": 33,
+          "lost": 26,
+          "cost": 15384
+        },
+        "decisive": {
+          "decided": 1289,
+          "added": 11,
+          "lost": 0,
+          "cost": 15616
+        },
+        "guarded": {
+          "decided": 1289,
+          "added": 11,
+          "lost": 0,
+          "cost": 14817
+        }
+      },
+      "earlier_stops": 256,
+      "saved": 799,
+      "mean_saving": 0.499375,
+      "saving_ci95": [
+        0.38438,
+        0.62375
+      ],
+      "width_increase_pp": 0.7262640449833125
+    },
+    "2": {
+      "n": 1600,
+      "methods": {
+        "mass": {
+          "decided": 1213,
+          "added": 31,
+          "lost": 59,
+          "cost": 17729
+        },
+        "mass_per_cost": {
+          "decided": 1197,
+          "added": 12,
+          "lost": 56,
+          "cost": 16196
+        },
+        "immediate": {
+          "decided": 1231,
+          "added": 31,
+          "lost": 41,
+          "cost": 15674
+        },
+        "ga": {
+          "decided": 1247,
+          "added": 25,
+          "lost": 19,
+          "cost": 15890
+        },
+        "gain": {
+          "decided": 1241,
+          "added": 0,
+          "lost": 0,
+          "cost": 15494
+        },
+        "decision_first": {
+          "decided": 1257,
+          "added": 34,
+          "lost": 18,
+          "cost": 14888
+        },
+        "decisive": {
+          "decided": 1241,
+          "added": 0,
+          "lost": 0,
+          "cost": 15469
+        },
+        "guarded": {
+          "decided": 1241,
+          "added": 0,
+          "lost": 0,
+          "cost": 14668
+        }
+      },
+      "earlier_stops": 279,
+      "saved": 801,
+      "mean_saving": 0.500625,
+      "saving_ci95": [
+        0.38688,
+        0.62938
+      ],
+      "width_increase_pp": 0.6574781999561875
+    },
+    "3": {
+      "n": 1600,
+      "methods": {
+        "mass": {
+          "decided": 1212,
+          "added": 32,
+          "lost": 93,
+          "cost": 18223
+        },
+        "mass_per_cost": {
+          "decided": 1220,
+          "added": 16,
+          "lost": 69,
+          "cost": 15906
+        },
+        "immediate": {
+          "decided": 1264,
+          "added": 22,
+          "lost": 31,
+          "cost": 15514
+        },
+        "ga": {
+          "decided": 1281,
+          "added": 24,
+          "lost": 16,
+          "cost": 15546
+        },
+        "gain": {
+          "decided": 1273,
+          "added": 0,
+          "lost": 0,
+          "cost": 15415
+        },
+        "decision_first": {
+          "decided": 1289,
+          "added": 31,
+          "lost": 15,
+          "cost": 15021
+        },
+        "decisive": {
+          "decided": 1273,
+          "added": 0,
+          "lost": 0,
+          "cost": 15381
+        },
+        "guarded": {
+          "decided": 1273,
+          "added": 0,
+          "lost": 0,
+          "cost": 14752
+        }
+      },
+      "earlier_stops": 248,
+      "saved": 629,
+      "mean_saving": 0.393125,
+      "saving_ci95": [
+        0.3075,
+        0.48562
+      ],
+      "width_increase_pp": 0.50158545293175
+    },
+    "4": {
+      "n": 1600,
+      "methods": {
+        "mass": {
+          "decided": 1145,
+          "added": 15,
+          "lost": 91,
+          "cost": 18957
+        },
+        "mass_per_cost": {
+          "decided": 1185,
+          "added": 10,
+          "lost": 46,
+          "cost": 17043
+        },
+        "immediate": {
+          "decided": 1203,
+          "added": 15,
+          "lost": 33,
+          "cost": 16063
+        },
+        "ga": {
+          "decided": 1202,
+          "added": 10,
+          "lost": 29,
+          "cost": 16224
+        },
+        "gain": {
+          "decided": 1221,
+          "added": 0,
+          "lost": 0,
+          "cost": 15827
+        },
+        "decision_first": {
+          "decided": 1218,
+          "added": 23,
+          "lost": 26,
+          "cost": 15621
+        },
+        "decisive": {
+          "decided": 1221,
+          "added": 0,
+          "lost": 0,
+          "cost": 15798
+        },
+        "guarded": {
+          "decided": 1221,
+          "added": 0,
+          "lost": 0,
+          "cost": 15012
+        }
+      },
+      "earlier_stops": 272,
+      "saved": 786,
+      "mean_saving": 0.49125,
+      "saving_ci95": [
+        0.39,
+        0.59813
+      ],
+      "width_increase_pp": 0.8229317305941874
+    }
+  }
+}

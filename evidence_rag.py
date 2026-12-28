@@ -22,7 +22,7 @@ EXPLICIT_PERCENTAGE_PATTERN = re.compile(
 )
 SHARE_COUNT_PATTERN = re.compile(
     r"\bhow many\b[^?]*\bshares?\b|\bnumber of shares?\b|\bshare count\b|"
-    r"多少股(?!权)|多少(?:普通股|股票)|股份数量",
+    r"多少股(?!权|份)|多少(?:普通股|股票)|股份数量|股数|持股数量",
     re.IGNORECASE,
 )
 OUT_OF_CORPUS_ENTITY_TERMS = frozenset({
@@ -65,12 +65,12 @@ ALIASES = {
     "伯克希尔": "berkshire",
     "哈撒韦": "hathaway",
     "伯克希尔哈撒韦": "berkshire hathaway",
+    "伯克希尔哈撒韦能源": "berkshire hathaway energy",
     "伯克希尔能源": "berkshire hathaway energy",
     "BHE": "berkshire hathaway energy",
     "卡夫亨氏": "kraft heinz",
     "西方石油": "occidental",
     "科夫角": "cove point",
-    "西方石油": "occidental",
     "湾点": "cove point",
     "飞行中心": "pilot travel centers",
     "经济权益": "economic interest",
@@ -93,6 +93,7 @@ ALIASES = {
     "持有": "owns",
     "持股": "interest in",
     "股权": "ownership interest",
+    "股份": "shares",
     "公司": "company",
 }
 ENTITY_GROUPS = {
@@ -104,7 +105,7 @@ ENTITY_GROUPS = {
     "occidental": ("occidental",),
 }
 QUERY_ENTITY_ALIASES = {
-    "bhe": ("berkshire hathaway energy", "berkshire energy", "bhe", "伯克希尔能源"),
+    "bhe": ("berkshire hathaway energy", "berkshire energy", "bhe", "伯克希尔能源", "伯克希尔哈撒韦能源"),
     "cove point": ("cove point", "cove-point", "科夫角", "湾点"),
     "pilot": ("pilot travel centers", "pilot travel", "pilot", "飞行中心"),
     "kraft heinz": ("kraft heinz", "kraft", "卡夫亨氏"),
@@ -127,14 +128,14 @@ QUERY_ENTITY_RELATIONS = {
 OWNERSHIP_QUERY_TERMS = re.compile(
     r"\b(?:own|owns|owned|hold|holds|held|acquire|acquired|interest|stake|"
     r"ownership|equity|shares?|subsidiary|via|through)\b|持有|持股|增持|"
-    r"股权|权益|控股|通过|对"
+    r"股权|股份|权益|控股|通过|对", re.IGNORECASE
 )
 
 
 def tokens(value: str) -> list[str]:
     expanded = value.casefold()
     for phrase, replacement in sorted(ALIASES.items(), key=lambda item: -len(item[0])):
-        expanded = expanded.replace(phrase.casefold(), replacement)
+        expanded = expanded.replace(phrase.casefold(), f' {replacement} ')
 
     result = []
     for item in TOKEN_PATTERN.findall(expanded):
@@ -146,35 +147,9 @@ def tokens(value: str) -> list[str]:
     return result
 
 
-def query_entity_matches(query_tokens: list[str]) -> list[str]:
-    normalized_query = " ".join(query_tokens)
-    return [
-        entity
-        for entity, aliases in QUERY_ENTITY_ALIASES.items()
-        if any(
-            " ".join(tokens(alias)) in normalized_query
-            for alias in aliases
-        )
-    ]
-
-
 def query_entity_mentions(query: str) -> set[str]:
-    text = query.casefold()
-    mentions = set()
-    for entity, aliases in QUERY_ENTITY_ALIASES.items():
-        for alias in aliases:
-            folded_alias = alias.casefold()
-            if re.fullmatch(r"[a-z][a-z .-]*", folded_alias):
-                found = re.search(
-                    rf"(?<![a-z0-9]){re.escape(folded_alias)}(?![a-z0-9])",
-                    text,
-                )
-            else:
-                found = re.search(re.escape(folded_alias), text)
-            if found:
-                mentions.add(entity)
-                break
-    return mentions
+    # A subsidiary name can contain the entire parent name. Count only disjoint mentions.
+    return {entity for _, _, entity in query_entity_spans(query)}
 
 
 def query_entity_spans(query: str) -> list[tuple[int, int, str]]:
@@ -210,7 +185,10 @@ def requested_ownership_pair(query: str, mentions: set[str]) -> tuple[str, str] 
     if {"berkshire", "bhe", "cove point"} <= mentions and re.search(
         r"\b(?:via|through)\b|通过", text
     ):
-        return "berkshire", "cove point"
+        endpoints = [entity for entity in entity_order if entity != 'bhe']
+        if endpoints == ['berkshire', 'cove point']:
+            return 'berkshire', 'cove point'
+        return None
     if len(entity_order) != 2:
         if len(entity_order) == 1 and re.search(r"\b(?:of|in)\b", text):
             entity = entity_order[0]
@@ -333,10 +311,16 @@ def load_index() -> tuple[list[dict], dict[str, float], list[dict[str, float]]]:
         ])))
         for item in records
     ]
+    inverse_frequency, vectors = build_vectors(document_terms)
+    return records, inverse_frequency, vectors
+
+
+def build_vectors(document_terms):
+    """Fit TF-IDF on the supplied candidates only, without query or relevance labels."""
     document_frequency = Counter(
         term for document in document_terms for term in set(document)
     )
-    count = len(records)
+    count = len(document_terms)
     inverse_frequency = {
         term: math.log(1 + (count + 1) / (frequency + 1))
         for term, frequency in document_frequency.items()
@@ -350,7 +334,17 @@ def load_index() -> tuple[list[dict], dict[str, float], list[dict[str, float]]]:
         }
         length = math.sqrt(sum(weight * weight for weight in vector.values())) or 1.0
         vectors.append({term: weight / length for term, weight in vector.items()})
-    return records, inverse_frequency, vectors
+    return inverse_frequency, vectors
+
+
+def cosine_scores(query, inverse_frequency, vectors):
+    frequencies = Counter(tokens(query))
+    weights = {term: (1 + math.log(count)) * inverse_frequency[term]
+               for term, count in frequencies.items() if term in inverse_frequency}
+    length = math.sqrt(sum(weight * weight for weight in weights.values())) or 1.0
+    normalized = {term: weight / length for term, weight in weights.items()}
+    return [sum(value * vector.get(term, 0.0) for term, value in normalized.items())
+            for vector in vectors]
 
 
 def search(query: str, top_k: int = 5) -> list[dict]:
@@ -361,18 +355,9 @@ def search(query: str, top_k: int = 5) -> list[dict]:
         raise ValueError(f"top_k must be between 1 and {MAX_TOP_K}")
 
     records, inverse_frequency, vectors = load_index()
-    query_frequencies = Counter(tokens(query))
-    query_vector = {
-        term: (1 + math.log(frequency)) * inverse_frequency[term]
-        for term, frequency in query_frequencies.items()
-        if term in inverse_frequency
-    }
-    norm = math.sqrt(sum(weight * weight for weight in query_vector.values())) or 1.0
-    query_vector = {term: weight / norm for term, weight in query_vector.items()}
-
+    scores = cosine_scores(query, inverse_frequency, vectors)
     ranked = []
-    for record, vector in zip(records, vectors, strict=True):
-        score = sum(weight * vector.get(term, 0.0) for term, weight in query_vector.items())
+    for record, score in zip(records, scores, strict=True):
         ranked.append((score, record["id"], record))
     ranked.sort(key=lambda item: (-item[0], item[1]))
     positive_scores = [item for item in ranked if item[0] > 0][:top_k]
@@ -395,6 +380,8 @@ def search(query: str, top_k: int = 5) -> list[dict]:
 
 
 def answer(query: str, top_k: int = 5) -> dict:
+    if not 1 <= top_k <= MAX_TOP_K:
+        raise ValueError(f'top_k 必须是 1 至 {MAX_TOP_K} 的整数')
     results = [
         item
         for item in search(query, MAX_TOP_K)
@@ -420,7 +407,11 @@ def answer(query: str, top_k: int = 5) -> dict:
     bounded_percentage_request = explicit_percentage and requested_entity_or_year
     unsupported_share_count = bool(SHARE_COUNT_PATTERN.search(query))
     normalized_query = " ".join(tokens(query))
-    requested_entities = query_entity_matches(tokens(query))
+    requested_entities = query_entity_mentions(query)
+    # An undated aggregate across security classes is not implied by a common-stock disclosure.
+    unspecified_class = (bool(requested_entities & {'occidental', 'kraft heinz'})
+                         and not requested_years and re.search(r'比例|股权|股份', query)
+                         and '普通股' not in query)
     explicit_named_entities = [
         *OUT_OF_CORPUS_ENTITY_TERMS,
         *ENTITY_GROUPS.keys(),
@@ -441,13 +432,13 @@ def answer(query: str, top_k: int = 5) -> dict:
     )
     if requested_years:
         results = [result for result in results if str(result["year"]) in requested_years]
-    entity_supported = bool(requested_entities) and all(
+    entity_supported = bool(requested_entities - {'berkshire'}) and all(
         any(
             marker in result["id"].casefold()
             or marker in result["title"].casefold()
             or marker in result["snippet"].casefold()
             for marker in ENTITY_GROUPS[entity]
-            for result in results[:top_k]
+            for result in results
         )
         for entity in requested_entities
     )
@@ -464,7 +455,7 @@ def answer(query: str, top_k: int = 5) -> dict:
         and "cove point" not in normalized_query
     ):
         results = [result for result in results if result["id"] in {"bh-2022-bhe", "bh-2023-bhe"}]
-    ownership_pair = requested_ownership_pair(query, query_entity_mentions(query))
+    ownership_pair = requested_ownership_pair(query, requested_entities)
     if ownership_pair:
         related_record_ids = QUERY_ENTITY_RELATIONS.get(ownership_pair, set())
         results = [result for result in results if result["id"] in related_record_ids]
@@ -479,6 +470,7 @@ def answer(query: str, top_k: int = 5) -> dict:
         or outside_corpus_entity
         or unsupported_named_entity
         or not entity_supported
+        or unspecified_class
         or not query_relation_is_supported(query, {result["id"] for result in results})
     ):
         return {
@@ -488,7 +480,6 @@ def answer(query: str, top_k: int = 5) -> dict:
             "results": [],
         }
 
-    best = results[0]
     records_by_id = {record["id"]: record for record in load_index()[0]}
     facts_by_id = {
         fact["id"]: fact
@@ -528,10 +519,17 @@ def answer(query: str, top_k: int = 5) -> dict:
         record = records_by_id[result["id"]]
         for fact in record["facts"]:
             add_fact(fact["id"], result["score"])
+    dependencies = {source['id'] for fact in facts for source in fact['sources']}
+    if any(verify_source_page(records_by_id[key])['status'] != 'verified' for key in dependencies):
+        return dict(query=query.strip(), answer_status='insufficient_evidence', results=[],
+                    message='派生权益所依赖的原始证据未通过校验。')
+    by_id = {fact['id']: fact for fact in facts}
+    for result in results:
+        result['facts'] = [by_id[fact['id']] for fact in result['facts']]
     return {
         "query": query.strip(),
         "answer_status": "evidence_found",
-        "answer_basis": "仅结构化汇总排名第一的公开披露页面及其带来源的事实记录。",
+        "answer_basis": "按命中披露及其核验通过的关联来源汇总。",
         "results": results,
         "facts": facts,
     }
@@ -563,8 +561,10 @@ def page_preview(year: int, page: int, source_path: str | None = None) -> str:
             archived = json.loads(archived_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             return ""
-        pages = archived.get(str(year), {}).get("pages", {})
-        return pages.get(str(page), "")
+        snapshot = archived.get(str(year), {})
+        if snapshot.get('sha256') != hashlib.sha256(source.read_bytes()).hexdigest():
+            return ""
+        return snapshot.get('pages', {}).get(str(page), '')
     with fitz.open(source) as document:
         page_index = page - 1
         if page_index < 0 or page_index >= len(document):

@@ -10,6 +10,7 @@ from urllib.parse import unquote
 import argparse
 import webbrowser
 from threading import Timer
+import unicom
 from engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
 from evidence_rag import (
     load_index as load_public_evidence_records,
@@ -21,7 +22,7 @@ from evidence_rag import (
 
 ROOT = Path(__file__).resolve().parent
 PROTOCOL = json.loads((ROOT / "results/protocol.json").read_text(encoding="utf8"))
-INTERACTIVE = METHODS | EXTRA_METHODS
+INTERACTIVE = METHODS | EXTRA_METHODS | {'guarded': '双向必判＋早停'}
 EXAMPLES = {
     "demo": (
         "恒通科技 · 双路径",
@@ -39,6 +40,8 @@ EXAMPLES = {
 
 
 def load_example(key, invalid):
+    if key in unicom.REPORTS:
+        return unicom.example(key, invalid)
     if key == "demo":
         return demo(invalid)
     if key == "joint":
@@ -71,7 +74,7 @@ def inference(args):
         raise ValueError("请选择原始记录或关键边失效")
     c = load_example(key, args.get("invalid") == "1")
     try:
-        c.threshold = int(args.get("threshold", "25"))
+        c.threshold = int(args.get("threshold", c.threshold))
         budget = int(args.get("budget", sum(e.cost for e in c.edges)))
         unmodeled_percent = int(args.get("unmodeled", "0"))
     except ValueError as err:
@@ -97,10 +100,12 @@ def inference(args):
             weights=PROTOCOL["ga"],
             unmodeled_upper=unmodeled_upper,
         )
+    disclosure = unicom.source(key) if key in unicom.REPORTS else None
     return dict(
         key=key,
-        names=EXAMPLES[key][1],
-        sources=SOURCES,
+        names=unicom.NAMES if disclosure else EXAMPLES[key][1],
+        sources=['公告摘录', '联通年报第3页'] if disclosure else SOURCES,
+        disclosure=disclosure,
         unit=UNIT,
         threshold=c.threshold,
         budget=budget,
@@ -234,7 +239,8 @@ def replication_report():
                 break
     if cases.keys() != examples:
         raise ValueError('原始快照缺失，请重新解压完整项目。')
-    return dict(unit=UNIT, labels=INTERACTIVE, examples=cases,
+    comparison = json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
+    return dict(unit=UNIT, labels=INTERACTIVE, examples=cases, comparison=comparison,
                 original=report['table3'], holdout=report['table4'],
                 policy_ceiling=ceiling['policy_ceiling'])
 
@@ -266,6 +272,8 @@ class Handler(BaseHTTPRequestHandler):
 
                     audit_public_evidence()
                 self.send_bytes(report_path.read_bytes(), "application/json")
+            elif url.path == '/api/finqa':
+                self.send_bytes((ROOT / 'results/finqa_eval.json').read_bytes(), 'application/json')
             elif url.path == "/public-evidence.csv":
                 export_path = ROOT / "results" / "public_evidence.csv"
                 if not export_path.is_file():
@@ -287,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/supplement.json":
                 self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
                                 'application/json', 'supplement.json')
-            elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv"):
+            elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv", "/policy_pairs.csv"):
                 name = url.path[1:]
                 self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)
             elif url.path == "/api/research":
@@ -302,7 +310,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes((ROOT / "web" / page).read_bytes(), mime + "; charset=utf-8")
             elif url.path.startswith("/sources/"):
                 filename = Path(unquote(url.path.removeprefix("/sources/"))).name
-                if not filename.endswith(".pdf") or filename[:-4] not in {"2022", "2023", "2024"}:
+                if filename.endswith('.pdf') and filename[:-4] in unicom.REPORTS:
+                    unicom.source(filename[:-4])
+                    self.send_bytes((ROOT / 'data' / 'annual_reports' / filename).read_bytes(), 'application/pdf')
+                elif not filename.endswith(".pdf") or filename[:-4] not in {"2022", "2023", "2024"}:
                     self.send_error(404)
                 else:
                     record = next(item for item in load_public_evidence_records()[0] if item["year"] == int(filename[:-4]))

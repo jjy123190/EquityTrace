@@ -5,6 +5,7 @@ import json
 import csv
 import random
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from dataclasses import replace
 from collections import defaultdict
 from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo
@@ -16,6 +17,10 @@ from robustness import omission_audit, source_class_omission_audit
 from evidence_rag import audit as audit_public_evidence, export_results as export_public_evidence
 from evidence_rag import answer as answer_public_evidence
 from evidence_rag import search as search_public_evidence
+from evidence_rag import load_index, page_preview
+import policy_eval
+import retrieval_eval
+import unicom
 
 ROOT = Path(__file__).resolve().parent
 
@@ -173,7 +178,36 @@ def check_target_relevant_paths():
 
     disconnected = replace(original, target='missing-target')
     assert paths(disconnected) == []
+    fractional = Case('fractional', [Edge('P', 'T', 0.25, 1, 0)], [1], [(0, 0)] * 4)
+    assert paths(fractional) == [((0,), UNIT // 400)]
+    assert reference(fractional) == UNIT // 400
+    too_precise = replace(fractional, edges=[Edge('P', 'T', 0.12345678901, 1, 0)])
+    try:
+        paths(too_precise)
+    except ValueError as exc:
+        assert '精度' in str(exc)
+    else:
+        raise AssertionError('A path weight was silently rounded down')
     print('Checked unreachable branches, disconnected targets and relevant depth limits.')
+
+
+def check_stop_bounds(case, routes, state, balance):
+    """Check every affordable continuation against the reported optimistic bounds."""
+    seen = state['seen']
+    confirmed = {i for i, value in seen.items() if value}
+    rejected = set(seen) - confirmed
+    available = [i for i, edge in enumerate(case.edges) if i not in seen and edge.cost <= balance]
+    for size in range(len(available) + 1):
+        for chosen in itertools.combinations(available, size):
+            if sum(case.edges[i].cost for i in chosen) > balance:
+                continue
+            # All successes maximize confirmations, all failures minimize remaining weight.
+            passed = confirmed.union(chosen)
+            failed = rejected.union(chosen)
+            best_low = sum(w for route, w in routes if passed.issuperset(route))
+            best_high = sum(w for route, w in routes if failed.isdisjoint(route))
+            assert best_low <= state['reachable_low'] < case.threshold * (UNIT // 100)
+            assert best_high >= state['unavoidable_high'] >= case.threshold * (UNIT // 100)
 
 
 def check_decisive_policy_exhaustive():
@@ -238,6 +272,13 @@ def check_decisive_policy_exhaustive():
                     case, routes, 'decisive', budget, cfg['prior'], cfg['strength'],
                     weights=cfg['ga'], unmodeled_upper=unmodeled_upper,
                 )
+                stopped = solve(case, routes, 'guarded', budget, cfg['prior'], cfg['strength'],
+                                weights=cfg['ga'], unmodeled_upper=unmodeled_upper)
+                assert stopped['verdict'] == guarded['verdict']
+                assert stopped['cost'] <= guarded['cost']
+                assert stopped['low'] <= guarded['low'] <= guarded['high'] <= stopped['high']
+                if stopped['verdict'] != 'wait':
+                    assert stopped['cost'] == guarded['cost']
                 assert baseline['low'] <= truth <= baseline['high']
                 assert guarded['low'] <= truth <= guarded['high']
                 assert guarded['verdict'] in ('wait', expected)
@@ -281,7 +322,16 @@ def check_scope_audits():
 
 
 def check_public_evidence_retrieval():
-    calculated = audit_public_evidence()
+    archived = json.loads((ROOT / 'data/source_pages_raw.json').read_text(encoding='utf8'))
+    for record in load_index()[0]:
+        year, page = record['year'], record['pdf_page']
+        snapshot = archived[str(year)]
+        assert snapshot['sha256'] == record['sha256']
+        assert ' '.join(snapshot['pages'][str(page)].split()) == ' '.join(page_preview(year, page).split())
+    with TemporaryDirectory() as directory:
+        calculated = audit_public_evidence(Path(directory) / 'audit.json')
+        exported = export_public_evidence(Path(directory) / 'public_evidence.csv')
+        assert exported.read_bytes().splitlines() == (ROOT / 'results/public_evidence.csv').read_bytes().splitlines()
     frozen = json.loads((ROOT / 'results/evidence_rag_audit.json').read_text(encoding='utf8'))
     assert calculated == frozen
     assert calculated['corpus_documents'] == 8
@@ -320,13 +370,17 @@ def check_public_evidence_retrieval():
     )
     assert calculated['ownership_relation_probe_count'] == 16
     assert calculated['ownership_relation_probes_passed'] == 16
-    result_path = export_public_evidence()
-    assert result_path.exists() and result_path.stat().st_size > 1000
+    assert len(set(calculated['unsupported_queries'])) == 32
     records = search_public_evidence('2022 年报伯克希尔能源 92% 持股比例', 5)
     assert records[0]['id'] == 'bh-2022-bhe'
     assert records[0]['year'] == 2022 and records[0]['pdf_page'] == 24
     assert records[0]['source_verification']['page_excerpt_matched']
     for query, expected in (
+        ('2022 年报伯克希尔能源 92% 持股比例', 'bh-2022-bhe'),
+        ('2022 年报伯克希尔能源持股比例', 'bh-2022-bhe'),
+        ('2022 年伯克希尔持有伯克希尔能源多少股份？', 'bh-2022-bhe'),
+        ('2022年伯克希尔持有伯克希尔能源多少股权？', 'bh-2022-bhe'),
+        ('2022 年报 BHE 持股比例', 'bh-2022-bhe'),
         ('Berkshire BHE 92% 2022', 'bh-2022-bhe'),
         ('2023 Pilot 80%', 'bh-2023-pilot'),
         ('How much more of Pilot Travel Centers was acquired in January 2023?', 'bh-2023-pilot'),
@@ -335,6 +389,9 @@ def check_public_evidence_retrieval():
         assert response['answer_status'] == 'evidence_found'
         assert response['results'][0]['id'] == expected
     for query in (
+        '2022 年伯克希尔能源持有伯克希尔多少股份？',
+        '2022 年伯克希尔持有伯克希尔能源多少股？',
+        '2024 年伯克希尔持有未知企业多少股权？',
         '2024 年伯克希尔持有微软多少普通股？',
         '2024 年伯克希尔持有英伟达多少普通股？',
         '2024 年伯克希尔持有可口可乐多少普通股？',
@@ -373,6 +430,18 @@ def check_public_evidence_retrieval():
     print('Checked eight directed queries, 16 bilingual challenge queries, five calculations, 32 scope abstentions and 16 ownership-relation probes.')
 
 
+def check_extensions():
+    with (ROOT / 'results/policy_pairs.csv').open(encoding='utf8', newline='') as stream:
+        rows = [{key: val if key in ('id', 'split') else int(val) for key, val in row.items()}
+                for row in csv.DictReader(stream)]
+    policy_eval.validate(rows, cfg)
+    assert policy_eval.report(rows) == json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
+    subset = json.loads(retrieval_eval.SUBSET.read_text(encoding='utf8'))
+    assert retrieval_eval.evaluate(subset) == json.loads((ROOT / 'results/finqa_eval.json').read_text(encoding='utf8'))
+    assert unicom.audit(cfg) == json.loads((ROOT / 'results/unicom.json').read_text(encoding='utf8'))
+    print('Verified 6,400 paired cases, 198 external text-retrieval questions and two Unicom disclosures.')
+
+
 def check():
     total = 0
     for key in ["demo", "joint", "near"]:
@@ -394,6 +463,11 @@ def check():
                         adaptive = a
                     if m == 'decisive':
                         guarded = a
+                    if m == 'guarded':
+                        assert a['verdict'] == guarded['verdict'] and a['cost'] <= guarded['cost']
+                        final = a['history'][-1]
+                        if 'reachable_low' in final:
+                            check_stop_bounds(c, routes, final, b - a['cost'])
                     for prev, now in zip(a["history"], a["history"][1:]):
                         assert prev["low"] <= now["low"] <= truth <= now["high"] <= prev["high"]
                         assert now["cost"] - prev["cost"] == c.edges[prev["choice"]].cost
@@ -448,6 +522,7 @@ def check():
     check_decisive_policy_exhaustive()
     check_scope_audits()
     check_public_evidence_retrieval()
+    check_extensions()
 
 
 if __name__ == "__main__":
