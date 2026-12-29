@@ -970,6 +970,8 @@ td.bad,
 .evidence-table td:nth-child(2), .evidence-table td:nth-child(6) { color: var(--muted); font-size: 13px }
 #settings { margin-bottom: 12px }
 #scopeHelp { margin: 0 0 16px; line-height: 1.7 }
+#widthControl { flex-direction: row; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px }
+#widthLimit { width: auto; height: 34px; font-size: 14px }
 #sourceNote { margin-top: 6px; color: var(--ink) }
 main a { color: var(--primary); text-underline-offset: 3px }
 #policySummary { font-size: 15px; line-height: 1.65 }
@@ -1044,10 +1046,11 @@ main a { color: var(--primary); text-underline-offset: 3px }
 #stressSummary { margin-bottom: 12px }
 #factorial { margin-top: 12px }
 @media(min-width:1081px) {
-  #scopeHelp { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 15px }
-  #sourceNote { grid-area: 2 / 1 / 3 / 3 }
-  #importPanel { grid-area: 1 / 2; margin: 0 }
-  #importPanel[open] { grid-area: 3 / 1 / 4 / 3; margin-top: 10px }
+  #scopeHelp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; align-items: center }
+  #widthControl { margin: 0 }
+  #sourceNote { grid-area: 2 / 1 / 3 / 4 }
+  #importPanel { grid-area: 1 / 3; margin: 0 }
+  #importPanel[open] { grid-area: 3 / 1 / 4 / 4; margin-top: 10px }
   #importPanel[open] summary { margin-left: auto }
   #replication #policyRows td { padding-block: 7px }
 }

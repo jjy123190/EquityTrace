@@ -96,6 +96,15 @@
    </form>
    <div id="scopeHelp" class="description">
     <span>图外上限取 0% 时假设候选路径完整，缺乏可信上限时填 100%。小数上限请向上取整。</span>
+    <label id="widthControl">早停额外加宽上限
+     <select id="widthLimit" aria-label="早停额外加宽上限">
+      <option value="100">不限</option>
+      <option value="0">0 个百分点</option>
+      <option value="1">1 个百分点</option>
+      <option value="5">5 个百分点</option>
+      <option value="10">10 个百分点</option>
+     </select>
+    </label>
     <p id="sourceNote" hidden></p>
     <details id="importPanel" class="tool-panel">
      <summary>导入自己的持股记录（CSV）</summary>

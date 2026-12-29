@@ -130,8 +130,9 @@ def run_case(c, args, names, disclosure=None, key='custom'):
         c.threshold = int(args.get("threshold", c.threshold))
         budget = int(args.get("budget", full))
         unmodeled_percent = int(args.get("unmodeled", "0"))
+        max_widening_pp = int(args.get('max_widening_pp', '100'))
     except ValueError as err:
-        raise ValueError("阈值、预算和候选图外上限必须是整数") from err
+        raise ValueError("阈值、预算、候选图外上限和早停加宽上限必须是整数") from err
     if not (
         1 <= c.threshold <= 100
         and 0 <= budget <= full
@@ -154,6 +155,7 @@ def run_case(c, args, names, disclosure=None, key='custom'):
             True,
             weights=PROTOCOL["ga"],
             unmodeled_upper=unmodeled_upper,
+            max_widening_pp=max_widening_pp,
         )
     return dict(
         key=key,
@@ -164,6 +166,7 @@ def run_case(c, args, names, disclosure=None, key='custom'):
         threshold=c.threshold,
         budget=budget,
         unmodeled_percent=unmodeled_percent,
+        max_widening_pp=max_widening_pp,
         edges=[vars(e) for e in c.edges],
         routes=routes,
         methods=methods,

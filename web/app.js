@@ -164,6 +164,12 @@ function draw() {
     $('reason').textContent = '图内路径均已确定，图外预留仍使权益区间跨越阈值。';
     $('action').textContent = '请核实候选关系的覆盖范围。';
   }
+  if (s.widening_bound !== undefined) {
+    const widening = +(100 * s.widening_bound / data.unit).toFixed(10);
+    const bound = `此时早停，区间最多额外加宽 ${widening} 个百分点`;
+    if (end) $('reason').textContent += `${bound}。`;
+    else $('reason').textContent = `${bound}，超过设定的 ${data.max_widening_pp} 个百分点，继续核验以缩小区间。`;
+  }
   $('edgeNote').textContent = e ? '高亮行是当前策略选出的下一条证据' : '本轮核验结束';
   $('edges').innerHTML = data.edges.map((e, i) =>
     `<tr class="${s.choice===i?'highlight':''}"><td>${edgeId(i)}</td><td>${escapeHTML(edgeText(e))}</td><td>${e.pct}%</td><td>${data.sources[e.src]}</td><td>${e.cost}</td><td class="${s.seen[i]===1?'ok':s.seen[i]===0?'bad':''}">${['失效','有效'][s.seen[i]]||'待核验'}</td></tr>`
@@ -180,9 +186,15 @@ function draw() {
 }
 
 function compare() {
-  $('compRows').innerHTML = Object.entries(data.methods).reverse().map(([key, r]) =>
-    `<tr class="${key===$('method').value?'highlight':''}"><td><button class="link" data-key="${key}">${data.labels[key]}</button></td><td>${range(r)}</td><td>${r.history.slice(0,-1).map(s=>edgeId(s.choice)).join(' → ') || (r.verdict==='wait'?'预算不足':'无需核验')}</td><td>${r.cost}</td><td>${r.verdict==='wait'?'暂缓判断':labels[r.verdict]}</td></tr>`
-    ).join('');
+  $('compRows').innerHTML = Object.entries(data.methods).reverse().map(([key, r]) => {
+    const checked = r.history.slice(0, -1).map(s => edgeId(s.choice)).join(' → ');
+    const stopped = r.history[0].reachable_low !== undefined;
+    const empty = stopped ? '提前暂缓' : r.verdict === 'wait' ? '无可查记录' : '无需核验';
+    return `<tr class="${key === $('method').value ? 'highlight' : ''}">
+      <td><button class="link" data-key="${key}">${data.labels[key]}</button></td>
+      <td>${range(r)}</td><td>${checked || empty}</td><td>${r.cost}</td>
+      <td>${r.verdict === 'wait' ? '暂缓判断' : labels[r.verdict]}</td></tr>`;
+  }).join('');
 }
 
 function research() {
@@ -396,7 +408,8 @@ $('importForm').onsubmit = async event => {
   $('applyImport').disabled = true;
   $('importError').textContent = '';
   try {
-    const result = await requestImport({...payload, threshold: $('threshold').value, unmodeled: $('unmodeled').value});
+    const result = await requestImport({...payload, threshold: $('threshold').value,
+      unmodeled: $('unmodeled').value, max_widening_pp: $('widthLimit').value});
     if (previous !== version) return;
     customCase = payload;
     let option = $('case').querySelector('[value="custom"]');
@@ -429,7 +442,7 @@ async function load(imported) {
   if (!ok) return;
   const params = new URLSearchParams({case: $('case').value, invalid: $('invalid').value,
     threshold: $('threshold').valueAsNumber, budget: $('budget').valueAsNumber,
-    unmodeled: $('unmodeled').valueAsNumber});
+    unmodeled: $('unmodeled').valueAsNumber, max_widening_pp: $('widthLimit').value});
   try {
     const result = imported || await ($('case').value === 'custom'
       ? requestImport({...customCase, ...Object.fromEntries(params)}) : getJson('/api/run?' + params));
@@ -476,6 +489,7 @@ function setCase(imported) {
 $('case').onchange = () => setCase();
 for (const key of ['budget', 'threshold', 'unmodeled']) $(key).oninput = () => load();
 $('invalid').onchange = () => load();
+$('widthLimit').onchange = () => load();
 $('method').onchange = () => {
   pause();
   index = 0;
@@ -534,6 +548,7 @@ $('export').onclick = () => {
     threshold: data.threshold,
     budget: data.budget,
     unmodeled_percent: data.unmodeled_percent,
+    max_widening_pp: data.max_widening_pp,
     scenario: $('invalid').selectedOptions[0].text,
     method: $('method').value,
     history: current().slice(0, index + 1)

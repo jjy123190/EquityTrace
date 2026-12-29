@@ -377,6 +377,7 @@ def solve(
     unmodeled_upper=0,
     *,
     use_knapsack=True,
+    max_widening_pp=100,
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
@@ -389,6 +390,9 @@ def solve(
         raise ValueError("未知算法")
     if not isinstance(unmodeled_upper, int) or not 0 <= unmodeled_upper <= UNIT:
         raise ValueError("候选图外权益上限必须在0%至100%之间")
+    if type(max_widening_pp) is not int or not 0 <= max_widening_pp <= 100:
+        raise ValueError('早停额外加宽上限必须是0至100之间的整数（百分点）')
+    width_limit = max_widening_pp * (UNIT // 100)
     probs = estimates(case, prior, 0 if method == "raw" else strength)
     order = priority_order(case, routes, method) if rng_order is None else rng_order
     threshold = case.threshold * (UNIT // 100)
@@ -403,14 +407,16 @@ def solve(
         verdict = "yes" if low >= threshold else "no" if high < threshold else "wait"
         feasible = {i for r, _ in left for i in r if case.edges[i].cost + cost <= budget}
         choice = None
-        stop_bounds = None
+        widening_bound = None
         if early_stop and verdict == 'wait' and feasible:
             reachable, unavoidable = budget_bounds(
                 left, case.edges, budget - cost, low, unmodeled_upper, use_knapsack=use_knapsack
             )
             if reachable < threshold <= unavoidable:
-                stop_bounds = (reachable, unavoidable)
-                feasible.clear()
+                # Any continuation leaves width at least Z - Y (Section 3.4).
+                widening_bound = (high - low) - (unavoidable - reachable)
+                if widening_bound <= width_limit:
+                    feasible.clear()
         if verdict == "wait" and feasible:
             if method in EXTRA_METHODS:
                 changes = bound_changes(left)
@@ -437,8 +443,10 @@ def solve(
                     low=low, high=high, cost=cost, seen=dict(seen), verdict=verdict, choice=choice
                 )
             )
-            if stop_bounds is not None:
-                history[-1].update(reachable_low=reachable, unavoidable_high=unavoidable)
+            if widening_bound is not None:
+                history[-1]['widening_bound'] = widening_bound
+                if choice is None:
+                    history[-1].update(reachable_low=reachable, unavoidable_high=unavoidable)
             if choice is not None and method in EXTRA_METHODS:
                 rise, drop = changes[choice]
                 history[-1].update(

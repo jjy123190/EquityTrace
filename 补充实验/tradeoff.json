@@ -1,0 +1,259 @@
+{
+  "batch_4": {
+    "n": 1600,
+    "decided": 1221,
+    "baseline": 15798,
+    "limits": [
+      {
+        "limit_pp": 0,
+        "saved": 0,
+        "saved_percent": 0.0,
+        "mean_saving_ci95": [
+          0.0,
+          0.0
+        ],
+        "stopped": 0,
+        "wider": 0,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.0,
+        "mean_all_pp": 0.0,
+        "max_pp": 0.0,
+        "max_id": "test-3113-1-4"
+      },
+      {
+        "limit_pp": 1,
+        "saved": 51,
+        "saved_percent": 0.3228256741359666,
+        "mean_saving_ci95": [
+          0.01937,
+          0.04562
+        ],
+        "stopped": 41,
+        "wider": 13,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.01440829387757256,
+        "mean_all_pp": 0.0034129646122500004,
+        "max_pp": 0.9605798496,
+        "max_id": "shift-3349-0-1"
+      },
+      {
+        "limit_pp": 5,
+        "saved": 254,
+        "saved_percent": 1.6077984555006963,
+        "mean_saving_ci95": [
+          0.11375,
+          0.21063
+        ],
+        "stopped": 127,
+        "wider": 63,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.2209724988453826,
+        "mean_all_pp": 0.052342860664,
+        "max_pp": 2.9328,
+        "max_id": "test-3461-22-2"
+      },
+      {
+        "limit_pp": 10,
+        "saved": 430,
+        "saved_percent": 2.721863527028738,
+        "mean_saving_ci95": [
+          0.20062,
+          0.34187
+        ],
+        "stopped": 187,
+        "wider": 102,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.755786454651715,
+        "mean_all_pp": 0.179026916445625,
+        "max_pp": 9.2016,
+        "max_id": "test-3587-14-5"
+      },
+      {
+        "limit_pp": 100,
+        "saved": 786,
+        "saved_percent": 4.9753133308013675,
+        "mean_saving_ci95": [
+          0.39,
+          0.59813
+        ],
+        "stopped": 272,
+        "wider": 165,
+        "over_10_pp": 56,
+        "mean_wait_pp": 3.474118123880475,
+        "mean_all_pp": 0.8229317305941876,
+        "max_pp": 39.61242,
+        "max_id": "test-3461-13-4"
+      }
+    ]
+  },
+  "batch_5": {
+    "n": 1600,
+    "decided": 1212,
+    "baseline": 16286,
+    "limits": [
+      {
+        "limit_pp": 0,
+        "saved": 0,
+        "saved_percent": 0.0,
+        "mean_saving_ci95": [
+          0.0,
+          0.0
+        ],
+        "stopped": 0,
+        "wider": 0,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.0,
+        "mean_all_pp": 0.0,
+        "max_pp": 0.0,
+        "max_id": "test-4113-0-3"
+      },
+      {
+        "limit_pp": 1,
+        "saved": 91,
+        "saved_percent": 0.5587621269802284,
+        "mean_saving_ci95": [
+          0.03438,
+          0.08313
+        ],
+        "stopped": 63,
+        "wider": 31,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.038362195628608244,
+        "mean_all_pp": 0.0093028324399375,
+        "max_pp": 0.9116,
+        "max_id": "test-4587-11-2"
+      },
+      {
+        "limit_pp": 5,
+        "saved": 312,
+        "saved_percent": 1.9157558639322116,
+        "mean_saving_ci95": [
+          0.145,
+          0.24625
+        ],
+        "stopped": 157,
+        "wider": 76,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.23209042106417527,
+        "mean_all_pp": 0.056281927108062506,
+        "max_pp": 4.9068,
+        "max_id": "test-4461-1-5"
+      },
+      {
+        "limit_pp": 10,
+        "saved": 487,
+        "saved_percent": 2.9902984158172665,
+        "mean_saving_ci95": [
+          0.23187,
+          0.38875
+        ],
+        "stopped": 204,
+        "wider": 103,
+        "over_10_pp": 0,
+        "mean_wait_pp": 0.526655310126031,
+        "mean_all_pp": 0.12771391270556248,
+        "max_pp": 6.859128,
+        "max_id": "test-4113-11-3"
+      },
+      {
+        "limit_pp": 100,
+        "saved": 826,
+        "saved_percent": 5.071840844897458,
+        "mean_saving_ci95": [
+          0.40375,
+          0.63062
+        ],
+        "stopped": 286,
+        "wider": 152,
+        "over_10_pp": 42,
+        "mean_wait_pp": 2.830299047855928,
+        "mean_all_pp": 0.6863475191050625,
+        "max_pp": 36.4767,
+        "max_id": "test-4227-21-4"
+      }
+    ]
+  },
+  "pages": {
+    "n": 456,
+    "fewer_edges": 31,
+    "fewer_pages": 9,
+    "before_edges": 1044,
+    "after_edges": 1013,
+    "before_pages": 581,
+    "after_pages": 572
+  },
+  "by_filing": {
+    "unicom2024": {
+      "n": 48,
+      "fewer_edges": 5,
+      "fewer_pages": 3,
+      "before_edges": 129,
+      "after_edges": 124,
+      "before_pages": 48,
+      "after_pages": 45
+    },
+    "unicom2025": {
+      "n": 48,
+      "fewer_edges": 5,
+      "fewer_pages": 3,
+      "before_edges": 129,
+      "after_edges": 124,
+      "before_pages": 48,
+      "after_pages": 45
+    },
+    "airchina2025": {
+      "n": 24,
+      "fewer_edges": 1,
+      "fewer_pages": 1,
+      "before_edges": 35,
+      "after_edges": 34,
+      "before_pages": 52,
+      "after_pages": 51
+    },
+    "ceair2025": {
+      "n": 40,
+      "fewer_edges": 3,
+      "fewer_pages": 1,
+      "before_edges": 77,
+      "after_edges": 74,
+      "before_pages": 89,
+      "after_pages": 88
+    },
+    "cosco2025": {
+      "n": 64,
+      "fewer_edges": 2,
+      "fewer_pages": 0,
+      "before_edges": 61,
+      "after_edges": 59,
+      "before_pages": 88,
+      "after_pages": 88
+    },
+    "sinotrans2025": {
+      "n": 56,
+      "fewer_edges": 5,
+      "fewer_pages": 0,
+      "before_edges": 140,
+      "after_edges": 135,
+      "before_pages": 152,
+      "after_pages": 152
+    },
+    "coscodev2025": {
+      "n": 40,
+      "fewer_edges": 2,
+      "fewer_pages": 1,
+      "before_edges": 37,
+      "after_edges": 35,
+      "before_pages": 36,
+      "after_pages": 35
+    },
+    "cmb2025": {
+      "n": 136,
+      "fewer_edges": 8,
+      "fewer_pages": 0,
+      "before_edges": 436,
+      "after_edges": 428,
+      "before_pages": 68,
+      "after_pages": 68
+    }
+  }
+}

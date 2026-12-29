@@ -536,8 +536,33 @@ def check_import():
     print('Checked CSV import and replay with decimal precision, graph and schema validation.')
 
 
+def check_width_limit():
+    # With one unit left, the joint case cannot be decided, but its interval can shrink.
+    query = dict(case='joint', threshold='25', budget='3')
+    original = inference(query)['methods']
+    capped = inference(dict(query, max_widening_pp='5'))['methods']
+    point = UNIT // 100
+    for method, base in [('guarded', 'decisive'), ('gain_stop', 'gain')]:
+        early = original[method]
+        assert early['cost'] == 2 and early['verdict'] == 'wait'
+        assert early['history'][-1]['widening_bound'] == 168 * point // 10
+        continued = capped[method]
+        assert continued['history'][2]['choice'] is not None
+        assert continued['cost'] == 3 and continued['low'] == 84 * point // 10
+        for field in ('cost', 'low', 'high', 'verdict'):
+            assert continued[field] == original[base][field]
+    for invalid in ('-1', '101', '1.5'):
+        try:
+            inference(dict(query, max_widening_pp=invalid))
+        except ValueError:
+            continue
+        raise AssertionError('Invalid widening limit accepted')
+    print('Verified the interval-widening limit for both early-stopping strategies.')
+
+
 def check():
     check_import()
+    check_width_limit()
     total = 0
     for key in ["demo", "joint", "near"]:
         case = load_example(key, False)

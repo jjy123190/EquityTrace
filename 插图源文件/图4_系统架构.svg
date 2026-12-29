@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 558" role="img" aria-labelledby="title desc">
+  <title id="title">EquityTrace 系统架构</title>
+  <desc id="desc">浏览器分别调用 Python 后端的股权核验与证据检索服务。核验服务读取持股记录和来源统计，检索服务读取年报和原句索引。用户核实披露后可通过持股表录入证据。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', 'SimHei', sans-serif; text-anchor: middle; fill: #151515; font-size: 32px; }
+      .role { font-weight: 600; font-size: 33px; }
+      .node { fill: #fff; stroke: #242424; stroke-width: 3; }
+      .flow { stroke: #202020; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .note { font-size: 29px; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="7" orient="auto" refX="7.8" refY="3.5">
+      <path fill="#202020" d="M0 0L8 3.5L0 7Z"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="558" fill="white"/>
+  <rect x="30" y="30" width="940" height="75" fill="#efefef" stroke="#202020" stroke-width="3"/>
+  <text x="500" y="79" class="role">浏览器　持股图与区间回放　／　年报原文核对</text>
+  <path class="flow" d="M73 106V207"/>
+  <path class="flow" d="M435 207V106"/>
+  <path class="flow" d="M565 106V207"/>
+  <path class="flow" d="M927 207V106"/>
+  <text x="164" y="166" class="note">图与预算</text>
+  <text x="340" y="166" class="note">核验轨迹</text>
+  <text x="637" y="166" class="note">问句</text>
+  <text x="824" y="166" class="note">原句与页码</text>
+  <rect class="node" x="30" y="208" width="448" height="153"/>
+  <rect class="node" x="522" y="208" width="448" height="153"/>
+  <text x="254" y="253" class="role">核验引擎</text>
+  <text x="254" y="298">路径枚举与选边</text>
+  <text x="254" y="339">更新区间与检查早停</text>
+  <text x="746" y="253" class="role">检索服务</text>
+  <text x="746" y="298">按词项相似度排序</text>
+  <text x="746" y="339">核对主体、方向与年份</text>
+  <path class="flow" d="M254 456V363"/>
+  <path class="flow" d="M746 456V363"/>
+  <text x="500" y="419" class="note">Python 后端</text>
+  <rect class="node" x="30" y="456" width="448" height="72"/>
+  <rect class="node" x="522" y="456" width="448" height="72"/>
+  <text x="254" y="503">持股记录与来源统计</text>
+  <text x="746" y="503">年报原件与披露索引</text>
+</svg>
