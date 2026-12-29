@@ -16,7 +16,22 @@ from supplement import HOLDOUT_SEEDS, REPLICATION_SEEDS
 
 RESULTS = Path(__file__).resolve().parent / 'results'
 FRESH = (3113, 3227, 3349, 3461, 3587)
-STRATEGIES = ('mass', 'mass_per_cost', 'immediate', 'ga', 'gain', 'decision_first', 'decisive', 'guarded')
+ORIGINAL = ('mass', 'mass_per_cost', 'immediate', 'ga', 'gain', 'decision_first', 'decisive')
+STOP_PAIRS = (('gain', 'gain_stop'), ('decisive', 'guarded'))
+STRATEGIES = ORIGINAL + ('gain_stop', 'guarded')
+
+
+def check_pairs(row):
+    for base, stopped in STOP_PAIRS:
+        assert row[stopped] == row[base]
+        assert row[stopped + '_cost'] <= row[base + '_cost'] <= row['budget']
+        assert row[stopped + '_width'] >= row[base + '_width']
+        if row[base]:
+            assert row[stopped + '_cost'] == row[base + '_cost']
+            assert row[stopped + '_width'] == row[base + '_width']
+    assert row['decisive'] >= row['gain']
+    if row['gain']:
+        assert row['guarded_cost'] <= row['gain_cost']
 
 
 def evaluate_graph(task):
@@ -36,26 +51,19 @@ def evaluate_graph(task):
             assert result['low'] <= truth <= result['high'] and result['cost'] <= budget
             row[method] = int(result['verdict'] != 'wait')
             row[method + '_cost'] = result['cost']
-            if method in ('decisive', 'guarded'):
+            if method in ('gain', 'gain_stop', 'decisive', 'guarded'):
                 row[method + '_width'] = result['high'] - result['low']
-        assert row['guarded'] == row['decisive'] >= row['gain']
-        assert row['guarded_cost'] <= row['decisive_cost']
-        if row['guarded']:
-            assert row['guarded_cost'] == row['decisive_cost']
-            assert row['guarded_width'] == row['decisive_width']
-        if row['gain']:
-            assert row['guarded_cost'] <= row['gain_cost']
-        assert row['guarded_width'] >= row['decisive_width']
+        check_pairs(row)
         rows.append(row)
     return rows
 
 
-def savings_interval(rows, *, baseline='decisive_cost'):
+def savings_interval(rows, *, baseline='decisive_cost', comparison='guarded_cost'):
     # Resample whole graphs within each batch and distribution, retaining all eight paired outcomes.
     cells = defaultdict(lambda: defaultdict(list))
     for r in rows:
         groups = cells[r['batch'], r['split']]
-        groups[r['seed'], r['graph']].append(r[baseline] - r['guarded_cost'])
+        groups[r['seed'], r['graph']].append(r[baseline] - r[comparison])
     strata = [[sum(group) for group in groups.values()] for groups in cells.values()]
     rng = random.Random(8821)
     estimates = sorted(sum(sum(rng.choices(cell, k=len(cell))) for cell in strata) / len(rows)
@@ -72,8 +80,19 @@ def summarize(rows):
                                cost=sum(r[method + '_cost'] for r in rows))
     stopped = [r for r in rows if r['guarded_cost'] < r['decisive_cost']]
     savings = methods['decisive']['cost'] - methods['guarded']['cost']
+    no_priority = methods['gain']['cost'] - methods['gain_stop']['cost']
+    factorial = dict(
+        stopping_without_priority=no_priority,
+        stopping_with_priority=savings,
+        priority_without_stopping=methods['gain']['cost'] - methods['decisive']['cost'],
+        priority_with_stopping=methods['gain_stop']['cost'] - methods['guarded']['cost'],
+        interaction=no_priority - savings,
+        stopping_without_priority_ci95=savings_interval(rows, baseline='gain_cost', comparison='gain_stop_cost'),
+        priority_without_stopping_ci95=savings_interval(rows, baseline='gain_cost', comparison='decisive_cost'),
+        graphs_saving=len({(r['batch'], r['split'], r['seed'], r['graph']) for r in stopped}),
+    )
     return dict(n=len(rows), methods=methods, earlier_stops=len(stopped), saved=savings,
-                mean_saving=savings / len(rows), saving_ci95=savings_interval(rows),
+                mean_saving=savings / len(rows), saving_ci95=savings_interval(rows), factorial=factorial,
                 width_increase_pp=mean(r['guarded_width'] - r['decisive_width'] for r in rows) * 100 / UNIT)
 
 
@@ -95,16 +114,12 @@ def validate(rows, cfg):
     saved = {r['id']: r for r in archive['trials']}
     for row in rows:
         assert row['id'] == f"{row['split']}-{row['seed']}-{row['graph']}-{row['query']}"
-        assert row['guarded'] == row['decisive'] >= row['gain']
-        assert row['guarded_cost'] <= row['decisive_cost'] <= row['budget']
-        assert row['guarded_width'] >= row['decisive_width']
-        if row['guarded']:
-            assert row['guarded_cost'] == row['decisive_cost']
+        check_pairs(row)
         if row['batch'] == 4:
             continue
         old = saved.pop(row['id'])
         assert old['truth'] == row['truth'] and old['budget'] == row['budget']
-        for method in STRATEGIES[:-1]:
+        for method in ORIGINAL:
             assert row[method] == old[method]['correct']
             assert row[method + '_cost'] == old[method]['cost']
     assert not saved

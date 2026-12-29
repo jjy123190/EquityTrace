@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from dataclasses import replace
 from collections import defaultdict
 from engine import Case, Edge, METHODS, UNIT, paths, reference, solve, demo, sample, budget_bounds
-from server import INTERACTIVE, PROTOCOL as cfg, budget_report, load_example, replication_report
+from server import CSV_FIELDS, INTERACTIVE, PROTOCOL as cfg, budget_report, inference, load_example, replication_report
 from supplement import aggregate, decompose, HOLDOUT_SEEDS, REPLICATION_SEEDS
 from decision_audit import audit as audit_policy_ceiling
 from external_audit import audit_disclosures
@@ -456,7 +456,8 @@ def check_knapsack_example():
 
 
 def check_filing_costs(original):
-    panel = filing_costs.audit(cfg)
+    stress_rows = []
+    panel = filing_costs.audit(cfg, stress_rows)
     assert panel == json.loads((ROOT / 'results/filing_costs.json').read_text(encoding='utf8'))
     assert len(panel['graphs']) == 8 and len({g['company'] for g in panel['graphs']}) == 7
     assert sum(s['n'] for s in panel['summaries']) == 456
@@ -476,6 +477,16 @@ def check_filing_costs(original):
     assert panel['fresh']['deferred']['n'] == 379
     assert panel['fresh']['deferred']['costs']['decisive'] == 5726
     assert panel['fresh']['deferred']['costs']['guarded'] == 4940
+    with (ROOT / 'results/filing_stress.csv').open(encoding='utf8', newline='') as stream:
+        for actual, saved in zip(stress_rows, csv.DictReader(stream), strict=True):
+            assert {k: str(v) for k, v in actual.items()} == saved
+    stress = panel['stress']['total']
+    assert (stress['edge_thresholds'], stress['flips'], stress['n']) == (114, 36, 4264)
+    assert (stress['decided'], stress['stopped'], stress['saved']) == (3401, 215, 215)
+    for row in stress_rows:
+        assert row['gain_verdict'] == row['verdict']
+        assert row['gain_cost'] == row['before'] and row['gain_stop_cost'] == row['after']
+    print('Verified 4,264 single-failure replays across 114 edge-threshold pairs.')
     print('Verified 456 paired replays on eight filing graphs, 39 rejection witnesses and the coverage case.')
 
 
@@ -484,6 +495,10 @@ def check_extensions():
         rows = [{key: val if key in ('id', 'split') else int(val) for key, val in row.items()}
                 for row in csv.DictReader(stream)]
     policy_eval.validate(rows, cfg)
+    fresh = [r for r in rows if r['batch'] == 4]
+    assert all(r['gain'] == r['decisive'] for r in fresh)
+    assert sum(r['gain_stop_cost'] for r in fresh) == 15041
+    assert sum(r['guarded_width'] > r['decisive_width'] for r in fresh) == 165
     stopping_study.verify(rows, cfg)
     check_knapsack_example()
     replay = filings.audit(cfg)
@@ -500,7 +515,29 @@ def check_extensions():
     print('Verified 6,400 paired cases, 198 external text-retrieval questions and two Unicom disclosures.')
 
 
+def check_import():
+    header = ','.join(CSV_FIELDS) + '\n'
+    rows = '甲,乙,50,1,公告摘录,1\n乙,丙,50,1,年报摘录,1\n'
+    query = dict(start='甲', target='丙', csv=header + rows)
+    imported = inference(query, imported=True)
+    assert imported['names']['P'] == '甲' and imported['names']['T'] == '丙'
+    assert imported['methods'].keys() == INTERACTIVE.keys()
+    assert all(r['low'] == UNIT // 4 and r['verdict'] == 'yes' for r in imported['methods'].values())
+    failed = inference(dict(query, csv=header + rows.replace('年报摘录,1', '年报摘录,0')), imported=True)
+    assert all(r['verdict'] == 'no' for r in failed['methods'].values())
+    for malformed in [rows, header, header + rows * 2, header + rows + '丙,甲,1,1,公告摘录,1',
+                      header + rows.replace('50,1,公告', '50,0,公告'), header + rows.replace('乙,丙', '乙,丁'),
+                      header + rows.replace('50,1,', '33.333333,1,')]:
+        try:
+            inference(dict(query, csv=malformed), imported=True)
+        except ValueError:
+            continue
+        raise AssertionError('Invalid import accepted')
+    print('Checked CSV import and replay with decimal precision, graph and schema validation.')
+
+
 def check():
+    check_import()
     total = 0
     for key in ["demo", "joint", "near"]:
         case = load_example(key, False)
@@ -521,8 +558,10 @@ def check():
                         adaptive = a
                     if m == 'decisive':
                         guarded = a
-                    if m == 'guarded':
-                        assert a['verdict'] == guarded['verdict'] and a['cost'] <= guarded['cost']
+                    if m in ('gain_stop', 'guarded'):
+                        base = adaptive if m == 'gain_stop' else guarded
+                        assert a['verdict'] == base['verdict'] and a['cost'] <= base['cost']
+                        assert a['history'][:-1] == base['history'][:a['checks']]
                         final = a['history'][-1]
                         if 'reachable_low' in final:
                             check_stop_bounds(c, routes, final, b - a['cost'])

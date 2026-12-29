@@ -1,7 +1,9 @@
 """Local, read-only interactive replay and fresh budgeted inference."""
 
 import csv
+import io
 import json
+import re
 from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,7 +26,8 @@ from evidence_rag import (
 
 ROOT = Path(__file__).resolve().parent
 PROTOCOL = json.loads((ROOT / "results/protocol.json").read_text(encoding="utf8"))
-INTERACTIVE = METHODS | EXTRA_METHODS | {'guarded': '双向必判＋早停'}
+INTERACTIVE = METHODS | EXTRA_METHODS | {'gain_stop': '自适应校准＋早停', 'guarded': '双向必判＋早停'}
+CSV_FIELDS = ['股东', '被投资企业', '持股比例(%)', '核验成本', '来源类型', '有效状态']
 EXAMPLES = {
     "demo": (
         "恒通科技 · 双路径",
@@ -70,24 +73,74 @@ def load_example(key, invalid):
     return Case(key, [Edge(*x) for x in edges], out, [(5, 5), (4, 5), (4, 5), (2, 5)])
 
 
-def inference(args):
+def imported_case(args):
+    if not isinstance(args, dict) or not all(isinstance(v, str) for v in args.values()):
+        raise ValueError('请用文本提交 CSV 和查询参数')
+    start = args.get('start', '').strip()
+    target = args.get('target', '').strip()
+    if not start or not target or start == target:
+        raise ValueError('请指定不同的查询股东和目标企业')
+    names = {'P': start, 'T': target}
+    ids = {start: 'P', target: 'T'}
+    rows = csv.reader(io.StringIO(args.get('csv', '').lstrip('\ufeff'), newline=''), strict=True)
+    if next(rows, []) != CSV_FIELDS:
+        raise ValueError('请保留示例的六列表头，并使用英文逗号分隔')
+    edges, outcomes = [], []
+    for fields in rows:
+        if not fields:
+            continue
+        if len(edges) >= 20:
+            raise ValueError('一次最多导入 20 条持股记录')
+        if len(fields) != len(CSV_FIELDS):
+            raise ValueError(f'第 {rows.line_num} 行应有六列')
+        a, b, pct, cost, src, valid = (value.strip() for value in fields)
+        for name in (a, b):
+            if not 1 <= len(name) <= 60 or not name.isprintable():
+                raise ValueError(f'第 {rows.line_num} 行的主体名称须为 1 至 60 个可打印字符')
+            if name not in ids:
+                ids[name] = f'N{len(ids) - 1}'
+                names[ids[name]] = name
+        if not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,6})?', pct) or not 0 < float(pct) <= 100:
+            raise ValueError(f'第 {rows.line_num} 行的百分数须大于 0 且不超过 100，最多六位小数')
+        if not re.fullmatch(r'[1-9][0-9]{0,3}', cost):
+            raise ValueError(f'第 {rows.line_num} 行的核验成本须为 1 至 9999 的整数')
+        if src not in SOURCES or valid not in ('0', '1'):
+            raise ValueError(f'第 {rows.line_num} 行请检查来源类型和有效状态（1 或 0）')
+        edges.append(Edge(ids[a], ids[b], float(pct), int(cost), SOURCES.index(src)))
+        outcomes.append(int(valid))
+    return Case('custom', edges, outcomes, [(0, 0)] * len(SOURCES)), names
+
+
+def inference(args, *, imported=False):
+    if imported:
+        c, names = imported_case(args)
+        return run_case(c, args, names)
     key = args.get("case", "demo")
     if args.get("invalid", "0") not in ("0", "1"):
         raise ValueError("请选择原始记录或关键边失效")
     c = load_example(key, args.get("invalid") == "1")
+    disclosure = unicom.source(key) if key in unicom.REPORTS else None
+    names = unicom.NAMES if disclosure else EXAMPLES[key][1]
+    return run_case(c, args, names, disclosure, key)
+
+
+def run_case(c, args, names, disclosure=None, key='custom'):
+    full = sum(e.cost for e in c.edges)
     try:
         c.threshold = int(args.get("threshold", c.threshold))
-        budget = int(args.get("budget", sum(e.cost for e in c.edges)))
+        budget = int(args.get("budget", full))
         unmodeled_percent = int(args.get("unmodeled", "0"))
     except ValueError as err:
         raise ValueError("阈值、预算和候选图外上限必须是整数") from err
     if not (
         1 <= c.threshold <= 100
-        and 0 <= budget <= sum(e.cost for e in c.edges)
+        and 0 <= budget <= full
         and 0 <= unmodeled_percent <= 100
     ):
         raise ValueError("请检查阈值、核验预算或候选图外权益上限")
     routes = paths(c)
+    if not routes:
+        raise ValueError('查询股东与目标企业之间没有持股路径，请核对名称和方向')
     unmodeled_upper = unmodeled_percent * (UNIT // 100)
     methods = {}
     for name in INTERACTIVE:
@@ -102,10 +155,9 @@ def inference(args):
             weights=PROTOCOL["ga"],
             unmodeled_upper=unmodeled_upper,
         )
-    disclosure = unicom.source(key) if key in unicom.REPORTS else None
     return dict(
         key=key,
-        names=unicom.NAMES if disclosure else EXAMPLES[key][1],
+        names=names,
         sources=['公告摘录', '联通年报第3页'] if disclosure else SOURCES,
         disclosure=disclosure,
         unit=UNIT,
@@ -253,6 +305,21 @@ def replication_report():
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if urlsplit(self.path).path != '/api/import':
+            self.send_error(404)
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 65536:
+                raise ValueError('请提交不超过 64 KB 的请求')
+            payload = json.loads(self.rfile.read(length).decode('utf8'))
+            self.send_json(inference(payload, imported=True))
+        except (csv.Error, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+            self.send_json({'error': '请检查 UTF-8 编码、CSV 引号及请求格式'}, 400)
+        except ValueError as err:
+            self.send_json({'error': str(err)}, 400)
+
     def do_GET(self):
         url = urlsplit(self.path)
         try:
@@ -309,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
                                 'application/json', 'supplement.json')
             elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv",
-                             "/policy_pairs.csv", "/early_stop_pairs.csv"):
+                             "/policy_pairs.csv", "/early_stop_pairs.csv", "/filing_stress.csv"):
                 name = url.path[1:]
                 self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)
             elif url.path == "/api/research":

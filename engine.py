@@ -72,14 +72,10 @@ def paths(case):
         if any(case.edges[index].b in can_reach_target for index in out[node]):
             can_reach_target.add(node)
 
-    relevant = {
-        index
-        for index, edge in enumerate(case.edges)
-        if edge.a in reachable and edge.b in can_reach_target
-    }
     relevant_out = defaultdict(list)
-    for index in sorted(relevant):
-        relevant_out[case.edges[index].a].append(index)
+    for index, edge in enumerate(case.edges):
+        if edge.a in reachable and edge.b in can_reach_target:
+            relevant_out[edge.a].append(index)
 
     longest = {case.start: 0}
     for node in order:
@@ -384,9 +380,11 @@ def solve(
 ):
     if method == "ga" and weights is None:
         raise ValueError("遗传排序需要验证集选定的权重")
-    early_stop = method == 'guarded'
-    if early_stop:
+    early_stop = method in ('gain_stop', 'guarded')
+    if method == 'guarded':
         method = 'decisive'
+    elif method == 'gain_stop':
+        method = 'gain'
     if method not in METHODS and method not in EXTRA_METHODS:
         raise ValueError("未知算法")
     if not isinstance(unmodeled_upper, int) or not 0 <= unmodeled_upper <= UNIT:

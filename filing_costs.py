@@ -6,6 +6,7 @@ from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import filings
 import unicom
@@ -54,16 +55,16 @@ def disclosed_graphs():
         yield case, filing['company'], filing['pages']
 
 
-def replay_grid(case, cfg):
+def replay_grid(case, cfg, policies=('decisive', 'guarded')):
     routes = paths(case)
     truth = reference(case)
-    assert truth == sum(weight for _, weight in routes)
+    assert truth == sum(weight for route, weight in routes if all(case.outcome[i] for i in route))
     limit = sum(e.cost for e in case.edges)
     expected = 'yes' if truth >= case.threshold * (UNIT // 100) else 'no'
     rows = []
     for budget in range(1, limit + 1):
         before, after = [solve(case, routes, policy, budget, cfg['prior'], cfg['strength'], True)
-                         for policy in ('decisive', 'guarded')]
+                         for policy in policies]
         assert before['verdict'] == after['verdict']
         assert after['verdict'] in ('wait', expected)
         assert after['cost'] <= before['cost'] <= budget
@@ -141,8 +142,42 @@ def cost_breakdown():
     return values
 
 
-def audit(cfg):
+def single_failures(case, cfg, pricing):
+    """Flip one hidden state at a time, keeping candidate records and their IDs fixed."""
+    threshold = case.threshold * (UNIT // 100)
+    original = reference(case)
+    for index in range(len(case.edges)):
+        outcomes = list(case.outcome)
+        outcomes[index] = 0
+        changed = replace(case, outcome=outcomes)
+        truth = reference(changed)
+        adaptive = replay_grid(changed, cfg, ('gain', 'gain_stop'))
+        priority = replay_grid(changed, cfg)
+        for base, result in zip(adaptive, priority, strict=True):
+            assert base['budget'] == result['budget']
+            if base['verdict'] != 'wait':
+                assert result['verdict'] == base['verdict'] and result['before'] <= base['before']
+            yield dict(key=case.key, failed_edge=index + 1, threshold=case.threshold, pricing=pricing,
+                       truth=truth, flipped=int(truth < threshold <= original), budget=result['budget'],
+                       gain_verdict=base['verdict'], gain_cost=base['before'], gain_stop_cost=base['after'],
+                       verdict=result['verdict'], before=result['before'], after=result['after'],
+                       lower=result['lower'], upper=result['upper'],
+                       before_lower=result['before_lower'], before_upper=result['before_upper'])
+
+
+def stress_summary(rows):
+    trials = {(r['key'], r['failed_edge'], r['threshold']) for r in rows}
+    flips = {(r['key'], r['failed_edge'], r['threshold']) for r in rows if r['flipped']}
+    return dict(edge_thresholds=len(trials), flips=len(flips), **summarize(rows),
+                gain_decided=sum(r['gain_verdict'] != 'wait' for r in rows),
+                gain_cost=sum(r['gain_cost'] for r in rows),
+                gain_stop_cost=sum(r['gain_stop_cost'] for r in rows))
+
+
+def audit(cfg, stress_rows=None):
     graphs = []
+    if stress_rows is None:
+        stress_rows = []
     for case, company, pages in disclosed_graphs():
         groups = []
         for threshold in THRESHOLDS:
@@ -151,11 +186,13 @@ def audit(cfg):
                          for edge in case.edges]
                 current = replace(case, edges=edges, threshold=threshold)
                 rows = replay_grid(current, cfg)
+                stress_rows.extend(single_failures(current, cfg, label))
                 group = dict(threshold=threshold, pricing=label, runs=rows, **summarize(rows))
                 if label == 'uniform' and threshold == 50 and case.key not in EXTRA:
                     group['witnesses'] = check_original_steps(case, rows)
                 groups.append(group)
-        graphs.append(dict(key=case.key, company=company, year=int(case.key[-4:]), pages=pages,
+        entities = unicom.NAMES if case.key in unicom.REPORTS else (filings.REPORTS | EXTRA)[case.key]['entities']
+        graphs.append(dict(key=case.key, company=company, year=int(case.key[-4:]), pages=pages, entities=entities,
                            local=f'/sources/{case.key}.pdf', percent=100 * reference(case) / UNIT,
                            paths_percent=[w * 100 / UNIT for _, w in paths(case)],
                            links=[[e.a, e.b, e.pct] for e in case.edges], groups=groups))
@@ -163,13 +200,26 @@ def audit(cfg):
     for index, group in enumerate(graphs[0]['groups']):
         rows = [r for graph in graphs for r in graph['groups'][index]['runs']]
         summaries.append(dict(threshold=group['threshold'], pricing=group['pricing'], **summarize(rows)))
-    return dict(graphs=graphs, summaries=summaries, missing=missing_links(cfg), fresh=cost_breakdown())
+    stress_groups = []
+    for threshold in THRESHOLDS:
+        for label in COSTS:
+            subset = [r for r in stress_rows if r['threshold'] == threshold and r['pricing'] == label]
+            stress_groups.append(dict(threshold=threshold, pricing=label, **stress_summary(subset)))
+    stress = dict(groups=stress_groups, total=stress_summary(stress_rows))
+    return dict(graphs=graphs, summaries=summaries, missing=missing_links(cfg), fresh=cost_breakdown(), stress=stress)
 
 
 if __name__ == '__main__':
     config = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
-    report = audit(config)
+    details = []
+    report = audit(config, details)
+    with NamedTemporaryFile('w', encoding='utf8', newline='', dir=RESULTS, delete=False) as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(details[0]))
+        writer.writeheader()
+        writer.writerows(details)
+    Path(stream.name).replace(RESULTS / 'filing_stress.csv')
     dump(RESULTS / 'filing_costs.json', report)
     for row in report['summaries']:
         print(row)
     print(report['missing'], report['fresh'])
+    print(report['stress'])

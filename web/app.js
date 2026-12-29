@@ -47,6 +47,24 @@ const compactLayouts = {
 };
 
 function graph(s) {
+  $('diagram').classList.toggle('imported', data.key === 'custom');
+  $('diagramTitle').textContent = data.key === 'custom' ? '持股路径与证据编号' : '持股关系图';
+  if (data.key === 'custom') {
+    $('diagram').replaceChildren();
+    for (const [route] of data.routes) {
+      const line = document.createElement('div');
+      line.append(data.names.P);
+      for (const i of route) {
+        const edge = data.edges[i];
+        const tag = document.createElement('strong');
+        tag.className = i === s.choice ? 'focus' : ['bad', 'ok'][s.seen[i]] || '';
+        tag.textContent = `${edgeId(i)} · ${edge.pct}% →`;
+        line.append(tag, data.names[edge.b]);
+      }
+      $('diagram').append(line);
+    }
+    return;
+  }
   const compact = $('diagram').clientWidth < 550;
   const places = (compact ? compactLayouts : layouts)[data.disclosure ? 'unicom' : data.key];
   const box = compact ? `0 0 340 ${places.T[1] + 30}` : '0 0 748 268';
@@ -148,10 +166,10 @@ function draw() {
   }
   $('edgeNote').textContent = e ? '高亮行是当前策略选出的下一条证据' : '本轮核验结束';
   $('edges').innerHTML = data.edges.map((e, i) =>
-    `<tr class="${s.choice===i?'highlight':''}"><td>${edgeId(i)}</td><td>${edgeText(e)}</td><td>${e.pct}%</td><td>${data.sources[e.src]}</td><td>${e.cost}</td><td class="${s.seen[i]===1?'ok':s.seen[i]===0?'bad':''}">${['失效','有效'][s.seen[i]]||'待核验'}</td></tr>`
+    `<tr class="${s.choice===i?'highlight':''}"><td>${edgeId(i)}</td><td>${escapeHTML(edgeText(e))}</td><td>${e.pct}%</td><td>${data.sources[e.src]}</td><td>${e.cost}</td><td class="${s.seen[i]===1?'ok':s.seen[i]===0?'bad':''}">${['失效','有效'][s.seen[i]]||'待核验'}</td></tr>`
     ).join('');
   $('routes').innerHTML = data.routes.map(([r, w]) =>
-    `<div class="route"><span>${[data.names.P,...r.map(i=>data.names[data.edges[i].b])].join(' → ')}</span><b>${percent(w)} · ${r.some(i=>s.seen[i]===0)?'已排除':r.every(i=>s.seen[i])?'已确认':'待核验'}</b></div>`
+    `<div class="route"><span>${escapeHTML([data.names.P,...r.map(i=>data.names[data.edges[i].b])].join(' → '))}</span><b>${percent(w)} · ${r.some(i=>s.seen[i]===0)?'已排除':r.every(i=>s.seen[i])?'已确认':'待核验'}</b></div>`
     ).join('');
   $('run').disabled = list.length === 1;
   if (list.length === 1) {
@@ -191,6 +209,7 @@ function pause() {
 
 function selectPage(name) {
   pause();
+  if (view === 'replication' && name !== view) pauseTiming();
   view = name;
   const interactive = name === 'work' || name === 'compare';
   for (const el of document.querySelectorAll('nav button')) {
@@ -214,10 +233,11 @@ function selectPage(name) {
   $('tag').textContent = {
     audit: '同题对照 · 逐边失效',
     research: '合成图谱 · 5 个随机种子',
-    budgetReview: '论文表 2 · 图 4',
+    budgetReview: '论文表 2 · 预算曲线',
     replication: '筛查阈值 25% · 按图配对复测',
     publicEvidence: '官方年报 · 离线索引 · 来源可追溯'
   }[name] || '教学图谱 · 模拟证据';
+  if (interactive && data?.key === 'custom') $('tag').textContent = '本地 CSV · 模拟核验';
   $('sourceNote').hidden = !interactive || !data?.disclosure;
   if (interactive && data?.disclosure) {
     const ref = data.disclosure;
@@ -239,8 +259,8 @@ function selectPage(name) {
     }
   }
 }
-async function getJson(url) {
-  const res = await fetch(url);
+async function getJson(url, options) {
+  const res = await fetch(url, options);
   const d = await res.json();
   if (!res.ok) throw new Error(d.error || '数据读取失败');
   return d;
@@ -349,7 +369,54 @@ $('evidenceTopK').addEventListener('change', () => {
   const query = $('evidenceQuery').value.trim();
   if (query && view === 'publicEvidence') searchPublicEvidence(query);
 });
-async function load() {
+let customCase;
+function requestImport(payload) {
+  return getJson('/api/import', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+  });
+}
+
+$('importFile').onchange = async () => {
+  const file = $('importFile').files[0];
+  if (!file) return;
+  try {
+    if (file.size > 65536) throw new Error('请使用小于 64 KB 的 CSV 文件。');
+    const bytes = await file.arrayBuffer();
+    $('importText').value = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+    $('importError').textContent = '';
+  } catch (err) {
+    $('importText').value = '';
+    $('importError').textContent = err instanceof TypeError ? '请将 CSV 文件另存为 UTF-8 编码。' : err.message;
+  }
+};
+$('importForm').onsubmit = async event => {
+  event.preventDefault();
+  const payload = {csv: $('importText').value, start: $('importStart').value.trim(), target: $('importTarget').value.trim()};
+  const previous = version;
+  $('applyImport').disabled = true;
+  $('importError').textContent = '';
+  try {
+    const result = await requestImport({...payload, threshold: $('threshold').value, unmodeled: $('unmodeled').value});
+    if (previous !== version) return;
+    customCase = payload;
+    let option = $('case').querySelector('[value="custom"]');
+    if (!option) {
+      option = new Option('', 'custom');
+      $('case').add(option);
+      $('invalid').add(new Option('按导入状态', 'custom'));
+    }
+    option.text = `${payload.start} → ${payload.target}`;
+    $('case').value = 'custom';
+    $('importPanel').open = false;
+    setCase(result);
+  } catch (err) {
+    $('importError').textContent = err.message;
+  } finally {
+    $('applyImport').disabled = false;
+  }
+};
+
+async function load(imported) {
   pause();
   const request = ++version;
   const ok = $('settings').checkValidity();
@@ -364,7 +431,8 @@ async function load() {
     threshold: $('threshold').valueAsNumber, budget: $('budget').valueAsNumber,
     unmodeled: $('unmodeled').valueAsNumber});
   try {
-    const result = await getJson('/api/run?' + params);
+    const result = imported || await ($('case').value === 'custom'
+      ? requestImport({...customCase, ...Object.fromEntries(params)}) : getJson('/api/run?' + params));
     if (request !== version) return;
     data = result;
     methodNames = data.labels;
@@ -384,23 +452,30 @@ async function load() {
   }
 }
 let reportSelected = $('case').value.startsWith('unicom');
-$('case').onchange = () => {
+function setCase(imported) {
+  const custom = $('case').value === 'custom';
   const max = {
     demo: 4,
     joint: 14,
     near: 6,
     unicom2024: 6,
-    unicom2025: 6
+    unicom2025: 6,
+    custom: imported?.budget ?? Number($('case').dataset.full)
   } [$('case').value];
+  if (imported) $('case').dataset.full = max;
   const isReport = $('case').value.startsWith('unicom');
-  if (isReport !== reportSelected) $('threshold').value = isReport ? 50 : 25;
+  if (!custom && isReport !== reportSelected) $('threshold').value = isReport ? 50 : 25;
   reportSelected = isReport;
   $('budget').value = $('budget').max = max;
-  $('invalid').value = 0;
-  load();
-};
-for (const key of ['budget', 'threshold', 'unmodeled']) $(key).oninput = load;
-$('invalid').onchange = load;
+  $('invalid').disabled = custom;
+  $('invalid').value = custom ? 'custom' : '0';
+  const option = $('invalid').querySelector('[value="custom"]');
+  if (option) option.hidden = !custom;
+  load(imported);
+}
+$('case').onchange = () => setCase();
+for (const key of ['budget', 'threshold', 'unmodeled']) $(key).oninput = () => load();
+$('invalid').onchange = () => load();
 $('method').onchange = () => {
   pause();
   index = 0;
@@ -463,14 +538,17 @@ $('export').onclick = () => {
     method: $('method').value,
     history: current().slice(0, index + 1)
   };
+  downloadJson(record, 'EquityTrace-' + data.key + '.json');
+};
+function downloadJson(record, filename) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {
     type: 'application/json'
   }));
-  link.download = 'EquityTrace-' + data.key + '.json';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
+}
 load();
 getJson('/api/finqa').then(report => {
   $('finqaSummary').textContent = `FinQA 开发集的 ${report.questions} 道纯文本证据题，按页检索。首位命中 ${report.hit1} 题，前三位命中 ${report.hit3} 题，前三位包含所需全部证据的有 ${report.full3} 题。`;
@@ -727,6 +805,8 @@ function showPolicies() {
     }
   }
   $('policyTradeoff').textContent = `新增和转缓均相对自适应校准。相对双向必判优先，早停后最终区间平均加宽 ${width_increase_pp.toFixed(2)} 个百分点。每题平均节约 ${sample.mean_saving.toFixed(3)} 个单位，按图配对重采样的 95% 区间为 [${sample.saving_ci95.map(x => x.toFixed(3)).join(', ')}]。`;
+  const f = sample.factorial;
+  $('factorial').textContent = `两条规则的配对消融　沿用自适应校准，早停省 ${format(f.stopping_without_priority)} 个单位。优先核验双向必判记录时，早停省 ${format(f.stopping_with_priority)} 个单位。两者相差 ${f.interaction} 个单位。启用早停后再调整顺序，额外节省 ${f.priority_with_stopping} 个单位，新增 ${methods.guarded.added} 次判定。`;
 }
 $('policySet').onchange = showPolicies;
 
@@ -757,14 +837,57 @@ function selectedFilingGroup(groups) {
   return groups.find(group => group.threshold === threshold && group.pricing === $('filingPricing').value);
 }
 
-function showFilingBudget() {
+function showStress() {
+  const {groups, total} = replication.filing_costs.stress;
+  const prices = {uniform: '1 / 1', terminal: '1 / 2', intermediate: '2 / 1'};
+  $('stressSummary').textContent = `在 8 张披露图上逐条将 57 条记录中的一条设为失效，其余保持有效。每个阈值下，同一条记录只统计一次状态变化。${total.n.toLocaleString('en-US')} 组回放共作出 ${total.decided.toLocaleString('en-US')} 次确定判定，早停前后逐组一致。失效为反事实假设。`;
+  $('stressRows').replaceChildren();
+  for (const group of groups) {
+    const tr = $('stressRows').insertRow();
+    for (const value of [`${group.threshold}%`, prices[group.pricing], `${group.flips} / ${group.edge_thresholds}`,
+      group.n, group.decided, group.stopped, group.before, group.after, `${group.saved_percent.toFixed(2)}%`]) {
+      tr.insertCell().textContent = value;
+    }
+  }
+}
+
+function currentFiling() {
   const item = replication.filing_costs.graphs[$('filingCase').selectedIndex];
-  const run = selectedFilingGroup(item.groups).runs[$('filingBudget').selectedIndex];
-  const pct = value => (100 * value / replication.unit).toFixed(2) + '%';
+  const group = selectedFilingGroup(item.groups);
+  return {item, group, run: group.runs[$('filingBudget').selectedIndex]};
+}
+
+function drawFilingTrace(item, group, run) {
+  const trace = $('filingTrace');
+  const names = {uniform: '等成本', terminal: '末端加倍', intermediate: '中间加倍'};
   const verdict = {yes: '达标', no: '未达标', wait: '暂缓'}[run.verdict];
+  const title = document.createElement('strong');
+  title.textContent = `${item.company} ${item.year}　阈值 ${group.threshold}% · ${names[group.pricing]} · 预算 ${run.budget}`;
+  trace.replaceChildren(title);
+  for (const [name, order, cost] of [['双向必判', run.baseline_checked, run.before], ['加入早停', run.checked, run.after]]) {
+    const row = document.createElement('div');
+    const route = document.createElement('span');
+    const expense = document.createElement('b');
+    route.textContent = order.map(n => `E${n}`).join(' → ') || '无需核验';
+    expense.textContent = `支出 ${cost}`;
+    row.append(name, route, expense);
+    trace.append(row);
+  }
+  const result = document.createElement('p');
+  const interval = (a, b) => `[${percent(a, replication.unit)}, ${percent(b, replication.unit)}]`;
+  const after = interval(run.lower, run.upper);
+  const before = interval(run.before_lower, run.before_upper);
+  result.textContent = before === after ? `均为${verdict}　权益区间 ${after}` : `均为${verdict}　权益区间由 ${before} 变为 ${after}`;
+  trace.append(result);
+}
+
+function showFilingBudget() {
+  const {item, group, run} = currentFiling();
   const saving = run.before - run.after;
-  const change = saving ? `节省 ${saving} 个单位。` : '';
-  $('filingDetail').textContent = `${verdict}，权益区间 ${pct(run.lower)} 至 ${pct(run.upper)}。双向必判支出 ${run.before}，早停后支出 ${run.after}。${change}年报第 ${item.pages.join('、')} 页。`;
+  const change = saving ? `提前暂缓节省 ${saving} 个单位` : '两种策略支出相同';
+  $('filingDetail').textContent = `${change}。年报第 ${item.pages.join('、')} 页，边号按下载文件中的记录顺序排列。`;
+  drawFilingTrace(item, group, run);
+  updateTimingControls();
 }
 
 function showFiling() {
@@ -813,6 +936,105 @@ $('filingPricing').onchange = showFilingComparison;
 $('filingCase').onchange = showFiling;
 $('filingBudget').onchange = showFilingBudget;
 $('ablationBudget').onchange = showAblation;
+
+let round, tick, startedAt, elapsedMs = 0;
+const resultButtons = document.querySelectorAll('[data-result]');
+const timingInputs = ['filingCase', 'filingBudget', 'filingThreshold', 'filingPricing', 'timingPolicy', 'roundId'];
+
+function plannedChecks(run) {
+  return $('timingPolicy').value === 'guarded' ? run.checked : run.baseline_checked;
+}
+
+function updateTimingControls() {
+  const active = round?.status === 'active';
+  const empty = !plannedChecks(currentFiling().run).length;
+  for (const key of timingInputs) $(key).disabled = active;
+  $('timingStart').hidden = active;
+  $('timingStart').disabled = empty || !$('roundId').value.trim();
+  $('timingStep').hidden = $('timingPause').hidden = $('timingEnd').hidden = !active;
+  $('timingExport').disabled = !round?.entries.length;
+  if (active) {
+    $('timingPause').textContent = tick ? '暂停' : '继续计时';
+    for (const button of resultButtons) button.disabled = !tick;
+    $('timingState').textContent = `第 ${round.entries.length + 1} / ${round.order.length} 条${tick ? '，计时中' : '，已暂停'}`;
+    return;
+  }
+  const completed = round ? `${round.company} ${round.year} · ${round.id} 已${round.status === 'complete' ? '完成' : '中止'}，记录 ${round.entries.length} 条。` : '';
+  $('timingState').textContent = completed + (empty ? '当前设置无需查阅记录。' : round ? '新一轮开始前请导出本轮记录。' : '');
+}
+
+function displayTime() {
+  const ms = elapsedMs + (tick ? performance.now() - startedAt : 0);
+  $('elapsed').textContent = `${(ms / 1000).toFixed(1)} 秒`;
+}
+function resumeTiming() {
+  startedAt = performance.now();
+  tick = setInterval(displayTime, 100);
+  displayTime();
+  updateTimingControls();
+}
+function pauseTiming() {
+  if (!tick) return;
+  elapsedMs += performance.now() - startedAt;
+  clearInterval(tick);
+  tick = null;
+  displayTime();
+  updateTimingControls();
+}
+function startCheck() {
+  const id = round.order[round.entries.length];
+  const {item} = currentFiling();
+  const [a, b, pct] = item.links[id - 1];
+  $('timingEdge').textContent = `E${id}　${item.entities[a]} → ${item.entities[b]}　${pct}%`;
+  elapsedMs = 0;
+  resumeTiming();
+}
+function endTiming(status) {
+  pauseTiming();
+  round.status = status;
+  round.ended = new Date().toISOString();
+  updateTimingControls();
+}
+$('roundId').oninput = $('timingPolicy').onchange = updateTimingControls;
+$('timingStart').onclick = () => {
+  const {item, group, run} = currentFiling();
+  const order = plannedChecks(run);
+  if (!order.length || !$('roundId').value.trim()) return;
+  if (round?.entries.length && !round.exported && !confirm('本轮记录尚未导出，确定开始新一轮并清空记录吗？')) return;
+  round = {id: $('roundId').value.trim(), status: 'active', started: new Date().toISOString(),
+    key: item.key, company: item.company, year: item.year, pages: item.pages, pricing: group.pricing,
+    threshold: group.threshold, budget: run.budget, policy: $('timingPolicy').value, order,
+    protocol: '人工复核固定回放顺序，逐条计时，暂停时间除外', entries: []};
+  $('timingSource').href = item.local;
+  $('timingSource').textContent = `打开年报第 ${item.pages.join('、')} 页 ↗`;
+  $('timingPage').replaceChildren(...item.pages.map(page => new Option(`第 ${page} 页`, page)), new Option('未定位', ''));
+  $('timingLog').replaceChildren();
+  startCheck();
+};
+for (const button of resultButtons) button.onclick = () => {
+  if (!tick || round?.status !== 'active') return;
+  pauseTiming();
+  const edge = round.order[round.entries.length];
+  const page = Number($('timingPage').value) || null;
+  const access = !page ? '未定位' : round.entries.some(e => e.page === page) ? '同页追加' : '首次查页';
+  const result = button.dataset.result;
+  const ms = Math.round(elapsedMs);
+  round.entries.push({edge, relation: $('timingEdge').textContent, page, access, result, ms});
+  round.exported = false;
+  const li = document.createElement('li');
+  li.textContent = `E${edge}　${result} · ${page ? `第 ${page} 页 · ` : ''}${access} · ${(ms / 1000).toFixed(2)} 秒`;
+  $('timingLog').append(li);
+  if (round.entries.length === round.order.length) endTiming('complete');
+  else startCheck();
+};
+$('timingPause').onclick = () => tick ? pauseTiming() : resumeTiming();
+$('timingEnd').onclick = () => endTiming('partial');
+$('timingPanel').ontoggle = () => { if (!$('timingPanel').open) pauseTiming(); };
+$('timingExport').onclick = () => {
+  pauseTiming();
+  round.exported = true;
+  downloadJson(round, `核验计时-${round.key}-${round.id}.json`);
+};
 
 function showExample() {
   const sample = replication.examples[$('exampleKey').value];
@@ -885,6 +1107,7 @@ async function loadReplication() {
     $('ablationBudget').value = '25';
     showAblation();
     showFilingComparison();
+    showStress();
     showExample();
     showCohort();
     $('replicationContent').hidden = false;

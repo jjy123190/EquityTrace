@@ -7,6 +7,13 @@
       "pages": [
         3
       ],
+      "entities": {
+        "P": "联通集团",
+        "A": "联通A股",
+        "B": "联通BVI",
+        "C": "集团BVI",
+        "T": "联通香港"
+      },
       "local": "/sources/unicom2024.pdf",
       "percent": 51.701113,
       "paths_percent": [
@@ -1224,6 +1231,13 @@
       "pages": [
         3
       ],
+      "entities": {
+        "P": "联通集团",
+        "A": "联通A股",
+        "B": "联通BVI",
+        "C": "集团BVI",
+        "T": "联通香港"
+      },
       "local": "/sources/unicom2025.pdf",
       "percent": 52.0085775,
       "paths_percent": [
@@ -2444,6 +2458,11 @@
         62,
         63
       ],
+      "entities": {
+        "P": "中国航空集团有限公司",
+        "A": "中国航空（集团）有限公司",
+        "T": "中国国际航空股份有限公司"
+      },
       "local": "/sources/airchina2025.pdf",
       "percent": 53.705289,
       "paths_percent": [
@@ -2995,6 +3014,12 @@
         87,
         89
       ],
+      "entities": {
+        "P": "中国东方航空集团有限公司",
+        "A": "东航金控有限责任公司",
+        "B": "东航国际控股（香港）有限公司",
+        "T": "中国东方航空股份有限公司"
+      },
       "local": "/sources/ceair2025.pdf",
       "percent": 54.757428,
       "paths_percent": [
@@ -3893,6 +3918,14 @@
         85,
         87
       ],
+      "entities": {
+        "P": "中国远洋海运集团有限公司",
+        "A": "中国远洋运输有限公司",
+        "B": "中国海运集团有限公司",
+        "C": "中远海运（香港）有限公司",
+        "D": "Peaktrade Investments Limited",
+        "T": "中远海运控股股份有限公司"
+      },
       "local": "/sources/cosco2025.pdf",
       "percent": 45.252892,
       "paths_percent": [
@@ -4993,6 +5026,13 @@
         155,
         157
       ],
+      "entities": {
+        "P": "招商局集团有限公司",
+        "A": "中国外运长航集团有限公司",
+        "B": "中国外运（香港）集团有限公司",
+        "C": "招商局创新科技（香港）有限公司",
+        "T": "中国外运股份有限公司"
+      },
       "local": "/sources/sinotrans2025.pdf",
       "percent": 60.19745,
       "paths_percent": [
@@ -6193,6 +6233,12 @@
         75,
         77
       ],
+      "entities": {
+        "P": "中国远洋海运集团有限公司",
+        "A": "中国海运集团有限公司",
+        "B": "中远海运投资控股有限公司",
+        "T": "中远海运发展股份有限公司"
+      },
       "local": "/sources/coscodev2025.pdf",
       "percent": 47.163285,
       "paths_percent": [
@@ -6914,6 +6960,20 @@
         114,
         115
       ],
+      "entities": {
+        "P": "招商局集团有限公司",
+        "A": "招商局轮船有限公司",
+        "B": "招商局金融控股有限公司",
+        "C": "招商局集团（香港）有限公司",
+        "D": "China Merchants Union (BVI) Limited",
+        "E": "深圳市晏清投资发展有限公司",
+        "F": "深圳市楚源投资发展有限公司",
+        "G": "招商局金融控股（香港）有限公司",
+        "H": "Best Winner Investment Limited",
+        "I": "招商局中国基金有限公司",
+        "J": "招商局实业发展（深圳）有限公司",
+        "T": "招商银行股份有限公司"
+      },
       "local": "/sources/cmb2025.pdf",
       "percent": 28.855698,
       "paths_percent": [
@@ -9882,6 +9942,127 @@
       },
       "vs_gain": 13.726859937128886,
       "vs_decisive": 13.726859937128886
+    }
+  },
+  "stress": {
+    "groups": [
+      {
+        "threshold": 25,
+        "pricing": "uniform",
+        "edge_thresholds": 57,
+        "flips": 14,
+        "n": 533,
+        "decided": 380,
+        "stopped": 23,
+        "before": 2063,
+        "after": 2040,
+        "saved": 23,
+        "saved_percent": 1.1148812409112943,
+        "width_increase_pp": 0.10607879924953095,
+        "gain_decided": 380,
+        "gain_cost": 2063,
+        "gain_stop_cost": 2040
+      },
+      {
+        "threshold": 25,
+        "pricing": "terminal",
+        "edge_thresholds": 57,
+        "flips": 14,
+        "n": 772,
+        "decided": 533,
+        "stopped": 95,
+        "before": 4121,
+        "after": 4026,
+        "saved": 95,
+        "saved_percent": 2.305265712205775,
+        "width_increase_pp": 0.17987635945595856,
+        "gain_decided": 533,
+        "gain_cost": 4121,
+        "gain_stop_cost": 4026
+      },
+      {
+        "threshold": 25,
+        "pricing": "intermediate",
+        "edge_thresholds": 57,
+        "flips": 14,
+        "n": 827,
+        "decided": 576,
+        "stopped": 76,
+        "before": 4797,
+        "after": 4721,
+        "saved": 76,
+        "saved_percent": 1.5843235355430478,
+        "width_increase_pp": 0.19044691596130592,
+        "gain_decided": 576,
+        "gain_cost": 4797,
+        "gain_stop_cost": 4721
+      },
+      {
+        "threshold": 50,
+        "pricing": "uniform",
+        "edge_thresholds": 57,
+        "flips": 22,
+        "n": 533,
+        "decided": 480,
+        "stopped": 0,
+        "before": 360,
+        "after": 360,
+        "saved": 0,
+        "saved_percent": 0.0,
+        "width_increase_pp": 0.0,
+        "gain_decided": 480,
+        "gain_cost": 360,
+        "gain_stop_cost": 360
+      },
+      {
+        "threshold": 50,
+        "pricing": "terminal",
+        "edge_thresholds": 57,
+        "flips": 22,
+        "n": 772,
+        "decided": 689,
+        "stopped": 11,
+        "before": 739,
+        "after": 728,
+        "saved": 11,
+        "saved_percent": 1.4884979702300405,
+        "width_increase_pp": 0.0038526683937823835,
+        "gain_decided": 689,
+        "gain_cost": 739,
+        "gain_stop_cost": 728
+      },
+      {
+        "threshold": 50,
+        "pricing": "intermediate",
+        "edge_thresholds": 57,
+        "flips": 22,
+        "n": 827,
+        "decided": 743,
+        "stopped": 10,
+        "before": 749,
+        "after": 739,
+        "saved": 10,
+        "saved_percent": 1.335113484646195,
+        "width_increase_pp": 0.008956865779927449,
+        "gain_decided": 743,
+        "gain_cost": 749,
+        "gain_stop_cost": 739
+      }
+    ],
+    "total": {
+      "edge_thresholds": 114,
+      "flips": 36,
+      "n": 4264,
+      "decided": 3401,
+      "stopped": 215,
+      "before": 12829,
+      "after": 12614,
+      "saved": 215,
+      "saved_percent": 1.6758905604489829,
+      "width_increase_pp": 0.08519834357410881,
+      "gain_decided": 3401,
+      "gain_cost": 12829,
+      "gain_stop_cost": 12614
     }
   }
 }

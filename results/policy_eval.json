@@ -53,6 +53,12 @@
         "lost": 0,
         "cost": 46466
       },
+      "gain_stop": {
+        "decided": 3792,
+        "added": 0,
+        "lost": 0,
+        "cost": 44240
+      },
       "guarded": {
         "decided": 3803,
         "added": 11,
@@ -67,6 +73,22 @@
       0.40125,
       0.53021
     ],
+    "factorial": {
+      "stopping_without_priority": 2298,
+      "stopping_with_priority": 2229,
+      "priority_without_stopping": 72,
+      "priority_with_stopping": 3,
+      "interaction": 69,
+      "stopping_without_priority_ci95": [
+        0.4125,
+        0.54792
+      ],
+      "priority_without_stopping_ci95": [
+        0.00562,
+        0.02604
+      ],
+      "graphs_saving": 258
+    },
     "width_increase_pp": 0.6284425659570834
   },
   "fresh": {
@@ -114,6 +136,12 @@
         "lost": 0,
         "cost": 15798
       },
+      "gain_stop": {
+        "decided": 1221,
+        "added": 0,
+        "lost": 0,
+        "cost": 15041
+      },
       "guarded": {
         "decided": 1221,
         "added": 0,
@@ -128,6 +156,22 @@
       0.39,
       0.59813
     ],
+    "factorial": {
+      "stopping_without_priority": 786,
+      "stopping_with_priority": 786,
+      "priority_without_stopping": 29,
+      "priority_with_stopping": 29,
+      "interaction": 0,
+      "stopping_without_priority_ci95": [
+        0.39,
+        0.59813
+      ],
+      "priority_without_stopping_ci95": [
+        0.00375,
+        0.03687
+      ],
+      "graphs_saving": 88
+    },
     "width_increase_pp": 0.8229317305941874
   },
   "by_batch": {
@@ -176,6 +220,12 @@
           "lost": 0,
           "cost": 15616
         },
+        "gain_stop": {
+          "decided": 1278,
+          "added": 0,
+          "lost": 0,
+          "cost": 14761
+        },
         "guarded": {
           "decided": 1289,
           "added": 11,
@@ -190,6 +240,22 @@
         0.38438,
         0.62375
       ],
+      "factorial": {
+        "stopping_without_priority": 868,
+        "stopping_with_priority": 799,
+        "priority_without_stopping": 13,
+        "priority_with_stopping": -56,
+        "interaction": 69,
+        "stopping_without_priority_ci95": [
+          0.41563,
+          0.68125
+        ],
+        "priority_without_stopping_ci95": [
+          -0.00625,
+          0.02438
+        ],
+        "graphs_saving": 82
+      },
       "width_increase_pp": 0.7262640449833125
     },
     "2": {
@@ -237,6 +303,12 @@
           "lost": 0,
           "cost": 15469
         },
+        "gain_stop": {
+          "decided": 1241,
+          "added": 0,
+          "lost": 0,
+          "cost": 14693
+        },
         "guarded": {
           "decided": 1241,
           "added": 0,
@@ -251,6 +323,22 @@
         0.38688,
         0.62938
       ],
+      "factorial": {
+        "stopping_without_priority": 801,
+        "stopping_with_priority": 801,
+        "priority_without_stopping": 25,
+        "priority_with_stopping": 25,
+        "interaction": 0,
+        "stopping_without_priority_ci95": [
+          0.38688,
+          0.62938
+        ],
+        "priority_without_stopping_ci95": [
+          0.0025,
+          0.03438
+        ],
+        "graphs_saving": 91
+      },
       "width_increase_pp": 0.6574781999561875
     },
     "3": {
@@ -298,6 +386,12 @@
           "lost": 0,
           "cost": 15381
         },
+        "gain_stop": {
+          "decided": 1273,
+          "added": 0,
+          "lost": 0,
+          "cost": 14786
+        },
         "guarded": {
           "decided": 1273,
           "added": 0,
@@ -312,6 +406,22 @@
         0.3075,
         0.48562
       ],
+      "factorial": {
+        "stopping_without_priority": 629,
+        "stopping_with_priority": 629,
+        "priority_without_stopping": 34,
+        "priority_with_stopping": 34,
+        "interaction": 0,
+        "stopping_without_priority_ci95": [
+          0.3075,
+          0.48562
+        ],
+        "priority_without_stopping_ci95": [
+          0.00375,
+          0.04562
+        ],
+        "graphs_saving": 85
+      },
       "width_increase_pp": 0.50158545293175
     },
     "4": {
@@ -359,6 +469,12 @@
           "lost": 0,
           "cost": 15798
         },
+        "gain_stop": {
+          "decided": 1221,
+          "added": 0,
+          "lost": 0,
+          "cost": 15041
+        },
         "guarded": {
           "decided": 1221,
           "added": 0,
@@ -373,6 +489,22 @@
         0.39,
         0.59813
       ],
+      "factorial": {
+        "stopping_without_priority": 786,
+        "stopping_with_priority": 786,
+        "priority_without_stopping": 29,
+        "priority_with_stopping": 29,
+        "interaction": 0,
+        "stopping_without_priority_ci95": [
+          0.39,
+          0.59813
+        ],
+        "priority_without_stopping_ci95": [
+          0.00375,
+          0.03687
+        ],
+        "graphs_saving": 88
+      },
       "width_increase_pp": 0.8229317305941874
     }
   }

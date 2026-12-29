@@ -97,6 +97,24 @@
    <div id="scopeHelp" class="description">
     <span>图外上限取 0% 时假设候选路径完整，缺乏可信上限时填 100%。小数上限请向上取整。</span>
     <p id="sourceNote" hidden></p>
+    <details id="importPanel" class="tool-panel">
+     <summary>导入自己的持股记录（CSV）</summary>
+     <form id="importForm">
+      <p>粘贴记录或选择 UTF-8 文件。最多 20 条记录、6 跳。来源可填公告摘录、年报摘录、历史档案或第三方记录。有效状态填 1 或 0，用于模拟核验通过或失效。</p>
+      <label>持股记录<textarea id="importText" rows="5" required spellcheck="false">股东,被投资企业,持股比例(%),核验成本,来源类型,有效状态
+甲集团,乙投资,60,1,年报摘录,1
+乙投资,丙科技,30,2,公告摘录,1
+甲集团,丙科技,10,1,年报摘录,1</textarea></label>
+      <div class="tool-controls">
+       <label>查询股东<input id="importStart" type="text" value="甲集团" maxlength="60" required></label>
+       <label>目标企业<input id="importTarget" type="text" value="丙科技" maxlength="60" required></label>
+       <label>本地 CSV 文件<input id="importFile" type="file" accept=".csv,text/csv"></label>
+       <button type="submit" class="main" id="applyImport">载入并核验</button>
+      </div>
+      <p>首次载入按全额预算，阈值和图外上限沿用上方设置。仅在本机处理，来源历史样本数为 0。</p>
+      <p role="alert" id="importError"></p>
+     </form>
+    </details>
    </div>
    <p hidden="" id="issue" role="alert">
    </p>
@@ -104,7 +122,7 @@
     <div class="workspace">
      <article>
       <div class="row">
-       <h2>
+       <h2 id="diagramTitle">
         持股关系图
        </h2>
        <div class="legend">
@@ -424,6 +442,7 @@
       <tbody id="policyRows"></tbody>
      </table></div>
      <p id="policyTradeoff" class="description"></p>
+     <p id="factorial" class="audit-strip" aria-live="polite"></p>
      <div class="row subhead">
       <h2>第四批复测 · 不同预算下的早停效果</h2>
       <a href="/early_stop_pairs.csv" download>下载五档预算配对数据 ↓</a>
@@ -457,7 +476,41 @@
       <label>可用预算<select id="filingBudget"></select></label>
       <p id="filingDetail" aria-live="polite"></p>
      </div>
+     <div id="filingTrace" aria-live="polite"></div>
+     <details id="timingPanel" class="tool-panel">
+      <summary>人工核验计时与记录</summary>
+      <p class="description">按当前年报回放的固定顺序查阅原页，逐条记录结果。计时包含打开年报和查找证据的时间，可暂停。切换页面或合上面板会暂停，刷新页面会清空本轮记录。</p>
+      <div class="tool-controls">
+       <label>匿名轮次<input id="roundId" type="text" value="R01" maxlength="32"></label>
+       <label>核验策略<select id="timingPolicy"><option value="guarded">双向必判＋早停</option><option value="decisive">双向必判优先</option></select></label>
+       <button id="timingStart" class="main">开始计时</button>
+       <button id="timingPause" hidden>暂停</button>
+       <button id="timingEnd" hidden>结束本轮</button>
+       <button id="timingExport" disabled>导出记录 ↓</button>
+      </div>
+      <p id="timingState" role="status"></p>
+      <div id="timingStep" hidden>
+       <div class="row"><strong id="timingEdge"></strong><span id="elapsed"></span></div>
+       <div class="tool-controls">
+        <a id="timingSource" target="_blank" rel="noopener"></a>
+        <label>核验页码<select id="timingPage"></select></label>
+        <button data-result="一致" class="main">一致</button>
+        <button data-result="不符">不符</button>
+        <button data-result="待定">待定</button>
+       </div>
+      </div>
+      <ol id="timingLog"></ol>
+     </details>
      <p class="description">招商银行按七条路径折算经济权益，集团合并间接持股为 29.97%。<a href="/sources/ctg2025.pdf" target="_blank" rel="noopener">长江电力年报</a>披露的 53.24% 含一致行动人，四条已识别路径合计 52.92%。该例单列，阈值 53% 时将图外预留从 0 调到 1 个百分点，结论从未达标转为暂缓。<a href="/ownership_replay.json" download>下载原 28 次回放 ↓</a></p>
+     <div class="row subhead">
+      <h2>年报压力测试 · 逐条假设记录失效</h2>
+      <a href="/filing_stress.csv" download>下载逐项记录 ↓</a>
+     </div>
+     <p id="stressSummary" class="description"></p>
+     <div class="scroll"><table aria-label="逐条模拟失效的年报回放">
+      <thead><tr><th>阈值</th><th>中间 / 末端成本</th><th>改变达标状态的记录</th><th>回放数</th><th>判定数</th><th>提前暂缓</th><th>原支出</th><th>早停支出</th><th>降幅</th></tr></thead>
+      <tbody id="stressRows"></tbody>
+     </table></div>
      <div class="row subhead">
       <h2>剩余预算只够查一次 E11，先查哪条？</h2>
       <label class="inline-select">同图快照
