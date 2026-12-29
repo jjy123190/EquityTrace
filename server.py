@@ -12,6 +12,7 @@ import webbrowser
 from threading import Timer
 import unicom
 import filings
+import filing_costs
 from engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
 from evidence_rag import (
     load_index as load_public_evidence_records,
@@ -243,7 +244,9 @@ def replication_report():
     comparison = json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
     sensitivity = json.loads((ROOT / 'results/early_stop.json').read_text(encoding='utf8'))
     ownership = json.loads((ROOT / 'results/ownership_replay.json').read_text(encoding='utf8'))
+    panel = json.loads((ROOT / 'results/filing_costs.json').read_text(encoding='utf8'))
     return dict(unit=UNIT, labels=INTERACTIVE, examples=cases, comparison=comparison, sensitivity=sensitivity,
+                filing_costs=panel,
                 ownership=ownership,
                 original=report['table3'], holdout=report['table4'],
                 policy_ceiling=ceiling['policy_ceiling'])
@@ -296,6 +299,9 @@ class Handler(BaseHTTPRequestHandler):
                 record = find_public_evidence_page(year, page)
                 self.send_json(record if record else {"error": "该页没有可预览的公开证据摘录"},
                                200 if record else 404)
+            elif url.path == '/filing_costs.json':
+                self.send_bytes((ROOT / 'results/filing_costs.json').read_bytes(),
+                                'application/json', 'filing_costs.json')
             elif url.path == '/ownership_replay.json':
                 self.send_bytes((ROOT / 'results/ownership_replay.json').read_bytes(),
                                 'application/json', 'ownership_replay.json')
@@ -320,6 +326,8 @@ class Handler(BaseHTTPRequestHandler):
                 filename = Path(unquote(url.path.removeprefix("/sources/"))).name
                 if filename.endswith('.pdf') and filename[:-4] in filings.REPORTS:
                     self.send_bytes(filings.excerpt(filename[:-4]), 'application/pdf')
+                elif filename.endswith('.pdf') and filename[:-4] in filing_costs.EXTRA:
+                    self.send_bytes(filing_costs.excerpt(filename[:-4]), 'application/pdf')
                 elif filename.endswith('.pdf') and filename[:-4] in unicom.REPORTS:
                     unicom.source(filename[:-4])
                     self.send_bytes((ROOT / 'data' / 'annual_reports' / filename).read_bytes(), 'application/pdf')

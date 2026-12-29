@@ -439,19 +439,25 @@
       <p id="ablationDetail" aria-live="polite"></p>
      </div>
      <div class="row subhead">
-      <h2>年报回放 · 50% 权益阈值</h2>
-      <a href="/ownership_replay.json" download>下载逐档记录 ↓</a>
+      <h2>年报回放 · 阈值与核验成本</h2>
+      <a href="/filing_costs.json" download>下载全部配对记录 ↓</a>
      </div>
-     <p class="description">按披露的年末结构重建持股路径，假设候选关系完整、记录均有效，每条记录计 1 个模拟单位。点击公司名可查看年报原页。</p>
-     <div class="scroll"><table aria-label="四家企业年报持股路径复核">
-      <thead><tr><th>公司</th><th>年末</th><th>路径数</th><th>最大单径</th><th>合计权益</th><th>判定</th><th>首次判定支出</th><th>记录数</th></tr></thead>
+     <p class="description">7 家企业，8 个年报截面。假设图内记录均有效、候选关系完整。末端记录指直接指向被投企业的持股关系。计费为模拟设定，点击公司名可看年报原页。</p>
+     <div class="filters filing-controls">
+      <label>权益阈值<select id="filingThreshold"><option value="50">50%</option><option value="25">25%</option></select></label>
+      <label>中间 / 末端成本<select id="filingPricing"><option value="uniform">1 / 1　等成本</option><option value="terminal">1 / 2　末端加倍</option><option value="intermediate">2 / 1　中间加倍</option></select></label>
+      <p id="filingSummary" class="description" aria-live="polite"></p>
+     </div>
+     <div class="scroll"><table aria-label="七家企业不同核验预算下的年报回放">
+      <thead><tr><th>公司</th><th>年末</th><th>路径数</th><th>最大单径</th><th>合计权益</th><th>全额判定</th><th>首次判定支出</th><th>全量成本</th><th>早停次数</th></tr></thead>
       <tbody id="filingRows"></tbody>
      </table></div>
-     <div class="filters">
+     <div class="filters filing-controls">
       <label>回放年报<select id="filingCase"></select></label>
       <label>可用预算<select id="filingBudget"></select></label>
       <p id="filingDetail" aria-live="polite"></p>
      </div>
+     <p class="description">招商银行按七条路径折算经济权益，集团合并间接持股为 29.97%。<a href="/sources/ctg2025.pdf" target="_blank" rel="noopener">长江电力年报</a>披露的 53.24% 含一致行动人，四条已识别路径合计 52.92%。该例单列，阈值 53% 时将图外预留从 0 调到 1 个百分点，结论从未达标转为暂缓。<a href="/ownership_replay.json" download>下载原 28 次回放 ↓</a></p>
      <div class="row subhead">
       <h2>剩余预算只够查一次 E11，先查哪条？</h2>
       <label class="inline-select">同图快照

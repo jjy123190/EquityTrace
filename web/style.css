@@ -920,7 +920,7 @@ td.bad,
 #replication .filters { margin-bottom: 12px; align-items: center }
 #replication .filters label { min-width: 148px }
 #replication tbody td { padding-block: 10px }
-#filingDetail, #ablationDetail { flex: 1 1 320px; font-size: 14px; line-height: 1.75 }
+#filingSummary, #filingDetail, #ablationDetail { flex: 1 1 320px; font-size: 14px; line-height: 1.75 }
 #replication .scroll + .filters, #replication .description + .filters { margin-top: 14px }
 @media(max-width:1150px) {
   header { gap: 2.5vw }
@@ -935,7 +935,7 @@ td.bad,
   #branching { grid-template-columns: 1fr 1fr }
   #replication .filters { flex-wrap: wrap }
   #replication .filters label { min-width: 0; flex: 1 }
-  #studyScope { flex-basis: 100% }
+  #studyScope, #filingSummary, #filingDetail { flex-basis: 100% }
 }
 @media(max-width:580px) {
   nav { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; gap: 0 }
@@ -950,6 +950,7 @@ td.bad,
   .inline-select { flex-direction: column; align-items: start; gap: 6px }
   #replication .filters { padding: 12px }
   #replication .filters label:first-child { flex: 1.5 }
+  #replication .filing-controls label { flex: 1 1 170px }
 }
 
 #evidenceSearch { margin-bottom: 20px; align-items: end }

@@ -713,6 +713,10 @@ function showPolicies() {
   const format = number => number.toLocaleString('en-US');
   const ratio = 100 * saved / methods.decisive.cost;
   $('policySummary').textContent = `共 ${format(n)} 个快照，保留全部 ${format(methods.decisive.decided)} 次双向必判结果。${earlier_stops} 次提前暂缓，节省 ${format(saved)} 个成本单位（${ratio.toFixed(2)}%）。`;
+  if ($('policySet').value === 'fresh') {
+    const {all, deferred} = replication.filing_costs.fresh;
+    $('policySummary').textContent = `共 ${format(n)} 个快照，保留全部 ${format(methods.gain.decided)} 次判定。完整方法比自适应校准节省 ${all.vs_gain.toFixed(2)}%。在双向必判基础上加早停，${earlier_stops} 次提前暂缓，总支出下降 ${ratio.toFixed(2)}%，其中 ${deferred.n} 次暂缓的支出下降 ${deferred.vs_decisive.toFixed(2)}%。`;
+  }
   $('policyRows').replaceChildren();
   for (const [key, value] of Object.entries(methods)) {
     const row = $('policyRows').insertRow();
@@ -748,27 +752,44 @@ function showAblation() {
   $('ablationDetail').textContent = `基础早停省下 ${point.decisive_cost - point.basic_cost} 个单位。加入分数背包后，${point.knapsack_affected} 个快照进一步减少支出，共多省 ${extra} 个单位。每题增量节省的 95% 配对区间为 [${interval}]。`;
 }
 
+function selectedFilingGroup(groups) {
+  const threshold = Number($('filingThreshold').value);
+  return groups.find(group => group.threshold === threshold && group.pricing === $('filingPricing').value);
+}
+
 function showFilingBudget() {
-  const item = replication.ownership[$('filingCase').selectedIndex];
-  const run = item.runs[$('filingBudget').selectedIndex];
+  const item = replication.filing_costs.graphs[$('filingCase').selectedIndex];
+  const run = selectedFilingGroup(item.groups).runs[$('filingBudget').selectedIndex];
   const pct = value => (100 * value / replication.unit).toFixed(2) + '%';
   const verdict = {yes: '达标', no: '未达标', wait: '暂缓'}[run.verdict];
-  $('filingDetail').textContent = `${verdict}，权益区间 ${pct(run.lower)} 至 ${pct(run.upper)}。双向必判支出 ${run.before}，加入早停后支出 ${run.after}。年报第 ${item.pages.join('、')} 页。`;
+  const saving = run.before - run.after;
+  const change = saving ? `节省 ${saving} 个单位。` : '';
+  $('filingDetail').textContent = `${verdict}，权益区间 ${pct(run.lower)} 至 ${pct(run.upper)}。双向必判支出 ${run.before}，早停后支出 ${run.after}。${change}年报第 ${item.pages.join('、')} 页。`;
 }
 
 function showFiling() {
-  const item = replication.ownership[$('filingCase').selectedIndex];
+  const item = replication.filing_costs.graphs[$('filingCase').selectedIndex];
+  const group = selectedFilingGroup(item.groups);
   const select = $('filingBudget');
-  select.replaceChildren(...item.runs.map(r => new Option(`${r.budget} 个单位`, r.budget)));
-  select.selectedIndex = item.runs.length - 1;
+  select.replaceChildren(...group.runs.map(run => {
+    const note = run.before > run.after ? ' · 提前暂缓' : '';
+    return new Option(`${run.budget} 个单位${note}`, run.budget);
+  }));
+  const firstSaving = group.runs.findIndex(run => run.before > run.after);
+  select.selectedIndex = firstSaving >= 0 ? firstSaving : group.runs.length - 1;
   showFilingBudget();
 }
 
 function showFilingComparison() {
+  const panel = replication.filing_costs;
+  const summary = selectedFilingGroup(panel.summaries);
+  $('filingSummary').textContent = `${summary.n} 次回放，保留 ${summary.decided} 次判定，提前暂缓 ${summary.stopped} 次。早停前后模拟总支出分别为 ${summary.before} 和 ${summary.after}，节省 ${summary.saved_percent.toFixed(2)}%。`;
   const table = $('filingRows');
   table.replaceChildren();
+  const previous = $('filingCase').value;
   $('filingCase').replaceChildren();
-  for (const item of replication.ownership) {
+  for (const item of panel.graphs) {
+    const group = selectedFilingGroup(item.groups);
     const row = table.insertRow();
     const source = document.createElement('a');
     source.href = item.local;
@@ -777,14 +798,18 @@ function showFilingComparison() {
     source.textContent = item.company;
     row.insertCell().append(source);
     const maximum = Math.max(...item.paths_percent).toFixed(2);
-    const result = item.runs.at(-1).verdict === 'yes' ? '达标' : '未达标';
+    const result = group.runs.at(-1).verdict === 'yes' ? '达标' : '未达标';
+    const first = group.runs.find(run => run.verdict !== 'wait');
     const values = [item.year, item.paths_percent.length, `${maximum}%`, `${item.percent.toFixed(2)}%`,
-      result, item.first_cost, item.edge_count];
+      result, first.after, group.n, group.stopped];
     for (const value of values) row.insertCell().textContent = value;
     $('filingCase').add(new Option(`${item.company} · ${item.year}`, item.key));
   }
+  if (previous) $('filingCase').value = previous;
   showFiling();
 }
+$('filingThreshold').onchange = showFilingComparison;
+$('filingPricing').onchange = showFilingComparison;
 $('filingCase').onchange = showFiling;
 $('filingBudget').onchange = showFilingBudget;
 $('ablationBudget').onchange = showAblation;

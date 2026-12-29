@@ -23,6 +23,7 @@ import retrieval_eval
 import unicom
 import stopping_study
 import filings
+import filing_costs
 
 ROOT = Path(__file__).resolve().parent
 
@@ -454,6 +455,30 @@ def check_knapsack_example():
     check_stop_bounds(case, routes, state, budget - full['cost'])
 
 
+def check_filing_costs(original):
+    panel = filing_costs.audit(cfg)
+    assert panel == json.loads((ROOT / 'results/filing_costs.json').read_text(encoding='utf8'))
+    assert len(panel['graphs']) == 8 and len({g['company'] for g in panel['graphs']}) == 7
+    assert sum(s['n'] for s in panel['summaries']) == 456
+    original_by_key = {item['key']: item for item in original}
+    steps = 0
+    for graph in panel['graphs']:
+        if graph['key'] not in original_by_key:
+            continue
+        group = next(g for g in graph['groups'] if g['threshold'] == 50 and g['pricing'] == 'uniform')
+        steps += len(group['witnesses'])
+        old = original_by_key[graph['key']]['runs']
+        assert len(group['runs']) == len(old)
+        for new, prior in zip(group['runs'], old):
+            assert all(new[key] == value for key, value in prior.items())
+    assert steps == 39
+    assert [x['verdict'] for x in panel['missing']['runs'] if x['threshold'] == 53] == ['no', 'wait', 'wait']
+    assert panel['fresh']['deferred']['n'] == 379
+    assert panel['fresh']['deferred']['costs']['decisive'] == 5726
+    assert panel['fresh']['deferred']['costs']['guarded'] == 4940
+    print('Verified 456 paired replays on eight filing graphs, 39 rejection witnesses and the coverage case.')
+
+
 def check_extensions():
     with (ROOT / 'results/policy_pairs.csv').open(encoding='utf8', newline='') as stream:
         rows = [{key: val if key in ('id', 'split') else int(val) for key, val in row.items()}
@@ -467,6 +492,7 @@ def check_extensions():
     assert len(replay) == 5 and sum(len(r['runs']) for r in replay) == 28
     assert all(r['saved'] == 0 for r in replay)
     print('Verified five filing snapshots from four issuers, including 28 budget replays.')
+    check_filing_costs(replay)
     assert policy_eval.report(rows) == json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
     subset = json.loads(retrieval_eval.SUBSET.read_text(encoding='utf8'))
     assert retrieval_eval.evaluate(subset) == json.loads((ROOT / 'results/finqa_eval.json').read_text(encoding='utf8'))
