@@ -847,6 +847,23 @@ function showAblation() {
   $('ablationDetail').textContent = `基础早停省下 ${point.decisive_cost - point.basic_cost} 个单位。加入分数背包后，${point.knapsack_affected} 个快照进一步减少支出，共多省 ${extra} 个单位。每题增量节省的 95% 配对区间为 [${interval}]。`;
 }
 
+function showWidthLimits() {
+  const batch = replication.tradeoff[$('widthBatch').value];
+  $('widthSummary').textContent = `${batch.n.toLocaleString('en-US')} 个快照均保留原结论，含 ${batch.decided.toLocaleString('en-US')} 次判定。节省比例以同序无早停的 ${batch.baseline.toLocaleString('en-US')} 个成本单位为分母。`;
+  const body = $('widthRows');
+  body.replaceChildren();
+  for (const point of batch.limits) {
+    const row = body.insertRow();
+    row.insertCell().textContent = point.limit_pp === 100 ? '不限' : `${point.limit_pp} 个百分点`;
+    row.insertCell().textContent = point.saved.toLocaleString('en-US');
+    row.insertCell().textContent = `${point.saved_percent.toFixed(2)}%`;
+    row.insertCell().textContent = point.stopped.toLocaleString('en-US');
+    row.insertCell().textContent = point.max_pp.toFixed(2);
+  }
+}
+
+$('widthBatch').onchange = showWidthLimits;
+
 function selectedFilingGroup(groups) {
   const threshold = Number($('filingThreshold').value);
   return groups.find(group => group.threshold === threshold && group.pricing === $('filingPricing').value);
@@ -1121,7 +1138,10 @@ async function loadReplication() {
       new Option(`预算 ${point.budget_percent}%`, point.budget_percent)));
     $('ablationBudget').value = '25';
     showAblation();
+    showWidthLimits();
     showFilingComparison();
+    const pages = replication.tradeoff.pages;
+    $('pageReplaySummary').textContent = `${pages.n} 组回放中，${pages.fewer_edges} 组少查记录，${pages.fewer_pages} 组少查页面。每轮按印刷页码去重，累计页次从 ${pages.before_pages} 降至 ${pages.after_pages}。`;
     showStress();
     showExample();
     showCohort();

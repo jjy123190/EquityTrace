@@ -1,7 +1,6 @@
 """Budget sensitivity on the fourth batch, plus timing on two disclosed graphs."""
 
 import csv
-import json
 import platform
 import statistics
 from collections import defaultdict
@@ -10,10 +9,11 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import perf_counter_ns
 
-import unicom
-from engine import UNIT, paths, reference, sample, solve
-from experiment import BUDGETS, dump
-from policy_eval import FRESH, RESULTS, savings_interval
+from equitytrace.storage import RESULTS, dump, read_result
+from experiments.disclosures import unicom
+from equitytrace.engine import UNIT, paths, reference, sample, solve
+from experiments.benchmark import BUDGETS
+from experiments.strategy.policy_eval import FRESH, savings_interval
 
 
 METHODS = ('decisive', 'guarded')
@@ -129,8 +129,8 @@ def verify(original, cfg):
         text_fields = {'id', 'split', 'basic', *METHODS}
         rows = [{key: val if key in text_fields else int(val) for key, val in row.items()}
                 for row in csv.DictReader(stream)]
-    assert summarize(rows, original) == json.loads((RESULTS / 'early_stop.json').read_text(encoding='utf8'))
-    timing = json.loads((RESULTS / 'unicom_timing.json').read_text(encoding='utf8'))
+    assert summarize(rows, original) == read_result('early_stop.json')
+    timing = read_result('unicom_timing.json')
     assert (timing['warmup'], timing['repeats'], timing['budget'], timing['threshold_percent']) == (WARMUP, REPEATS, 6, 50)
     assert timing['reports'].keys() == unicom.REPORTS.keys()
     for key, report in timing['reports'].items():
@@ -147,7 +147,7 @@ def verify(original, cfg):
 
 
 def main():
-    cfg = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
+    cfg = read_result('protocol.json')
     tasks = [(seed, split, graph, cfg) for seed in FRESH for split in ('test', 'shift')
              for graph in range(cfg[split])]
     with ProcessPoolExecutor(max_workers=6) as pool:

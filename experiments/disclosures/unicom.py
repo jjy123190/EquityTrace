@@ -2,12 +2,11 @@
 
 from decimal import Decimal
 from hashlib import sha256
-from pathlib import Path
 
-from engine import Case, Edge, UNIT, paths, reference, solve
+from equitytrace.storage import ROOT, RESULTS, dump, read_result
+from equitytrace.engine import Case, Edge, UNIT, paths, reference, solve
 
 
-ROOT = Path(__file__).resolve().parent
 NAMES = {'P': '联通集团', 'A': '联通A股', 'B': '联通BVI', 'C': '集团BVI', 'T': '联通香港'}
 # China Unicom (Hong Kong) Limited, annual report, printed p. 3, Shareholding Structure.
 # B = China Unicom (BVI) Limited, C = China Unicom Group Corporation (BVI) Limited.
@@ -78,10 +77,8 @@ def audit(cfg):
 
 
 if __name__ == '__main__':
-    import json
-    from experiment import dump
 
-    data = audit(json.loads((ROOT / 'results/protocol.json').read_text(encoding='utf8')))
-    dump(ROOT / 'results/unicom.json', data)
+    data = audit(read_result('protocol.json'))
+    dump(RESULTS / 'unicom.json', data)
     for year, item in data.items():
         print(year, item['path_percent'], item['total_percent'], item['rounding_range_percent'])

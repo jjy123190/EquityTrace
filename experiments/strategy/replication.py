@@ -6,12 +6,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from engine import Case, EXTRA_METHODS, UNIT, paths, reference, sample, solve
-from experiment import paired
-from budget_audit import minimum_certificate, read_trials
+from equitytrace.storage import RESULTS, read_result
+from equitytrace.engine import Case, EXTRA_METHODS, UNIT, paths, reference, sample, solve
+from experiments.benchmark import paired
+from experiments.budget_audit import minimum_certificate, read_trials
 
 
-RESULTS = Path(__file__).resolve().parent / 'results'
 REPLICATION_SEEDS = [1113, 1227, 1349, 1461, 1587]
 ORIGINAL = ('mass', 'ga', 'gain')
 HOLDOUT_SEEDS = [2113, 2227, 2349, 2461, 2587]
@@ -112,7 +112,7 @@ def aggregate(rows):
 
 
 def main():
-    cfg = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
+    cfg = read_result('protocol.json')
     seeds = cfg['seeds'] + REPLICATION_SEEDS + HOLDOUT_SEEDS
     assert len(seeds) == len(set(seeds))
     frozen = read_trials()
@@ -147,7 +147,7 @@ def main():
     try:
         with tmp:
             json.dump(report, tmp, ensure_ascii=False, separators=(',', ':'))
-        temp.replace(RESULTS / 'supplement.json')
+        temp.replace(RESULTS / 'replication.json')
     finally:
         temp.unlink(missing_ok=True)
 

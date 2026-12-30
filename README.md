@@ -23,7 +23,7 @@ python -B -X utf8 server.py --port 0 --open
 |联通香港 2024、2025 年末|阈值 50%，预算 6|三条路径合计约 51.70% 和 52.01%。模拟 E4 失效时，两条路径同时失去贡献，余下 26.4%。|
 
 - “策略对比”可选取另一种方法回看。“实验结果”对应论文表 1 的 11 种主实验策略。“多路径复核”比较单路径与合计权益。“预算分析”展示逐题最低成本、暂缓原因和追加预算的影响。
-- “选边复测”可切换第四批和前三批合计结果，下载 6,400 行四批配对数据和 8,000 行五档预算三策略对照数据，切换预算查看分数背包的增量贡献，按公司和预算查看年报回放，重现 E11 的两种核验结果，并查看同图策略树上限。
+- “选边复测”可切换第四批和前三批合计结果，下载策略配对数据，查看不同预算下分数背包的增量贡献、第四与第五批的加宽上限对照、按公司和预算的年报回放与查页量，重现 E11 的两种核验结果，并查看同图策略树上限。
 - “公开证据检索”支持中英文定向查询。例如输入“2022 年伯克希尔持有 BHE 多少股份？”可定位到年报 PDF 第 24 页的约 92%。交换股东与被投资方后，缺少相应披露时返回证据不足。
 
 ### 导入自定义持股图
@@ -41,20 +41,13 @@ python -B -X utf8 server.py --port 0 --open
 
 ## 方法与边界
 
-`engine.py` 在有向无环图上枚举从指定主体到目标的相关路径，拒绝超过六跳的相关路径和无法精确表示的路径前缀。权益 100% 对应整数 10¹²，逐条核验成本为正整数。`reference` 用有理数逆向递推核对真值。若下界达到阈值则确认，上界严格低于阈值才排除，其余情形暂缓。阈值衡量给定时点的经济权益，控制权、循环持股和委托表决权均超出本文范围。
+`equitytrace/engine.py` 在有向无环图上枚举从指定主体到目标的相关路径，拒绝超过六跳的相关路径和无法精确表示的路径前缀。权益 100% 对应整数 10¹²，逐条核验成本为正整数。`reference` 用有理数逆向递推核对真值。若下界达到阈值则确认，上界严格低于阈值才排除，其余情形暂缓。阈值衡量给定时点的经济权益，控制权、循环持股和委托表决权均超出本文范围。
 
 当一条可支付记录的两种核验结果都足以确定结论时，`decisive` 优先核验它，否则采用 `gain` 的自适应评分。`guarded` 再用 `budget_bounds` 检查剩余预算内的两种可能。它将每条路径分开估计能确认的最大贡献，再用分数背包放宽可排除的贡献。两种方向都不可判定时就提前暂缓，保留当前区间。
 
 图外权益上限须有数据覆盖依据。覆盖完整可取 0%，缺乏可靠上限时可取 100%，此时只能靠已确认权益判定达标。网页按整数百分比填写，小数向上取整。合成图中的来源有效性、核验费用和状态用于模拟。年报案例按披露精度复算，费用为教学设定，失效为反事实演示。
 
-## 复核表 5 与第 5.4 节
-
-在包含 `server.py` 的目录运行以下命令。第一条核对原实验和两种早停策略的加宽限制。第二条重建第四、五批的逐题记录以及年报查页统计，运行后更新 `补充实验` 下的两份 CSV 和一份 JSON。详见[复算与人工计时](补充实验/复算与人工计时.md)。
-
-```sh
-python -B -X utf8 verify.py
-python -B -X utf8 补充实验/stop_loss.py
-```
+## 区间加宽上限与年报查页量
 
 “早停额外加宽上限”适用于两种带早停的策略。它限制提前暂缓相对同序继续核验多出的区间宽度。若剩余预算内必然暂缓且当前区间宽度减去 `Z − Y` 不超过上限，系统才提前停止。默认不限，另可选 0、1、5 或 10 个百分点。上面的澄海科技案例可在“策略对比”中直接复核。
 
@@ -62,41 +55,43 @@ python -B -X utf8 补充实验/stop_loss.py
 
 `page_pairs.csv` 按每轮查阅的印刷页码去重。456 组回放中，31 组少查了记录，9 组少查了页面，累计页次从 581 降至 572。页次衡量查阅范围，人工工时需另行采集。
 
+## 项目目录
+
+|路径|用途|
+|---|---|
+|`server.py`、`启动系统.cmd`|启动本地网页。|
+|`run_experiments.py`、`verify.py`|按顺序复算实验、核对已归档的结果。|
+|`equitytrace/`|股权路径核验、证据检索和项目文件读写。|
+|`experiments/`|基准策略、证据成本、鲁棒性及检索评测。|
+|`experiments/strategy/`|策略复测、预算敏感性及区间加宽上限。|
+|`experiments/disclosures/`|披露核对、年报回放和人工计时。|
+|`data/`、`results/`、`web/`|复算所需的原始输入、实验归档及网页资源。|
+|`docs/`、`插图源文件/`|实验操作说明和插图源文件。|
+
+`data/holdings.csv` 与 `data/search_runs.csv` 已包含课堂实验的必要输入。运行与复算均从当前项目目录取数。
+
 ## 核对与完整复算
 
-直接运行 `python -B -X utf8 verify.py` 核对归档结果。它检查 CSV 导入、35,904 次教学案例运行、主表、最低成本证据集、同图策略树及四批配对结果。对触发早停的教学案例，另枚举所有可支付的后续记录组合。72 张随机小图覆盖 97,040 种隐藏状态和 485,136 个状态与预算组合。脚本还复核年报来源、披露计算、逐条失效回放、反向持股拒答与外部检索评测。请使用默认解释器设置以启用断言。
-
-以下命令从原始输入重建 `results/`，会覆盖现有结果，耗时随硬件变化。建议在副本中按顺序执行。`diagnostics.json` 和 `unicom_timing.json` 的实测计时随运行环境变化。
+在项目根目录选择下列命令。`verify.py` 核对现有归档。`run_experiments.py` 从 `data/` 重建 `results/`，随后运行同一套核对。完整复算会覆盖现有结果，可在解压副本中执行。`diagnostics.json` 和 `unicom_timing.json` 的计时结果随运行环境变化。请使用默认解释器设置以启用断言。
 
 ```sh
-python -B -X utf8 experiment.py
-python -B -X utf8 diagnostics.py
-python -B -X utf8 evidence.py
-python -B -X utf8 budget_audit.py
-python -B -X utf8 supplement.py
-python -B -X utf8 decision_audit.py
-python -B -X utf8 external_audit.py
-python -B -X utf8 robustness.py
-python -B -X utf8 evidence_rag.py
-python -B -X utf8 policy_eval.py
-python -B -X utf8 retrieval_eval.py
-python -B -X utf8 unicom.py
-python -B -X utf8 stopping_study.py
-python -B -X utf8 filings.py
-python -B -X utf8 filing_costs.py
 python -B -X utf8 verify.py
-python -B -X utf8 补充实验/stop_loss.py
+python -B -X utf8 run_experiments.py
 ```
+
+核对覆盖 CSV 导入、35,904 次教学案例运行、基准策略、最低成本证据集、同图策略树与四批策略配对实验。区间加宽实验逐题核对第四、第五批共 3,200 个快照的 5 档结果，并按年报印刷页码核对 456 组查页回放。72 张随机小图覆盖 97,040 种隐藏状态和 485,136 个状态与预算组合。脚本还核对年报来源、披露计算、逐条失效回放、反向持股拒答和外部检索评测。
+
+人工用时的采集步骤和配对汇总命令见[区间加宽与年报核验](docs/区间加宽与年报核验.md)。人工汇总需要两位核验人的 16 份完整计时记录。
 
 |论文内容|复核入口与归档文件|
 |---|---|
-|主实验、参数和敏感性|`experiment.py` 生成 `protocol.json`、`queries.jsonl`、`trials.csv` 和 `summary.json`，共 100,800 条运行记录。|
-|最低证据成本与追加预算|`evidence.py`、`budget_audit.py` 生成 `witnesses.csv`、`budget_audit.csv` 和 `budget_curve.csv`。|
-|同图上限与策略复测|`decision_audit.json`、`supplement.json`、`policy_pairs.csv` 和 `policy_eval.json` 分别提供同图上限、前三批原始对照、四批逐题配对与汇总。|
-|第四批预算敏感性与联通回放计时|`stopping_study.py` 从固定种子重新生成快照，输出 `early_stop_pairs.csv`、`early_stop.json` 和 `unicom_timing.json`。|
-|四家企业的五个年报截面|`filings.py` 依据 `data/ownership_filings.json` 和联通图表，生成 `ownership_replay.json`，列出逐档预算下的核验顺序、区间、结论和支出。|
-|七家企业的成本敏感性、长江电力范围核对及摘要分母|`filing_costs.py` 从原始持股记录、`data/extended_filings.json` 和第四批配对结果重建 `filing_costs.json`。|
-|区间加宽限制与年报查页量|`补充实验/stop_loss.py` 交叉核对 3,200 个快照的 5 档上限和 456 组年报回放，输出至 `补充实验/`。|
+|基准实验与参数|`experiments/benchmark.py` 生成 `protocol.json`、`queries.jsonl`、`trials.csv` 和 `summary.json`，共 100,800 条运行记录。|
+|最低证据成本与追加预算|`experiments/evidence.py`、`experiments/budget_audit.py` 生成 `witnesses.csv`、`budget_audit.csv` 和 `budget_curve.csv`。|
+|同图上限与策略复测|`decision_audit.json`、`replication.json`、`policy_pairs.csv` 和 `policy_eval.json` 分别提供同图上限、前三批原始对照、四批逐题配对与汇总。|
+|第四批预算敏感性与联通回放计时|`experiments/strategy/stopping_study.py` 从固定种子重新生成快照，输出 `early_stop_pairs.csv`、`early_stop.json` 和 `unicom_timing.json`。|
+|四家企业的五个年报截面|`experiments/disclosures/filings.py` 依据 `data/ownership_filings.json` 和联通图表，生成 `ownership_replay.json`，列出逐档预算下的核验顺序、区间、结论和支出。|
+|七家企业的成本敏感性、长江电力范围核对及摘要分母|`experiments/disclosures/filing_costs.py` 从原始持股记录、`data/extended_filings.json` 和第四批配对结果重建 `filing_costs.json`。|
+|区间加宽限制与年报查页量|`experiments/strategy/stop_loss.py` 生成 `width_pairs.csv`、`page_pairs.csv` 和 `tradeoff.json`。|
 |鲁棒性与计算耗时|`robustness.json` 记录均匀删边与整类来源遗漏。`diagnostics.json` 记录失效率、规模和计时。|
 |公开披露与检索|`external_audit.json`、`unicom.json`、`evidence_rag_audit.json`、`public_evidence.csv` 和 `finqa_eval.json`。|
 
@@ -114,11 +109,11 @@ python -B -X utf8 补充实验/stop_loss.py
 
 第四批完整方法保留自适应校准的全部 1,221 次判定，节省 815 / 15,827 = 5.15%。双向必判优先先省 29 个单位，加入早停再省 786 / 15,798 = 4.98%。这 786 个单位全部来自 379 个暂缓快照（5,726 降至 4,940，降幅 13.73%），其中 272 个提前结束。每题平均节约 0.491 个单位，按图配对的 95% 区间为 [0.390, 0.598]。最终区间平均加宽 0.82 个百分点。额外的界限计算也会增加处理时间。
 
-`policy_eval.py` 在原有四批上补跑 `gain_stop`，由此形成选边方式与是否早停的 2×2 对照。分别比较 `gain` 与 `gain_stop`、`decisive` 与 `guarded`，在每种选边顺序下检查逐题判定、成本与区间。`factorial.interaction` 为前一对节省量减去后一对节省量。前三批两项为 2,298 和 2,229，相差 69。启用早停后再改为双向必判优先，前三批多判 11 题，支出少 3 个单位。第四批两项均为 786，分别占对应原支出的 4.97% 和 4.98%。该批 200 张图有 88 张在双向必判优先下因早停节省支出，早停占合计节省量的 96.44%。新增对照复用同一批样本。
+`experiments/strategy/policy_eval.py` 在四批样本上交叉比较选边方式与是否早停，形成 2×2 对照。分别比较 `gain` 与 `gain_stop`、`decisive` 与 `guarded`，在每种选边顺序下检查逐题判定、成本与区间。`factorial.interaction` 为前一对节省量减去后一对节省量。前三批两项为 2,298 和 2,229，相差 69。启用早停后再改为双向必判优先，前三批多判 11 题，支出少 3 个单位。第四批两项均为 786，分别占对应原支出的 4.97% 和 4.98%。该批 200 张图有 88 张在双向必判优先下因早停节省支出，早停占合计节省量的 96.44%。四种策略使用相同的样本。
 
 ### 第四批五档预算复测
 
-在已有归档的项目目录运行 `python -B -X utf8 stopping_study.py`，再运行 `python -B -X utf8 verify.py`。前者重建本节三份文件，后者核对逐题结论、支出、区间宽度、25% 档与四批原表的一致性，以及计时样本的中位数。
+在已有归档的项目目录运行 `python -B -X utf8 -m experiments.strategy.stopping_study`，再运行 `python -B -X utf8 verify.py`。前者重建本节三份文件，后者核对逐题结论、支出、区间宽度、25% 档与四批原表的一致性，以及计时样本的中位数。
 
 阈值固定为 25%。第四批共 125 张常规图和 75 张偏移图，每图 8 个快照。每档对同一批快照从头运行“双向必判优先”和“双向必判＋早停”，共 8,000 个快照与预算组合。25% 档复用原比较的样本。双向必判优先、基础早停与完整早停的逐题结论在各档均一致。节省比例按总支出之差除以原支出，区间加宽按每档全部 1,600 个快照取平均。汇总文件另列按分布分层、整图配对重采样 2,000 次得到的每题平均节约量 95% 区间。
 
@@ -150,7 +145,7 @@ python -B -X utf8 补充实验/stop_loss.py
 
 ### 初始四家企业的年报回放
 
-运行 `python -B -X utf8 filings.py`。“选边复测”中的“下载原 28 次回放”提供原始对照。下载的 JSON 提供原始报告网址、页码和核验边号。三家新增企业的股数、全资链条、报告原件与摘页 SHA-256 见 `data/ownership_filings.json`。记录编号先按 `wholly_owned`、后按 `shares` 中的排列顺序，从 1 开始。以 2025 年末总股本为分母，逐笔转为保留六位小数的百分比，并直接以合计股数复核。联通两年按报告披露的比例计算。
+运行 `python -B -X utf8 -m experiments.disclosures.filings`。“选边复测”中的“下载原 28 次回放”提供原始对照。下载的 JSON 提供原始报告网址、页码和核验边号。三家新增企业的股数、全资链条、报告原件与摘页 SHA-256 见 `data/ownership_filings.json`。记录编号先按 `wholly_owned`、后按 `shares` 中的排列顺序，从 1 开始。以 2025 年末总股本为分母，逐笔转为保留六位小数的百分比，并直接以合计股数复核。联通两年按报告披露的比例计算。
 
 |主体与查询目标|年末|年报页码|路径数|合计权益|首次判定支出 / 总记录数|
 |---|---:|---|---:|---:|---:|
@@ -166,7 +161,7 @@ python -B -X utf8 补充实验/stop_loss.py
 
 在原五张图上增加[中国外运](https://pdf.dfcfw.com/pdf/H2_AN202603301820874977_1.pdf)、[中远海发](https://pdf.dfcfw.com/pdf/H2_AN202603301820871308_1.pdf)和[招商银行](https://pdf.dfcfw.com/pdf/H2_AN202603271820811738_1.pdf)的 2025 年末持股图。文件摘页、印刷页码与 PDF 页码、边的来源及原件摘要见 `data/extended_filings.json`。两张按股数建图的记录先按 `wholly_owned`、再按 `shares` 排列，招商银行按 `links` 排列。`graphs[].links` 按顺序给出每条边的起点、终点和百分比，`checked` 和 `baseline_checked` 从 1 编号。
 
-运行 `python -B -X utf8 filing_costs.py`。在“选边复测”里选阈值、计费、企业和预算。每张图从预算 1 到全量成本逐一重跑。直接指向被投企业的边为末端边，其余为中间边。三种价格都是查验难度的模拟假设。原 28 次回放已包含在 456 组配对中。每组固定持股图、全有效状态、阈值与预算，比较双向必判优先及加入早停后的结果。各行只在行内比较，两种计费的预算档数可能不同。
+运行 `python -B -X utf8 -m experiments.disclosures.filing_costs`。在“选边复测”里选阈值、计费、企业和预算。每张图从预算 1 到全量成本逐一重跑。直接指向被投企业的边为末端边，其余为中间边。三种价格都是查验难度的模拟假设。原 28 次回放已包含在 456 组配对中。每组固定持股图、全有效状态、阈值与预算，比较双向必判优先及加入早停后的结果。各行只在行内比较，两种计费的预算档数可能不同。
 
 |阈值|中间 / 末端成本|回放数|判定数|提前暂缓|原支出|早停支出|降幅|
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -185,7 +180,7 @@ python -B -X utf8 补充实验/stop_loss.py
 
 ### 逐条失效的反事实压力测试
 
-`filing_costs.py` 另生成 `results/filing_stress.csv` 和 `filing_costs.json` 的 `stress` 汇总。8 张图共 57 条记录。每次仅令一条记录失效，保留原候选路径，并用独立有理数递推计算真值。25% 和 50% 阈值下，分别有 14 条和 22 条记录的单独失效使全信息结论从达标变为未达标。按“记录、阈值”去重后合计 36 / 114。各企业的失效均为模拟假设。
+`experiments/disclosures/filing_costs.py` 另生成 `results/filing_stress.csv` 和 `filing_costs.json` 的 `stress` 汇总。8 张图共 57 条记录。每次仅令一条记录失效，保留原候选路径，并用独立有理数递推计算真值。25% 和 50% 阈值下，分别有 14 条和 22 条记录的单独失效使全信息结论从达标变为未达标。按“记录、阈值”去重后合计 36 / 114。各企业的失效均为模拟假设。
 
 对每种失效状态沿用表 6 的三种计费及各档预算，共 4,264 组。四种策略逐组结论相同，作出 3,401 次确定判定。双向必判优先加入早停后有 215 组节省支出，六种设定下的降幅为 0 至 2.31%。回放共享年报结构，预算档数还受定价影响。`failed_edge` 从 1 编号，`flipped` 表示全信息达标状态是否改变，`truth`、`lower`、`upper` 以 10¹² 表示 100%。`before` 和 `after` 为双向必判优先加早停前后的支出。网页可下载全部明细。
 
@@ -203,6 +198,6 @@ python -B -X utf8 补充实验/stop_loss.py
 
 ### 公开材料与评价范围
 
-- `data/annual_reports/` 含伯克希尔 2022 至 2024 年官方年报，以及中国联通香港 [2024](https://www.chinaunicom.com.hk/en/ir/reports/ar2024/ar2024_03.pdf) 和 [2025](https://www.chinaunicom.com.hk/en/ir/reports/ar2025/ar2025_03.pdf) 年报股权结构章节。伯克希尔按 PDF 页码定位，联通图取两份年报印刷页第 3 页。`unicom.py` 给出各条路径、舍入敏感性和预算为 0 至 6 的情景回放。
-- 伯克希尔证据库包含 8 条摘录。`evidence_rag.py` 校验原件 SHA-256，安装 PyMuPDF 时现场提取页文，否则读取 `data/source_pages_raw.json` 中的归档页文。8 条定向查询及 16 条挑战查询均首位命中。5 项派生数值、32 条范围外拒答及 16 组持股方向测试均通过。这些用例只覆盖预设词表与问法。
-- `retrieval_eval.py` 使用 [FinQA](https://github.com/czyssrs/FinQA) 开发集的外部人工标注，从 883 题中选取所有有标注且证据仅来自正文的 198 题。给定目标页，只对该页文本句做 TF-IDF 余弦排序。首位命中 154 题，前三位命中 178 题，前三位覆盖全部金标句 156 题。该指标评价页内定位能力。子集和原许可见 `data/finqa_text.json`、`data/FinQA-LICENSE.txt`。从[固定版本](https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json)下载 `dev.json` 后，可用 `python -B -X utf8 retrieval_eval.py --extract dev.json` 校验原始摘要并重建子集。
+- `data/annual_reports/` 含伯克希尔 2022 至 2024 年官方年报，以及中国联通香港 [2024](https://www.chinaunicom.com.hk/en/ir/reports/ar2024/ar2024_03.pdf) 和 [2025](https://www.chinaunicom.com.hk/en/ir/reports/ar2025/ar2025_03.pdf) 年报股权结构章节。伯克希尔按 PDF 页码定位，联通图取两份年报印刷页第 3 页。`experiments/disclosures/unicom.py` 给出各条路径、舍入敏感性和预算为 0 至 6 的情景回放。
+- 伯克希尔证据库包含 8 条摘录。`equitytrace/evidence_rag.py` 校验原件 SHA-256，安装 PyMuPDF 时现场提取页文，否则读取 `data/source_pages_raw.json` 中的归档页文。8 条定向查询及 16 条挑战查询均首位命中。5 项派生数值、32 条范围外拒答及 16 组持股方向测试均通过。这些用例只覆盖预设词表与问法。
+- `experiments/retrieval_eval.py` 使用 [FinQA](https://github.com/czyssrs/FinQA) 开发集的外部人工标注，从 883 题中选取所有有标注且证据仅来自正文的 198 题。给定目标页，只对该页文本句做 TF-IDF 余弦排序。首位命中 154 题，前三位命中 178 题，前三位覆盖全部金标句 156 题。该指标评价页内定位能力。子集和原许可见 `data/finqa_text.json`、`data/FinQA-LICENSE.txt`。从[固定版本](https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json)下载 `dev.json` 后，可用 `python -B -X utf8 -m experiments.retrieval_eval --extract dev.json` 校验原始摘要并重建子集。

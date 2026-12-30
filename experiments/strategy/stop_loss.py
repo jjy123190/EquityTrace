@@ -2,23 +2,14 @@
 
 import csv
 import json
-import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-
-HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parent
-if not (PROJECT / 'engine.py').is_file():
-    PROJECT = HERE.parent / 'EquityTrace'
-if not (PROJECT / 'engine.py').is_file():
-    PROJECT = HERE.parent.parent / 'EquityTrace'
-sys.path.insert(0, str(PROJECT))
-
-from engine import UNIT, budget_bounds, paths, reference, sample, solve
-from policy_eval import FRESH, RESULTS, savings_interval
+from equitytrace.storage import RESULTS, dump, read_result
+from equitytrace.engine import UNIT, budget_bounds, paths, reference, sample, solve
+from experiments.strategy.policy_eval import FRESH, savings_interval
 
 
 # Keep the fourth-batch analysis exploratory. Use new seeds for the fixed grid.
@@ -38,10 +29,6 @@ PAGES = {
     'coscodev2025': [(77,), (77,), (74,), (74,), (74, 75)],
     'cmb2025': [(115,)] * 17,
 }
-
-
-def read_result(name):
-    return json.loads((RESULTS / name).read_text(encoding='utf8'))
 
 
 def stop_candidates(routes, edges, budget, threshold, history):
@@ -175,19 +162,20 @@ def page_summary(rows):
                    ('before_edges', 'after_edges', 'before_pages', 'after_pages')})
 
 
-def write_result(name, data):
-    with NamedTemporaryFile('w', dir=HERE, encoding='utf8', newline='', delete=False) as stream:
-        if name.endswith('.csv'):
-            writer = csv.DictWriter(stream, fieldnames=list(data[0]))
+def write_pairs(name, rows):
+    stream = NamedTemporaryFile('w', dir=RESULTS, encoding='utf8', newline='', delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()
-            writer.writerows(data)
-        else:
-            json.dump(data, stream, indent=2, ensure_ascii=False)
-            stream.write('\n')
-    Path(stream.name).replace(HERE / name)
+            writer.writerows(rows)
+        temporary.replace(RESULTS / name)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
-def main():
+def calculate():
     if not __debug__:
         raise RuntimeError('请使用默认 Python 设置运行，需启用断言进行逐题核对。')
     cfg = read_result('protocol.json')
@@ -203,9 +191,14 @@ def main():
     pages = page_replay()
     report['pages'] = page_summary(pages)
     report['by_filing'] = {k: page_summary([r for r in pages if r['key'] == k]) for k in PAGES}
-    write_result('width_pairs.csv', batches[4] + batches[5])
-    write_result('page_pairs.csv', pages)
-    write_result('tradeoff.json', report)
+    return batches[4] + batches[5], pages, report
+
+
+def main():
+    widths, pages, report = calculate()
+    write_pairs('width_pairs.csv', widths)
+    write_pairs('page_pairs.csv', pages)
+    dump(RESULTS / 'tradeoff.json', report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

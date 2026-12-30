@@ -6,7 +6,7 @@ import statistics
 from datetime import datetime
 from pathlib import Path
 
-from stop_loss import read_result
+from equitytrace.storage import read_result
 
 
 # Company, threshold, pricing and budget in the same order as the task sheet.

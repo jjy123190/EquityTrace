@@ -11,8 +11,6 @@ from matplotlib.font_manager import FontProperties
 
 HERE = Path(__file__).resolve().parent
 source = HERE.parent / 'results' / 'early_stop_pairs.csv'
-if not source.exists():
-    source = HERE.parents[1] / 'EquityTrace' / 'results' / 'early_stop_pairs.csv'
 costs = defaultdict(lambda: defaultdict(int))
 with source.open(encoding='utf8', newline='') as stream:
     for row in csv.DictReader(stream):

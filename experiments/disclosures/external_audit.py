@@ -7,31 +7,17 @@ import json
 import re
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 from urllib.parse import urlparse
 
-from engine import Case, Edge, UNIT, paths, reference, solve
-from server import PROTOCOL
+from equitytrace.storage import ROOT, RESULTS, dump, read_result
+from equitytrace.engine import Case, Edge, UNIT, paths, reference, solve
+
+PROTOCOL = read_result('protocol.json')
 
 
-ROOT = Path(__file__).resolve().parent
 INPUT = ROOT / "data" / "disclosures.csv"
-OUTPUT = ROOT / "results" / "external_audit.json"
+OUTPUT = RESULTS / "external_audit.json"
 PAGE_PATTERN = re.compile(r"^\d+(?:/\d+)?$")
-
-
-def atomic_write_json(path: Path, payload: dict) -> None:
-    """Write a JSON result without leaving a partial output file."""
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(
-        "w", encoding="utf-8", newline="", dir=path.parent, delete=False
-    ) as stream:
-        json.dump(payload, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
-        temporary = Path(stream.name)
-    temporary.replace(path)
 
 
 def run_public_chain(row: dict) -> dict | None:
@@ -162,10 +148,10 @@ def audit_disclosures() -> dict:
         "invalid_rows": invalid_rows,
         "records": rows,
     }
-    atomic_write_json(OUTPUT, result)
     return result
 
 
 if __name__ == "__main__":
     summary = audit_disclosures()
+    dump(OUTPUT, summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))

@@ -1,7 +1,6 @@
 """Paired comparison of decision retention, early stopping and residual uncertainty."""
 
 import csv
-import json
 import random
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -9,12 +8,11 @@ from pathlib import Path
 from statistics import mean
 from tempfile import NamedTemporaryFile
 
-from engine import UNIT, paths, reference, sample, solve
-from experiment import dump
-from supplement import HOLDOUT_SEEDS, REPLICATION_SEEDS
+from equitytrace.storage import RESULTS, dump, read_result
+from equitytrace.engine import UNIT, paths, reference, sample, solve
+from experiments.strategy.replication import HOLDOUT_SEEDS, REPLICATION_SEEDS
 
 
-RESULTS = Path(__file__).resolve().parent / 'results'
 FRESH = (3113, 3227, 3349, 3461, 3587)
 ORIGINAL = ('mass', 'mass_per_cost', 'immediate', 'ga', 'gain', 'decision_first', 'decisive')
 STOP_PAIRS = (('gain', 'gain_stop'), ('decisive', 'guarded'))
@@ -110,7 +108,7 @@ def validate(rows, cfg):
                 for q in range(cfg['snapshots'])}
     assert len(expected) == len(rows) == 6400
     assert {(r['batch'], r['id']) for r in rows} == expected
-    archive = json.loads((RESULTS / 'supplement.json').read_text(encoding='utf8'))
+    archive = read_result('replication.json')
     saved = {r['id']: r for r in archive['trials']}
     for row in rows:
         assert row['id'] == f"{row['split']}-{row['seed']}-{row['graph']}-{row['query']}"
@@ -126,7 +124,7 @@ def validate(rows, cfg):
 
 
 def main():
-    cfg = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
+    cfg = read_result('protocol.json')
     batches = (cfg['seeds'], REPLICATION_SEEDS, HOLDOUT_SEEDS, FRESH)
     tasks = [(batch, seed, split, graph, cfg) for batch, seeds in enumerate(batches, 1)
              for seed in seeds for split in ('test', 'shift') for graph in range(cfg[split])]

@@ -6,11 +6,10 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from evidence_rag import build_vectors, cosine_scores, tokens
-from experiment import dump
+from equitytrace.storage import ROOT, RESULTS, dump
+from equitytrace.evidence_rag import build_vectors, cosine_scores, tokens
 
 
-ROOT = Path(__file__).resolve().parent
 SOURCE = 'https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json'
 DIGEST = 'a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51'
 SUBSET = ROOT / 'data/finqa_text.json'
@@ -71,5 +70,5 @@ if __name__ == '__main__':
     if args.extract:
         dump(SUBSET, extract(args.extract))
     result = evaluate(json.loads(SUBSET.read_text(encoding='utf8')))
-    dump(ROOT / 'results/finqa_eval.json', result)
+    dump(RESULTS / 'finqa_eval.json', result)
     print({k: v for k, v in result.items() if k != 'details'})

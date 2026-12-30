@@ -8,13 +8,11 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-import filings
-import unicom
-from engine import Case, Edge, UNIT, paths, reference, solve
-from experiment import dump
+from equitytrace.storage import ROOT, RESULTS, dump, read_result
+from experiments.disclosures import filings
+from experiments.disclosures import unicom
+from equitytrace.engine import Case, Edge, UNIT, paths, reference, solve
 
-ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / 'results'
 EXTRA = json.loads((ROOT / 'data/extended_filings.json').read_text(encoding='utf8'))
 # Each pair gives the price of checking an intermediate link and a terminal stake.
 COSTS = {'uniform': (1, 1), 'terminal': (1, 2), 'intermediate': (2, 1)}
@@ -210,7 +208,7 @@ def audit(cfg, stress_rows=None):
 
 
 if __name__ == '__main__':
-    config = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
+    config = read_result('protocol.json')
     details = []
     report = audit(config, details)
     with NamedTemporaryFile('w', encoding='utf8', newline='', dir=RESULTS, delete=False) as stream:

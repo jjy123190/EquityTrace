@@ -12,11 +12,9 @@ from urllib.parse import unquote
 import argparse
 import webbrowser
 from threading import Timer
-import unicom
-import filings
-import filing_costs
-from engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
-from evidence_rag import (
+
+from equitytrace.engine import Case, Edge, demo, paths, solve, EXTRA_METHODS, METHODS, SOURCES, UNIT
+from equitytrace.evidence_rag import (
     load_index as load_public_evidence_records,
     answer as retrieve_public_evidence,
     page_context as find_public_evidence_page,
@@ -24,8 +22,10 @@ from evidence_rag import (
     verify_source_page as audit_public_source_pdf,
 )
 
-ROOT = Path(__file__).resolve().parent
-PROTOCOL = json.loads((ROOT / "results/protocol.json").read_text(encoding="utf8"))
+from equitytrace.storage import ROOT, RESULTS, read_result
+from experiments.disclosures import filing_costs, filings, unicom
+
+PROTOCOL = read_result('protocol.json')
 INTERACTIVE = METHODS | EXTRA_METHODS | {'gain_stop': '自适应校准＋早停', 'guarded': '双向必判＋早停'}
 CSV_FIELDS = ['股东', '被投资企业', '持股比例(%)', '核验成本', '来源类型', '有效状态']
 EXAMPLES = {
@@ -175,7 +175,7 @@ def run_case(c, args, names, disclosure=None, key='custom'):
 
 
 def read_results(filename):
-    with (ROOT / "results" / filename).open(encoding="utf-8-sig", newline="") as stream:
+    with (RESULTS / filename).open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -211,7 +211,7 @@ def replay_changes(curve):
     replays = {}
     if not requested:
         return replays
-    with (ROOT / "results/queries.jsonl").open(encoding="utf8") as stream:
+    with (RESULTS / "queries.jsonl").open(encoding="utf8") as stream:
         for line in stream:
             raw = json.loads(line)
             key = raw["key"]
@@ -231,7 +231,7 @@ def replay_changes(curve):
                 was_decided = runs[start]["verdict"] != "wait"
                 now_decided = runs[extra]["verdict"] != "wait"
                 if was_decided == now_decided or now_decided != gained:
-                    raise ValueError("核验轨迹与预算曲线不一致，请重新运行 budget_audit.py。")
+                    raise ValueError("核验轨迹与预算曲线不一致，请运行 python run_experiments.py。")
     return replays
 
 
@@ -252,7 +252,7 @@ def budget_report():
     rows = read_results("budget_audit.csv")
     for row in rows:
         if row['id'] not in categories:
-            raise ValueError('最低成本记录与持股路径数据不匹配，请重新运行 evidence.py 和 budget_audit.py。')
+            raise ValueError('最低成本记录与持股路径数据不匹配，请运行 python run_experiments.py。')
         row['category'] = categories[row['id']]
         for name in ("positive", "budget", "feasible", "min_cost", "gap",
                      "truth", "gain_low", "gain_high", "low", "high"):
@@ -270,12 +270,12 @@ def budget_report():
 
 def replication_report():
     """Recompute both E11 examples from the original snapshots at their 25% budgets."""
-    report = json.loads((ROOT / 'results/supplement.json').read_text(encoding='utf8'))
-    ceiling = json.loads((ROOT / 'results/decision_audit.json').read_text(encoding='utf8'))
+    report = read_result('replication.json')
+    ceiling = read_result('decision_audit.json')
     examples = {'test-227-17-1', 'test-227-17-3'}
     expected = {r['id']: r for r in report['trials'] if r['id'] in examples}
     cases = {}
-    with (ROOT / 'results/queries.jsonl').open(encoding='utf8') as stream:
+    with (RESULTS / 'queries.jsonl').open(encoding='utf8') as stream:
         for line in stream:
             raw = json.loads(line)
             if raw['key'] not in examples:
@@ -289,19 +289,19 @@ def replication_report():
                 run = solve(case, routes, method, budget, PROTOCOL['prior'], PROTOCOL['strength'], True)
                 saved = expected.get(case.key, {}).get(method, {})
                 if any(run[k] != saved.get(k) for k in ('low', 'high', 'cost')):
-                    raise ValueError('复测与保存的轨迹不一致，请运行 supplement.py。')
+                    raise ValueError('复测与保存的轨迹不一致，请运行 python run_experiments.py。')
                 example[method] = run['history']
             cases[case.key] = example
             if cases.keys() == examples:
                 break
     if cases.keys() != examples:
         raise ValueError('原始快照缺失，请重新解压完整项目。')
-    comparison = json.loads((ROOT / 'results/policy_eval.json').read_text(encoding='utf8'))
-    sensitivity = json.loads((ROOT / 'results/early_stop.json').read_text(encoding='utf8'))
-    ownership = json.loads((ROOT / 'results/ownership_replay.json').read_text(encoding='utf8'))
-    panel = json.loads((ROOT / 'results/filing_costs.json').read_text(encoding='utf8'))
+    comparison = read_result('policy_eval.json')
+    sensitivity = read_result('early_stop.json')
+    ownership = read_result('ownership_replay.json')
+    panel = read_result('filing_costs.json')
     return dict(unit=UNIT, labels=INTERACTIVE, examples=cases, comparison=comparison, sensitivity=sensitivity,
-                filing_costs=panel,
+                filing_costs=panel, tradeoff=read_result('tradeoff.json'),
                 ownership=ownership,
                 original=report['table3'], holdout=report['table4'],
                 policy_ceiling=ceiling['policy_ceiling'])
@@ -330,7 +330,7 @@ class Handler(BaseHTTPRequestHandler):
                 data = inference({k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()})
                 self.send_json(data)
             elif url.path == "/api/evidence":
-                self.send_bytes((ROOT / "results/evidence.json").read_bytes(), "application/json")
+                self.send_bytes((RESULTS / "evidence.json").read_bytes(), "application/json")
             elif url.path == "/api/budget":
                 self.send_json(budget_report())
             elif url.path == "/api/replication":
@@ -343,18 +343,18 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("top_k 必须是 1 至 10 的整数") from err
                 self.send_json(retrieve_public_evidence(params.get("q", [""])[0], top_k))
             elif url.path == "/api/public-evidence/audit":
-                report_path = ROOT / "results" / "evidence_rag_audit.json"
+                report_path = RESULTS / "evidence_rag_audit.json"
                 if not report_path.is_file():
-                    from evidence_rag import audit as audit_public_evidence
+                    from equitytrace.evidence_rag import audit as audit_public_evidence
 
                     audit_public_evidence()
                 self.send_bytes(report_path.read_bytes(), "application/json")
             elif url.path == '/api/finqa':
-                self.send_bytes((ROOT / 'results/finqa_eval.json').read_bytes(), 'application/json')
+                self.send_bytes((RESULTS / 'finqa_eval.json').read_bytes(), 'application/json')
             elif url.path == "/public-evidence.csv":
-                export_path = ROOT / "results" / "public_evidence.csv"
+                export_path = RESULTS / "public_evidence.csv"
                 if not export_path.is_file():
-                    from evidence_rag import export_results
+                    from equitytrace.evidence_rag import export_results
 
                     export_results()
                 self.send_bytes(export_path.read_bytes(),
@@ -369,21 +369,18 @@ class Handler(BaseHTTPRequestHandler):
                 record = find_public_evidence_page(year, page)
                 self.send_json(record if record else {"error": "该页没有可预览的公开证据摘录"},
                                200 if record else 404)
-            elif url.path == '/filing_costs.json':
-                self.send_bytes((ROOT / 'results/filing_costs.json').read_bytes(),
-                                'application/json', 'filing_costs.json')
-            elif url.path == '/ownership_replay.json':
-                self.send_bytes((ROOT / 'results/ownership_replay.json').read_bytes(),
-                                'application/json', 'ownership_replay.json')
-            elif url.path == "/supplement.json":
-                self.send_bytes((ROOT / 'results/supplement.json').read_bytes(),
-                                'application/json', 'supplement.json')
+            elif url.path in ("/filing_costs.json", "/ownership_replay.json", "/replication.json",
+                              "/tradeoff.json", "/supplement.json"):
+                # Older bookmarks for the three-batch dataset still work.
+                name = "replication.json" if url.path == "/supplement.json" else url.path[1:]
+                self.send_bytes((RESULTS / name).read_bytes(), "application/json", name)
             elif url.path in ("/witnesses.csv", "/trials.csv", "/budget_audit.csv", "/budget_curve.csv",
-                             "/policy_pairs.csv", "/early_stop_pairs.csv", "/filing_stress.csv"):
+                             "/policy_pairs.csv", "/early_stop_pairs.csv", "/filing_stress.csv",
+                             "/width_pairs.csv", "/page_pairs.csv"):
                 name = url.path[1:]
-                self.send_bytes((ROOT / "results" / name).read_bytes(), "text/csv; charset=utf-8", name)
+                self.send_bytes((RESULTS / name).read_bytes(), "text/csv; charset=utf-8", name)
             elif url.path == "/api/research":
-                self.send_bytes((ROOT / "results/summary.json").read_bytes(), "application/json")
+                self.send_bytes((RESULTS / "summary.json").read_bytes(), "application/json")
             elif url.path in ("/", "/style.css", "/app.js"):
                 page = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}[
                     url.path

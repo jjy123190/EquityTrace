@@ -1,6 +1,6 @@
 """Offline certificate audit for the 25% budget, using only the saved test inputs.
 
-Run with `python -B -X utf8 budget_audit.py`. The search sees the true edge
+Run with `python -B -X utf8 -m experiments.budget_audit`. The search sees the true edge
 states solely to diagnose deferrals. Its choices are never fed to a policy.
 """
 
@@ -11,10 +11,8 @@ from pathlib import Path
 from statistics import median
 from tempfile import NamedTemporaryFile
 
-from engine import Case, METHODS, UNIT, paths, reference, solve
-
-
-RESULTS = Path(__file__).resolve().parent / 'results'
+from equitytrace.storage import RESULTS, read_result
+from equitytrace.engine import Case, METHODS, UNIT, paths, reference, solve
 
 
 def positive_certificate(routes, costs, budget, threshold):
@@ -160,7 +158,7 @@ def audit():
 
 def budget_curve(rows):
     """Rerun the online policy from scratch, then compare with the offline limit."""
-    protocol = json.loads((RESULTS / 'protocol.json').read_text(encoding='utf8'))
+    protocol = read_result('protocol.json')
     gaps = {r['id']: r['gap'] for r in rows if r['split'] == 'test'}
     points = [dict(extra=k, online=0, ceiling=0, gained=0,
                    lost_ids=[], prev_gained_ids=[], prev_lost_ids=[])

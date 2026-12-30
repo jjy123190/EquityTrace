@@ -467,6 +467,18 @@
       <p id="ablationDetail" aria-live="polite"></p>
      </div>
      <div class="row subhead">
+      <h2>25% 预算下的区间加宽上限</h2>
+      <a href="/width_pairs.csv" download>下载逐题区间与成本 ↓</a>
+     </div>
+     <div class="filters">
+      <label>评价样本<select id="widthBatch"><option value="batch_5">第五批独立验证</option><option value="batch_4">第四批回溯</option></select></label>
+      <p id="widthSummary" aria-live="polite"></p>
+     </div>
+     <div class="scroll"><table aria-label="不同区间加宽上限下的成本与区间变化">
+      <thead><tr><th>加宽上限</th><th>节省支出</th><th>节省比例</th><th>提前暂缓</th><th>最大实际加宽（百分点）</th></tr></thead>
+      <tbody id="widthRows"></tbody>
+     </table></div>
+     <div class="row subhead">
       <h2>年报回放 · 阈值与核验成本</h2>
       <a href="/filing_costs.json" download>下载全部配对记录 ↓</a>
      </div>
@@ -486,6 +498,11 @@
       <p id="filingDetail" aria-live="polite"></p>
      </div>
      <div id="filingTrace" aria-live="polite"></div>
+     <div class="row subhead">
+      <h2>年报回放 · 印刷页码查阅量</h2>
+      <a href="/page_pairs.csv" download>下载逐次查页记录 ↓</a>
+     </div>
+     <p id="pageReplaySummary" class="description"></p>
      <details id="timingPanel" class="tool-panel">
       <summary>人工核验计时与记录</summary>
       <p class="description">按当前年报回放的固定顺序查阅原页，逐条记录结果。计时包含打开年报和查找证据的时间，可暂停。切换页面或合上面板会暂停，刷新页面会清空本轮记录。</p>
@@ -548,7 +565,7 @@
      </div>
      <div class="row subhead">
       <h2>相同预算下，多少次判定得以保留？</h2>
-      <a href="/supplement.json" download>下载三批逐题数据 ↓</a>
+      <a href="/replication.json" download>下载三批逐题数据 ↓</a>
      </div>
      <div class="filters">
       <label>样本批次<select id="cohort">

@@ -3,14 +3,10 @@
 import json
 from functools import cache
 from itertools import groupby
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-from budget_audit import certificate
-from engine import Case, UNIT, paths
-
-
-RESULTS = Path(__file__).resolve().parent / 'results'
+from equitytrace.storage import RESULTS, dump, read_result
+from experiments.budget_audit import certificate
+from equitytrace.engine import Case, UNIT, paths
 
 
 def graph_ceiling(snapshots, routes, budget):
@@ -144,24 +140,14 @@ def paired_costs(rows):
 
 
 def audit():
-    supplement = json.loads((RESULTS / 'supplement.json').read_text(encoding='utf8'))
-    holdout_seeds = set(supplement['holdout_seeds'])
-    rows = supplement['trials']
+    replication = read_result('replication.json')
+    holdout_seeds = set(replication['holdout_seeds'])
+    rows = replication['trials']
     return dict(policy_ceiling=policy_bounds(), all_batches=paired_costs(rows),
                 third_batch=paired_costs([r for r in rows if int(r['seed']) in holdout_seeds]))
 
 
 if __name__ == '__main__':
     report = audit()
-    temporary = NamedTemporaryFile('w', encoding='utf8', dir=RESULTS, delete=False)
-    temporary_path = Path(temporary.name)
-    target = RESULTS / 'decision_audit.json'
-    try:
-        with temporary:
-            json.dump(report, temporary, ensure_ascii=False, indent=2)
-            temporary.write('\n')
-        temporary_path.replace(target)
-    finally:
-        temporary_path.unlink(missing_ok=True)
-
+    dump(RESULTS / 'decision_audit.json', report)
     print(json.dumps(report, ensure_ascii=False, indent=2))

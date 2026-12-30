@@ -1,0 +1,457 @@
+key,threshold,pricing,budget,verdict,before_edges,before_pages,before_list,after_edges,after_pages,after_list
+unicom2024,25,uniform,1,wait,1,1,3,0,0,
+unicom2024,25,uniform,2,yes,2,1,3,2,1,3
+unicom2024,25,uniform,3,yes,2,1,3,2,1,3
+unicom2024,25,uniform,4,yes,2,1,3,2,1,3
+unicom2024,25,uniform,5,yes,2,1,3,2,1,3
+unicom2024,25,uniform,6,yes,2,1,3,2,1,3
+unicom2024,25,terminal,1,wait,1,1,3,0,0,
+unicom2024,25,terminal,2,wait,2,1,3,1,1,3
+unicom2024,25,terminal,3,yes,2,1,3,2,1,3
+unicom2024,25,terminal,4,yes,2,1,3,2,1,3
+unicom2024,25,terminal,5,yes,2,1,3,2,1,3
+unicom2024,25,terminal,6,yes,2,1,3,2,1,3
+unicom2024,25,terminal,7,yes,2,1,3,2,1,3
+unicom2024,25,terminal,8,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,1,wait,1,1,3,0,0,
+unicom2024,25,intermediate,2,wait,2,1,3,1,1,3
+unicom2024,25,intermediate,3,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,4,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,5,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,6,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,7,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,8,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,9,yes,2,1,3,2,1,3
+unicom2024,25,intermediate,10,yes,2,1,3,2,1,3
+unicom2024,50,uniform,1,wait,1,1,3,1,1,3
+unicom2024,50,uniform,2,wait,2,1,3,2,1,3
+unicom2024,50,uniform,3,wait,3,1,3,3,1,3
+unicom2024,50,uniform,4,wait,4,1,3,4,1,3
+unicom2024,50,uniform,5,wait,5,1,3,5,1,3
+unicom2024,50,uniform,6,yes,6,1,3,6,1,3
+unicom2024,50,terminal,1,wait,1,1,3,1,1,3
+unicom2024,50,terminal,2,wait,2,1,3,2,1,3
+unicom2024,50,terminal,3,wait,2,1,3,2,1,3
+unicom2024,50,terminal,4,wait,3,1,3,3,1,3
+unicom2024,50,terminal,5,wait,4,1,3,4,1,3
+unicom2024,50,terminal,6,wait,5,1,3,5,1,3
+unicom2024,50,terminal,7,wait,5,1,3,5,1,3
+unicom2024,50,terminal,8,yes,6,1,3,6,1,3
+unicom2024,50,intermediate,1,wait,1,1,3,1,1,3
+unicom2024,50,intermediate,2,wait,2,1,3,2,1,3
+unicom2024,50,intermediate,3,wait,2,1,3,2,1,3
+unicom2024,50,intermediate,4,wait,3,1,3,3,1,3
+unicom2024,50,intermediate,5,wait,3,1,3,3,1,3
+unicom2024,50,intermediate,6,wait,4,1,3,4,1,3
+unicom2024,50,intermediate,7,wait,4,1,3,4,1,3
+unicom2024,50,intermediate,8,wait,5,1,3,5,1,3
+unicom2024,50,intermediate,9,wait,5,1,3,5,1,3
+unicom2024,50,intermediate,10,yes,6,1,3,6,1,3
+unicom2025,25,uniform,1,wait,1,1,3,0,0,
+unicom2025,25,uniform,2,yes,2,1,3,2,1,3
+unicom2025,25,uniform,3,yes,2,1,3,2,1,3
+unicom2025,25,uniform,4,yes,2,1,3,2,1,3
+unicom2025,25,uniform,5,yes,2,1,3,2,1,3
+unicom2025,25,uniform,6,yes,2,1,3,2,1,3
+unicom2025,25,terminal,1,wait,1,1,3,0,0,
+unicom2025,25,terminal,2,wait,2,1,3,1,1,3
+unicom2025,25,terminal,3,yes,2,1,3,2,1,3
+unicom2025,25,terminal,4,yes,2,1,3,2,1,3
+unicom2025,25,terminal,5,yes,2,1,3,2,1,3
+unicom2025,25,terminal,6,yes,2,1,3,2,1,3
+unicom2025,25,terminal,7,yes,2,1,3,2,1,3
+unicom2025,25,terminal,8,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,1,wait,1,1,3,0,0,
+unicom2025,25,intermediate,2,wait,2,1,3,1,1,3
+unicom2025,25,intermediate,3,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,4,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,5,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,6,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,7,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,8,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,9,yes,2,1,3,2,1,3
+unicom2025,25,intermediate,10,yes,2,1,3,2,1,3
+unicom2025,50,uniform,1,wait,1,1,3,1,1,3
+unicom2025,50,uniform,2,wait,2,1,3,2,1,3
+unicom2025,50,uniform,3,wait,3,1,3,3,1,3
+unicom2025,50,uniform,4,wait,4,1,3,4,1,3
+unicom2025,50,uniform,5,wait,5,1,3,5,1,3
+unicom2025,50,uniform,6,yes,6,1,3,6,1,3
+unicom2025,50,terminal,1,wait,1,1,3,1,1,3
+unicom2025,50,terminal,2,wait,2,1,3,2,1,3
+unicom2025,50,terminal,3,wait,2,1,3,2,1,3
+unicom2025,50,terminal,4,wait,3,1,3,3,1,3
+unicom2025,50,terminal,5,wait,4,1,3,4,1,3
+unicom2025,50,terminal,6,wait,5,1,3,5,1,3
+unicom2025,50,terminal,7,wait,5,1,3,5,1,3
+unicom2025,50,terminal,8,yes,6,1,3,6,1,3
+unicom2025,50,intermediate,1,wait,1,1,3,1,1,3
+unicom2025,50,intermediate,2,wait,2,1,3,2,1,3
+unicom2025,50,intermediate,3,wait,2,1,3,2,1,3
+unicom2025,50,intermediate,4,wait,3,1,3,3,1,3
+unicom2025,50,intermediate,5,wait,3,1,3,3,1,3
+unicom2025,50,intermediate,6,wait,4,1,3,4,1,3
+unicom2025,50,intermediate,7,wait,4,1,3,4,1,3
+unicom2025,50,intermediate,8,wait,5,1,3,5,1,3
+unicom2025,50,intermediate,9,wait,5,1,3,5,1,3
+unicom2025,50,intermediate,10,yes,6,1,3,6,1,3
+airchina2025,25,uniform,1,yes,1,2,60 61,1,2,60 61
+airchina2025,25,uniform,2,yes,1,2,60 61,1,2,60 61
+airchina2025,25,uniform,3,yes,1,2,60 61,1,2,60 61
+airchina2025,25,terminal,1,wait,1,1,62,0,0,
+airchina2025,25,terminal,2,yes,1,2,60 61,1,2,60 61
+airchina2025,25,terminal,3,yes,1,2,60 61,1,2,60 61
+airchina2025,25,terminal,4,yes,1,2,60 61,1,2,60 61
+airchina2025,25,terminal,5,yes,1,2,60 61,1,2,60 61
+airchina2025,25,intermediate,1,yes,1,2,60 61,1,2,60 61
+airchina2025,25,intermediate,2,yes,1,2,60 61,1,2,60 61
+airchina2025,25,intermediate,3,yes,1,2,60 61,1,2,60 61
+airchina2025,25,intermediate,4,yes,1,2,60 61,1,2,60 61
+airchina2025,50,uniform,1,wait,1,2,60 61,1,2,60 61
+airchina2025,50,uniform,2,wait,2,3,60 61 62,2,3,60 61 62
+airchina2025,50,uniform,3,yes,3,3,60 61 62,3,3,60 61 62
+airchina2025,50,terminal,1,wait,1,1,62,1,1,62
+airchina2025,50,terminal,2,wait,1,2,60 61,1,2,60 61
+airchina2025,50,terminal,3,wait,2,3,60 61 62,2,3,60 61 62
+airchina2025,50,terminal,4,wait,2,3,60 61 62,2,3,60 61 62
+airchina2025,50,terminal,5,yes,3,3,60 61 62,3,3,60 61 62
+airchina2025,50,intermediate,1,wait,1,2,60 61,1,2,60 61
+airchina2025,50,intermediate,2,wait,2,2,60 61,2,2,60 61
+airchina2025,50,intermediate,3,wait,2,2,60 61,2,2,60 61
+airchina2025,50,intermediate,4,yes,3,3,60 61 62,3,3,60 61 62
+ceair2025,25,uniform,1,yes,1,2,86 89,1,2,86 89
+ceair2025,25,uniform,2,yes,1,2,86 89,1,2,86 89
+ceair2025,25,uniform,3,yes,1,2,86 89,1,2,86 89
+ceair2025,25,uniform,4,yes,1,2,86 89,1,2,86 89
+ceair2025,25,uniform,5,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,1,wait,1,1,89,0,0,
+ceair2025,25,terminal,2,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,3,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,4,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,5,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,6,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,7,yes,1,2,86 89,1,2,86 89
+ceair2025,25,terminal,8,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,1,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,2,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,3,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,4,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,5,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,6,yes,1,2,86 89,1,2,86 89
+ceair2025,25,intermediate,7,yes,1,2,86 89,1,2,86 89
+ceair2025,50,uniform,1,wait,1,2,86 89,1,2,86 89
+ceair2025,50,uniform,2,wait,2,2,86 89,2,2,86 89
+ceair2025,50,uniform,3,wait,3,2,86 89,3,2,86 89
+ceair2025,50,uniform,4,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,uniform,5,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,terminal,1,wait,1,1,89,1,1,89
+ceair2025,50,terminal,2,wait,1,2,86 89,1,2,86 89
+ceair2025,50,terminal,3,wait,2,2,86 89,2,2,86 89
+ceair2025,50,terminal,4,wait,3,2,86 89,3,2,86 89
+ceair2025,50,terminal,5,wait,3,2,86 89,3,2,86 89
+ceair2025,50,terminal,6,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,terminal,7,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,terminal,8,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,intermediate,1,wait,1,2,86 89,1,2,86 89
+ceair2025,50,intermediate,2,wait,2,3,86 87 89,2,3,86 87 89
+ceair2025,50,intermediate,3,wait,3,3,86 87 89,2,3,86 87 89
+ceair2025,50,intermediate,4,wait,3,3,86 87 89,3,3,86 87 89
+ceair2025,50,intermediate,5,wait,4,3,86 87 89,3,3,86 87 89
+ceair2025,50,intermediate,6,yes,4,3,86 87 89,4,3,86 87 89
+ceair2025,50,intermediate,7,yes,4,3,86 87 89,4,3,86 87 89
+cosco2025,25,uniform,1,wait,1,1,87,1,1,87
+cosco2025,25,uniform,2,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,3,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,4,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,5,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,6,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,7,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,uniform,8,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,1,wait,1,1,87,1,1,87
+cosco2025,25,terminal,2,wait,2,1,87,1,1,87
+cosco2025,25,terminal,3,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,4,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,5,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,6,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,7,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,8,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,9,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,10,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,11,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,terminal,12,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,1,wait,1,2,82 85,1,2,82 85
+cosco2025,25,intermediate,2,wait,2,2,82 85,1,2,82 85
+cosco2025,25,intermediate,3,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,4,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,5,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,6,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,7,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,8,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,9,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,10,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,11,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,25,intermediate,12,yes,2,3,82 85 87,2,3,82 85 87
+cosco2025,50,uniform,1,no,0,0,,0,0,
+cosco2025,50,uniform,2,no,0,0,,0,0,
+cosco2025,50,uniform,3,no,0,0,,0,0,
+cosco2025,50,uniform,4,no,0,0,,0,0,
+cosco2025,50,uniform,5,no,0,0,,0,0,
+cosco2025,50,uniform,6,no,0,0,,0,0,
+cosco2025,50,uniform,7,no,0,0,,0,0,
+cosco2025,50,uniform,8,no,0,0,,0,0,
+cosco2025,50,terminal,1,no,0,0,,0,0,
+cosco2025,50,terminal,2,no,0,0,,0,0,
+cosco2025,50,terminal,3,no,0,0,,0,0,
+cosco2025,50,terminal,4,no,0,0,,0,0,
+cosco2025,50,terminal,5,no,0,0,,0,0,
+cosco2025,50,terminal,6,no,0,0,,0,0,
+cosco2025,50,terminal,7,no,0,0,,0,0,
+cosco2025,50,terminal,8,no,0,0,,0,0,
+cosco2025,50,terminal,9,no,0,0,,0,0,
+cosco2025,50,terminal,10,no,0,0,,0,0,
+cosco2025,50,terminal,11,no,0,0,,0,0,
+cosco2025,50,terminal,12,no,0,0,,0,0,
+cosco2025,50,intermediate,1,no,0,0,,0,0,
+cosco2025,50,intermediate,2,no,0,0,,0,0,
+cosco2025,50,intermediate,3,no,0,0,,0,0,
+cosco2025,50,intermediate,4,no,0,0,,0,0,
+cosco2025,50,intermediate,5,no,0,0,,0,0,
+cosco2025,50,intermediate,6,no,0,0,,0,0,
+cosco2025,50,intermediate,7,no,0,0,,0,0,
+cosco2025,50,intermediate,8,no,0,0,,0,0,
+cosco2025,50,intermediate,9,no,0,0,,0,0,
+cosco2025,50,intermediate,10,no,0,0,,0,0,
+cosco2025,50,intermediate,11,no,0,0,,0,0,
+cosco2025,50,intermediate,12,no,0,0,,0,0,
+sinotrans2025,25,uniform,1,wait,1,2,150 153,1,2,150 153
+sinotrans2025,25,uniform,2,wait,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,uniform,3,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,uniform,4,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,uniform,5,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,uniform,6,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,uniform,7,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,terminal,1,wait,1,1,157,1,1,157
+sinotrans2025,25,terminal,2,wait,2,1,157,1,1,157
+sinotrans2025,25,terminal,3,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,4,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,5,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,6,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,7,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,8,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,9,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,10,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,terminal,11,yes,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,25,intermediate,1,wait,1,2,150 153,1,2,150 153
+sinotrans2025,25,intermediate,2,wait,2,2,150 153,2,2,150 153
+sinotrans2025,25,intermediate,3,wait,3,2,150 153,2,2,150 153
+sinotrans2025,25,intermediate,4,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,5,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,6,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,7,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,8,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,9,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,25,intermediate,10,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,uniform,1,wait,1,2,150 153,1,2,150 153
+sinotrans2025,50,uniform,2,wait,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,50,uniform,3,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,uniform,4,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,uniform,5,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,uniform,6,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,uniform,7,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,1,wait,1,1,157,1,1,157
+sinotrans2025,50,terminal,2,wait,2,1,157,1,1,157
+sinotrans2025,50,terminal,3,wait,2,3,150 153 157,2,3,150 153 157
+sinotrans2025,50,terminal,4,wait,3,3,150 153 157,2,3,150 153 157
+sinotrans2025,50,terminal,5,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,6,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,7,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,8,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,9,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,10,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,terminal,11,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,1,wait,1,2,150 153,1,2,150 153
+sinotrans2025,50,intermediate,2,wait,2,2,150 153,2,2,150 153
+sinotrans2025,50,intermediate,3,wait,3,2,150 153,2,2,150 153
+sinotrans2025,50,intermediate,4,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,5,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,6,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,7,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,8,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,9,yes,3,3,150 153 157,3,3,150 153 157
+sinotrans2025,50,intermediate,10,yes,3,3,150 153 157,3,3,150 153 157
+coscodev2025,25,uniform,1,wait,1,1,77,1,1,77
+coscodev2025,25,uniform,2,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,uniform,3,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,uniform,4,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,uniform,5,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,1,wait,1,1,77,1,1,77
+coscodev2025,25,terminal,2,wait,2,1,77,1,1,77
+coscodev2025,25,terminal,3,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,4,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,5,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,6,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,7,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,terminal,8,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,intermediate,1,wait,1,1,74,1,1,74
+coscodev2025,25,intermediate,2,wait,2,2,74 75,1,1,74
+coscodev2025,25,intermediate,3,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,intermediate,4,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,intermediate,5,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,intermediate,6,yes,2,2,74 77,2,2,74 77
+coscodev2025,25,intermediate,7,yes,2,2,74 77,2,2,74 77
+coscodev2025,50,uniform,1,no,0,0,,0,0,
+coscodev2025,50,uniform,2,no,0,0,,0,0,
+coscodev2025,50,uniform,3,no,0,0,,0,0,
+coscodev2025,50,uniform,4,no,0,0,,0,0,
+coscodev2025,50,uniform,5,no,0,0,,0,0,
+coscodev2025,50,terminal,1,no,0,0,,0,0,
+coscodev2025,50,terminal,2,no,0,0,,0,0,
+coscodev2025,50,terminal,3,no,0,0,,0,0,
+coscodev2025,50,terminal,4,no,0,0,,0,0,
+coscodev2025,50,terminal,5,no,0,0,,0,0,
+coscodev2025,50,terminal,6,no,0,0,,0,0,
+coscodev2025,50,terminal,7,no,0,0,,0,0,
+coscodev2025,50,terminal,8,no,0,0,,0,0,
+coscodev2025,50,intermediate,1,no,0,0,,0,0,
+coscodev2025,50,intermediate,2,no,0,0,,0,0,
+coscodev2025,50,intermediate,3,no,0,0,,0,0,
+coscodev2025,50,intermediate,4,no,0,0,,0,0,
+coscodev2025,50,intermediate,5,no,0,0,,0,0,
+coscodev2025,50,intermediate,6,no,0,0,,0,0,
+coscodev2025,50,intermediate,7,no,0,0,,0,0,
+cmb2025,25,uniform,1,wait,1,1,115,1,1,115
+cmb2025,25,uniform,2,wait,2,1,115,2,1,115
+cmb2025,25,uniform,3,wait,3,1,115,3,1,115
+cmb2025,25,uniform,4,wait,4,1,115,4,1,115
+cmb2025,25,uniform,5,wait,5,1,115,5,1,115
+cmb2025,25,uniform,6,wait,6,1,115,6,1,115
+cmb2025,25,uniform,7,wait,7,1,115,6,1,115
+cmb2025,25,uniform,8,yes,8,1,115,8,1,115
+cmb2025,25,uniform,9,yes,8,1,115,8,1,115
+cmb2025,25,uniform,10,yes,8,1,115,8,1,115
+cmb2025,25,uniform,11,yes,8,1,115,8,1,115
+cmb2025,25,uniform,12,yes,8,1,115,8,1,115
+cmb2025,25,uniform,13,yes,8,1,115,8,1,115
+cmb2025,25,uniform,14,yes,8,1,115,8,1,115
+cmb2025,25,uniform,15,yes,8,1,115,8,1,115
+cmb2025,25,uniform,16,yes,8,1,115,8,1,115
+cmb2025,25,uniform,17,yes,8,1,115,8,1,115
+cmb2025,25,terminal,1,wait,1,1,115,1,1,115
+cmb2025,25,terminal,2,wait,2,1,115,2,1,115
+cmb2025,25,terminal,3,wait,2,1,115,2,1,115
+cmb2025,25,terminal,4,wait,3,1,115,3,1,115
+cmb2025,25,terminal,5,wait,4,1,115,4,1,115
+cmb2025,25,terminal,6,wait,5,1,115,4,1,115
+cmb2025,25,terminal,7,wait,5,1,115,5,1,115
+cmb2025,25,terminal,8,wait,6,1,115,5,1,115
+cmb2025,25,terminal,9,wait,6,1,115,6,1,115
+cmb2025,25,terminal,10,wait,7,1,115,6,1,115
+cmb2025,25,terminal,11,wait,8,1,115,7,1,115
+cmb2025,25,terminal,12,yes,8,1,115,8,1,115
+cmb2025,25,terminal,13,yes,8,1,115,8,1,115
+cmb2025,25,terminal,14,yes,8,1,115,8,1,115
+cmb2025,25,terminal,15,yes,8,1,115,8,1,115
+cmb2025,25,terminal,16,yes,8,1,115,8,1,115
+cmb2025,25,terminal,17,yes,8,1,115,8,1,115
+cmb2025,25,terminal,18,yes,8,1,115,8,1,115
+cmb2025,25,terminal,19,yes,8,1,115,8,1,115
+cmb2025,25,terminal,20,yes,8,1,115,8,1,115
+cmb2025,25,terminal,21,yes,8,1,115,8,1,115
+cmb2025,25,terminal,22,yes,8,1,115,8,1,115
+cmb2025,25,terminal,23,yes,8,1,115,8,1,115
+cmb2025,25,terminal,24,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,1,wait,1,1,115,1,1,115
+cmb2025,25,intermediate,2,wait,2,1,115,2,1,115
+cmb2025,25,intermediate,3,wait,2,1,115,2,1,115
+cmb2025,25,intermediate,4,wait,3,1,115,3,1,115
+cmb2025,25,intermediate,5,wait,3,1,115,3,1,115
+cmb2025,25,intermediate,6,wait,4,1,115,4,1,115
+cmb2025,25,intermediate,7,wait,5,1,115,5,1,115
+cmb2025,25,intermediate,8,wait,6,1,115,5,1,115
+cmb2025,25,intermediate,9,wait,6,1,115,6,1,115
+cmb2025,25,intermediate,10,wait,7,1,115,6,1,115
+cmb2025,25,intermediate,11,wait,8,1,115,7,1,115
+cmb2025,25,intermediate,12,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,13,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,14,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,15,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,16,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,17,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,18,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,19,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,20,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,21,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,22,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,23,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,24,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,25,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,26,yes,8,1,115,8,1,115
+cmb2025,25,intermediate,27,yes,8,1,115,8,1,115
+cmb2025,50,uniform,1,no,0,0,,0,0,
+cmb2025,50,uniform,2,no,0,0,,0,0,
+cmb2025,50,uniform,3,no,0,0,,0,0,
+cmb2025,50,uniform,4,no,0,0,,0,0,
+cmb2025,50,uniform,5,no,0,0,,0,0,
+cmb2025,50,uniform,6,no,0,0,,0,0,
+cmb2025,50,uniform,7,no,0,0,,0,0,
+cmb2025,50,uniform,8,no,0,0,,0,0,
+cmb2025,50,uniform,9,no,0,0,,0,0,
+cmb2025,50,uniform,10,no,0,0,,0,0,
+cmb2025,50,uniform,11,no,0,0,,0,0,
+cmb2025,50,uniform,12,no,0,0,,0,0,
+cmb2025,50,uniform,13,no,0,0,,0,0,
+cmb2025,50,uniform,14,no,0,0,,0,0,
+cmb2025,50,uniform,15,no,0,0,,0,0,
+cmb2025,50,uniform,16,no,0,0,,0,0,
+cmb2025,50,uniform,17,no,0,0,,0,0,
+cmb2025,50,terminal,1,no,0,0,,0,0,
+cmb2025,50,terminal,2,no,0,0,,0,0,
+cmb2025,50,terminal,3,no,0,0,,0,0,
+cmb2025,50,terminal,4,no,0,0,,0,0,
+cmb2025,50,terminal,5,no,0,0,,0,0,
+cmb2025,50,terminal,6,no,0,0,,0,0,
+cmb2025,50,terminal,7,no,0,0,,0,0,
+cmb2025,50,terminal,8,no,0,0,,0,0,
+cmb2025,50,terminal,9,no,0,0,,0,0,
+cmb2025,50,terminal,10,no,0,0,,0,0,
+cmb2025,50,terminal,11,no,0,0,,0,0,
+cmb2025,50,terminal,12,no,0,0,,0,0,
+cmb2025,50,terminal,13,no,0,0,,0,0,
+cmb2025,50,terminal,14,no,0,0,,0,0,
+cmb2025,50,terminal,15,no,0,0,,0,0,
+cmb2025,50,terminal,16,no,0,0,,0,0,
+cmb2025,50,terminal,17,no,0,0,,0,0,
+cmb2025,50,terminal,18,no,0,0,,0,0,
+cmb2025,50,terminal,19,no,0,0,,0,0,
+cmb2025,50,terminal,20,no,0,0,,0,0,
+cmb2025,50,terminal,21,no,0,0,,0,0,
+cmb2025,50,terminal,22,no,0,0,,0,0,
+cmb2025,50,terminal,23,no,0,0,,0,0,
+cmb2025,50,terminal,24,no,0,0,,0,0,
+cmb2025,50,intermediate,1,no,0,0,,0,0,
+cmb2025,50,intermediate,2,no,0,0,,0,0,
+cmb2025,50,intermediate,3,no,0,0,,0,0,
+cmb2025,50,intermediate,4,no,0,0,,0,0,
+cmb2025,50,intermediate,5,no,0,0,,0,0,
+cmb2025,50,intermediate,6,no,0,0,,0,0,
+cmb2025,50,intermediate,7,no,0,0,,0,0,
+cmb2025,50,intermediate,8,no,0,0,,0,0,
+cmb2025,50,intermediate,9,no,0,0,,0,0,
+cmb2025,50,intermediate,10,no,0,0,,0,0,
+cmb2025,50,intermediate,11,no,0,0,,0,0,
+cmb2025,50,intermediate,12,no,0,0,,0,0,
+cmb2025,50,intermediate,13,no,0,0,,0,0,
+cmb2025,50,intermediate,14,no,0,0,,0,0,
+cmb2025,50,intermediate,15,no,0,0,,0,0,
+cmb2025,50,intermediate,16,no,0,0,,0,0,
+cmb2025,50,intermediate,17,no,0,0,,0,0,
+cmb2025,50,intermediate,18,no,0,0,,0,0,
+cmb2025,50,intermediate,19,no,0,0,,0,0,
+cmb2025,50,intermediate,20,no,0,0,,0,0,
+cmb2025,50,intermediate,21,no,0,0,,0,0,
+cmb2025,50,intermediate,22,no,0,0,,0,0,
+cmb2025,50,intermediate,23,no,0,0,,0,0,
+cmb2025,50,intermediate,24,no,0,0,,0,0,
+cmb2025,50,intermediate,25,no,0,0,,0,0,
+cmb2025,50,intermediate,26,no,0,0,,0,0,
+cmb2025,50,intermediate,27,no,0,0,,0,0,

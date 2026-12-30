@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 import random
 from collections import defaultdict
-from pathlib import Path
 
-from engine import Case, EXTRA_METHODS, METHODS, SOURCES, UNIT, paths, reference, sample, solve
-from server import PROTOCOL
+from equitytrace.storage import RESULTS, read_result
+from equitytrace.engine import Case, EXTRA_METHODS, METHODS, SOURCES, UNIT, paths, reference, sample, solve
+
+PROTOCOL = read_result('protocol.json')
 
 
-ROOT = Path(__file__).resolve().parent
 OMISSION_RATES = (0.0, 0.05, 0.10, 0.20)
 METHODS_TO_COMPARE = ("gain", "decisive")
 COMPLETENESS_MODES = ("assumed_complete", "unverified")
@@ -235,7 +235,7 @@ def source_class_omission_audit() -> dict:
 def main() -> None:
     result = omission_audit()
     result["source_class_omission"] = source_class_omission_audit()
-    path = ROOT / "results" / "robustness.json"
+    path = RESULTS / "robustness.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
